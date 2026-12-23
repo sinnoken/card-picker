@@ -33,6 +33,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pick{color:#fff;border-radius:12px;padding:14px 16px}
 .pick .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
 .pick .name{font-size:19px;font-weight:700;line-height:1.3}.pick .rate{font-size:30px;font-weight:700;line-height:1.1;white-space:nowrap}
+.pick .sum{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:8px;padding-top:8px;border-top:1px solid #fff5;font-variant-numeric:tabular-nums}
+.calc{color:var(--soft);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pick .how{margin-top:4px}.pick .net{white-space:nowrap}.pick .row+.row{margin-top:10px;font-size:14px}
 .pick button{color:#fff;border:0;background:none;padding:2px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px;text-align:left}
 .pick :focus-visible{outline-color:#fff}
@@ -158,6 +160,9 @@ $("dlg").onclick=(e)=>{if(e.target===$("dlg"))$("dlg").close()};
 
 /* ---- 結果 ---- */
 const how=(r)=>r.offer?(r.offer.plan?`${r.current?"":"切到"}「${r.offer.plan}」・`:"")+r.offer.pay:r.rate===0?"這裡沒有回饋":chan().cat==="pay"?`${chan().name}綁定這張卡`:"直接刷卡";
+// 海外消費：回饋與手續費分開列，方便比較
+const gross=(x)=>pct($("amount").value>0?x.reward/$("amount").value:x.rate);
+const feeText=(x)=>foreign?`${gross(x)} − ${pct(x.card.foreign_fee.rate)}`:"";
 const unsure=(x)=>x.grade==="A"?"":"（待確認）";
 const doubt=(x)=>x.grade==="A"?null:el("p",{className:"warn",textContent:`待確認：${x.stale||(x.offer&&x.offer.why.join("；"))||"官方頁沒有足夠的佐證"}。`});
 function source(x){
@@ -165,7 +170,7 @@ function source(x){
   return el("p",{className:"soft"},x.offer?`${x.period.start.replaceAll("-","/")}～${x.period.end.replaceAll("-","/")}　`:"一般消費　",u?link(u,"官方頁"):"",foreign?`　手續費 ${pct(f.rate)}${f.grade==="A"?"":"（假設值）"}`:"");
 }
 function line(x,cls=""){
-  return el("details",{className:"line "+cls},el("summary",{},el("span",{textContent:x.card.name+unsure(x)}),el("b",{textContent:pct(x.netRate)})),
+  return el("details",{className:"line "+cls},el("summary",{},el("span",{textContent:x.card.name+unsure(x)}),foreign?el("span",{className:"calc",textContent:feeText(x)+" ="}):null,el("b",{textContent:pct(x.netRate)})),
     el("div",{},el("p",{textContent:how(x)}),x.offer&&x.offer.exclusions?el("p",{className:"soft",textContent:"不適用："+x.offer.exclusions}):null,x.offer&&x.offer.note?el("p",{className:"soft",textContent:x.offer.note}):null,doubt(x),source(x)));
 }
 const upsell=(title,total,...body)=>el("details",{className:"line up"},el("summary",{},el("span",{textContent:title}),el("b",{textContent:total})),el("div",{},...body));
@@ -183,7 +188,8 @@ function render(){
     const p=el("div",{className:"pick"},
       el("div",{className:"row"},el("div",{className:"name",textContent:top.card.name}),el("div",{className:"rate",textContent:pct(top.netRate)})),
       el("div",{className:"how",textContent:how(top)}),
-      el("div",{className:"row"},cap?el("button",{type:"button",textContent:`加碼還能刷 ${money(top.room)}・更新已用`,onclick:()=>openSettings(top.card.card_id,"cap-"+top.card.card_id+"-"+top.period.cap)}):el("span",{textContent:foreign?`回饋 ${num(top.reward)} − 手續費 ${num(top.fee)}`:""}),
+      foreign?el("div",{className:"sum"},el("span",{textContent:`回饋 ${gross(top)}（${num(top.reward)} 元）`}),el("span",{textContent:`− 手續費 ${pct(top.card.foreign_fee.rate)}（${num(top.fee)} 元）`})):null,
+      el("div",{className:"row"},cap?el("button",{type:"button",textContent:`加碼還能刷 ${money(top.room)}・更新已用`,onclick:()=>openSettings(top.card.card_id,"cap-"+top.card.card_id+"-"+top.period.cap)}):el("span"),
         el("div",{className:"net",textContent:(top.net<0?"倒貼 ":"實拿 ")+money(Math.abs(top.net))})));
     p.style.background=COLORS[top.card.card_id]||"#33443e";out.append(p);
     if(top.net<0)out.append(el("p",{className:"warn",textContent:"回饋抵不過海外手續費，這是損失最少的一張。"}));
@@ -196,7 +202,7 @@ function render(){
   const ups=[],seen=new Set();
   for(const x of r.promos)if(top&&x.total-top.net>=1&&!seen.has(x.card)&&seen.size<2){seen.add(x.card);
     ups.push(upsell(`參加活動：${x.card.name}${x.offer.grade==="A"?"":"（待確認）"}`,`實拿 ${money(x.total)}`,el("p",{textContent:x.offer.note}),x.missing.length?el("p",{textContent:"需要："+x.missing.join("；")}):null,el("p",{},link(x.offer.source_url,"活動頁"))))}
-  for(const x of r.switches.slice(0,2))ups.push(upsell(`切到${x.offer.plan}：${x.card.name}`,`實拿 ${money(x.net)}`,el("p",{textContent:x.offer.pay}),x.offer.exclusions?el("p",{className:"soft",textContent:"不適用："+x.offer.exclusions}):null,
+  for(const x of r.switches.slice(0,2))ups.push(upsell(`切到${x.offer.plan}：${x.card.name}`,`實拿 ${money(x.net)}`,el("p",{textContent:x.offer.pay}),foreign?el("p",{textContent:`回饋 ${gross(x)} − 手續費 ${pct(x.card.foreign_fee.rate)} = ${pct(x.netRate)}`}):null,x.offer.exclusions?el("p",{className:"soft",textContent:"不適用："+x.offer.exclusions}):null,
     el("button",{type:"button",className:"btn",textContent:"已切換，更新設定",onclick:()=>{setting(x.card).plan=x.offer.plan;save();render()}})));
   for(const x of r.gated.slice(0,2))ups.push(upsell(`符合條件：${x.card.name}${unsure(x)}`,`實拿 ${money(x.net)}`,el("p",{textContent:how(x)}),el("p",{textContent:"需要："+x.missing.join("；")}),
     el("button",{type:"button",className:"btn",textContent:"我符合，套用",onclick:()=>{const s=setting(x.card);for(const n of x.offer.needs)(s.met||={})[n]=true;save();render()}})));
