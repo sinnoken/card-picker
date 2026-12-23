@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>通路收哪些支付｜這筆刷哪張</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#f3f5f4;--ink:#17231f;--soft:#5a6863;--line:#cfd7d3;--panel:#fff;--act:#0b6b52;--act-ink:#fff;--yes:#d6eee3;--yes-i:#0a5540;--no:#f6dcd8;--no-i:#8a2417;--some:#fbe6c2;--some-i:#693d00;color-scheme:light dark}
+:root{--s:15px;--m:16px;--l:18px;--xl:22px;--bg:#f3f5f4;--ink:#17231f;--soft:#5a6863;--line:#cfd7d3;--panel:#fff;--act:#0b6b52;--act-ink:#fff;--yes:#d6eee3;--yes-i:#0a5540;--no:#f6dcd8;--no-i:#8a2417;--some:#fbe6c2;--some-i:#693d00;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#111816;--ink:#e8efec;--soft:#9fb0aa;--line:#33413c;--panel:#1a2421;--act:#58c7a4;--act-ink:#0b1a15;--yes:#17402f;--yes-i:#a5e6cc;--no:#4c211b;--no-i:#f7bfb6;--some:#4d3610;--some-i:#f7d293}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-main{max-width:720px;margin:auto;padding:14px 16px 110px}h1{font-size:20px;margin:0}h2{font-size:17px;margin:18px 0 4px}p{margin:6px 0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--m)/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:14px 16px 110px}h1{font-size:var(--xl);margin:0}h2{font-size:var(--l);margin:18px 0 4px}p{margin:6px 0}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}a{color:var(--act)}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.soft{color:var(--soft);font-size:13px}.btn{min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.btn.main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+.soft{color:var(--soft);font-size:var(--s)}.btn{min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.btn.main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:500}.btn:disabled{opacity:.5;cursor:default}
 select,input{height:40px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0;max-width:100%}
-#place{width:100%;font-weight:600}
+#place{width:100%;font-weight:500}
 .row{border-bottom:1px solid var(--line);padding:7px 0}.top{display:flex;align-items:center;gap:10px}.top>span{flex:1}.top>select{width:128px;flex:none}
-.dot{color:var(--act);font-size:12px;margin-left:6px}
+.dot{color:var(--act);font-size:var(--s);margin-left:6px}
 select.yes{background:var(--yes);color:var(--yes-i)}select.no{background:var(--no);color:var(--no-i)}select.some{background:var(--some);color:var(--some-i)}
 .more{display:grid;gap:8px;padding:8px 0 6px}.more label{display:grid;gap:3px}.pair{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px}
-.banks{display:flex;flex-wrap:wrap;gap:6px}.banks button{min-height:36px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:14px}
+.banks{display:flex;flex-wrap:wrap;gap:6px}.banks button{min-height:36px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:var(--s)}
 .banks .yes{background:var(--yes);color:var(--yes-i)}.banks .no{background:var(--no);color:var(--no-i)}
 .bar{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom))}.bar>div{max-width:720px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar span{flex:1;min-width:120px}@media(max-width:480px){.bar span{flex-basis:100%}.bar .btn{flex:1;text-align:center;padding:6px 8px}}
-textarea{width:100%;height:120px;font:12px/1.5 ui-monospace,monospace;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{width:100%;height:120px;font:var(--s)/1.5 ui-monospace,monospace;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
 </style>
 </head>
 <body>
