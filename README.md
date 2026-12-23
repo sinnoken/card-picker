@@ -77,11 +77,12 @@ GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金
 
 ## 本機執行
 ```
-pip install -r requirements.txt pytest
+pip install -r requirements.txt pytest playwright && python -m playwright install chromium
 python -m pytest -q && node --test tests/calc.test.js
 python scripts/fetch.py cube   # 只測試抓頁，不花費用
 python scripts/build.py        # 產生 _site/index.html，直接用瀏覽器開啟
 ```
+畫面測試在 `tests/test_ui.py`：操作行為用固定的假資料，不受每月權益更新影響；真實資料只檢查版面與錯誤。任何測試失敗時，網站不會更新。
 
 ## 已知限制
 - 臺灣銀行網站不允許程式讀取，該卡由人工維護，一律標為待確認。
