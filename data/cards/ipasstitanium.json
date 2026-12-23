@@ -1,0 +1,129 @@
+{
+  "schema": 2,
+  "card_id": "ipasstitanium",
+  "name": "臺灣銀行 一卡通鈦金商旅卡",
+  "last_verified": "2026-12-23",
+  "last_changed": "2026-12-23",
+  "checked_channels": [
+    "seven",
+    "family",
+    "hilife",
+    "okmart",
+    "linepay",
+    "jkopay",
+    "pxpayplus",
+    "easywallet",
+    "icashpay",
+    "taiwanpay",
+    "shopee",
+    "momo",
+    "pchome",
+    "yahoo",
+    "coupang",
+    "books",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "midjourney",
+    "netflix",
+    "disney",
+    "spotify",
+    "youtube",
+    "apple",
+    "googleone",
+    "m365",
+    "adobe",
+    "steam",
+    "amazonjp",
+    "aliexpress",
+    "foreign_online",
+    "foreign_store",
+    "general"
+  ],
+  "levels": [
+    {
+      "id": "L1",
+      "label": "一般",
+      "how": "持有正卡"
+    },
+    {
+      "id": "L2",
+      "label": "自動扣繳＋電子帳單",
+      "how": "以臺銀帳戶自動扣繳並使用電子帳單"
+    }
+  ],
+  "conditions": [],
+  "caps": {},
+  "base": {
+    "rates": {
+      "L1": 0.01,
+      "L2": 0.012
+    },
+    "grades": {
+      "L1": "B",
+      "L2": "B"
+    },
+    "excludes": [],
+    "min_spend": 500,
+    "valid_until": "2026-12-31",
+    "source_url": "https://ecard.bot.com.tw/Pages/Service/P1.html",
+    "evidence": []
+  },
+  "foreign_fee": {
+    "rate": 0.015,
+    "grade": "B",
+    "note": "銀行 0.5%，國際組織 1%。",
+    "source_url": "https://www.bot.com.tw/Images/File/GetFileId/9b62ad8e-5162-434c-b2ba-45c326bec7c9"
+  },
+  "points": {
+    "name": "現金回饋",
+    "grade": "B",
+    "note": "當期帳單直接折抵。",
+    "source_url": "https://ecard.bot.com.tw/Pages/Service/P1.html"
+  },
+  "offers": [
+    {
+      "id": "main-foreign",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "直接刷卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "min_spend": 500,
+      "periods": [
+        {
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "單筆未滿 500 元、非一般消費。",
+      "note": "",
+      "source_url": "https://ecard.bot.com.tw/Pages/Service/P1.html",
+      "weak_channels": [],
+      "why": [
+        "臺銀網站不允許程式讀取，資料由搜尋結果整理"
+      ],
+      "evidence": [],
+      "rates": {
+        "L1": 0.022,
+        "L2": 0.022
+      },
+      "grades": {
+        "L1": "B",
+        "L2": "B"
+      }
+    }
+  ],
+  "unconfirmed": [
+    "官方頁無法由程式讀取，回饋率、期間與不回饋項目需人工對照",
+    "超商、電子支付是否屬於一般消費"
+  ]
+}

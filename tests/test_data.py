@@ -9,11 +9,34 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import collect as C  # noqa: E402
-from validate import load_catalog, validate_card  # noqa: E402
+import fetch as F  # noqa: E402
+from validate import check_draft, finalize, find_dates, has_amount, has_date, has_rate, load_catalog, validate_card  # noqa: E402
 
 CH, CFG = load_catalog()
-CUBE_CFG = CFG["cards"][0]
+CUBE = CFG["cards"][0]
 CARDS = sorted((ROOT / "data/cards").glob("*.json"))
+PAGES = {1: "玩數位 蝦皮購物 指定消費 LEVEL1 1.3% LEVEL2 3.3%\n活動期間：115/7/1~12/31\n每月上限 300 點,與集精選合併計算\n一般消費 0.3%\n需登錄\n國外交易手續費 1.5%\n1點=NT$1\n自動扣繳升級"}
+META = [{"n": 1, "ok": True, "type": "benefits", "url": CUBE["pages"][0]["url"]}]
+
+
+def draft():
+    q = lambda i, t: {"id": i, "page": 1, "text": t}
+    return {
+        "quotes": [q("r", "玩數位 蝦皮購物 指定消費 LEVEL1 1.3% LEVEL2 3.3%"), q("d", "活動期間:115/7/1~12/31"), q("c", "每月上限 300 點"),
+                   q("b", "一般消費 0.3%"), q("n", "需登錄"), q("f", "國外交易手續費 1.5%"), q("p", "1點=NT$1"), q("l", "自動扣繳升級")],
+        "levels": [{"id": "L1", "label": "1", "how": "", "ev": ["l"]}, {"id": "L2", "label": "2", "how": "", "ev": ["l"]}],
+        "conditions": [{"id": "reg", "text": "需登錄", "ev": ["n"]}],
+        "caps": [{"id": "x", "type": "reward", "value": 300, "period": "每月", "ev": ["c"]}],
+        "base": {"rates": [{"level": k, "rate": 0.003, "ev": ["b"]} for k in ("L1", "L2")], "excludes": [], "excludes_ev": [], "valid_until": None, "valid_ev": []},
+        "foreign_fee": {"rate": 0.015, "note": "", "ev": ["f"]}, "points": {"name": "點", "ntd_per_point": 1, "note": "", "ev": ["p"]},
+        "offers": [{"kind": "main", "plan": "玩數位", "channels": ["shopee"], "rates": [{"level": "L1", "rate": 0.013, "ev": ["r"]}, {"level": "L2", "rate": 0.033, "ev": ["r"]}],
+                    "pay": "刷卡", "needs": ["reg"], "periods": [{"start": "2026-07-01", "end": "2026-12-31", "cap": "x"}],
+                    "channels_ev": ["r"], "periods_ev": ["d"], "limits_ev": ["c"], "exclusions": "", "note": ""}],
+        "unconfirmed": [],
+    }
+
+
+final = lambda d: finalize(d, META, CUBE, CH, "2026-12-23")
 
 
 @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.stem)
@@ -22,38 +45,81 @@ def test_committed_data(path):
     assert validate_card(json.loads(path.read_text("utf-8")), cfg, CH) == []
 
 
-URL = "https://www.cathay-cube.com.tw/cards/x"
+def test_fully_evidenced_offer_is_a():
+    assert check_draft(draft(), PAGES, CH) == []
+    card = final(draft())
+    o = card["offers"][0]
+    assert o["grades"] == {"L1": "A", "L2": "A"} and o["why"] == [] and card["foreign_fee"]["grade"] == "A"
+    assert validate_card(card, CUBE, CH) == []
 
 
-def sample():
-    src = {"status": "A", "source_url": URL, "note": ""}
-    return {
-        "levels": [{"id": "L1", "label": "一般", "how": "持卡"}],
-        "foreign_fee": {"rate": 0.015, **src}, "points": {"name": "點", "ntd_per_point": 1, **src},
-        "base": {"rate": 0.003, "excludes": [], "status": "A", "source_url": URL},
-        "offers": [{"id": "a", "kind": "main", "plan": "玩數位", "channels": ["shopee"], "rates": {"L1": 0.02}, "pay": "刷卡",
-                    "cap": {"type": "none"}, "start": "2026-01-01", "end": "2026-12-31", "exclusions": "", "evidence": "指定消費享 2% 回饋", **src}],
-        "unconfirmed": [],
-    }
+def test_missing_rate_only_downgrades_that_level():
+    d = draft()
+    d["offers"][0]["rates"][0]["rate"] = 0.012
+    assert final(d)["offers"][0]["grades"] == {"L1": "B", "L2": "A"}
+
+
+@pytest.mark.parametrize("change", [
+    lambda d: d["offers"][0].update(periods_ev=[]),
+    lambda d: d["offers"][0]["periods"][0].update(end="2027-03-31"),
+    lambda d: d["caps"][0].update(value=500),
+    lambda d: d["conditions"][0].update(ev=[]),
+    lambda d: d["offers"][0].update(min_spend=999),
+])
+def test_unproven_limit_downgrades_but_keeps_limit(change):
+    d = draft()
+    change(d)
+    o = final(d)["offers"][0]
+    assert set(o["grades"].values()) == {"B"} and o["why"] and o["needs"] == ["reg"] and o["periods"][0]["cap"]
+
+
+def test_channel_not_named_in_quote_is_weak():
+    d = draft()
+    d["offers"][0]["channels"] = ["shopee", "momo"]
+    assert final(d)["offers"][0]["weak_channels"] == ["momo"]
 
 
 @pytest.mark.parametrize("change,word", [
-    ({"source_url": "https://evil.example/cathay-cube.com.tw"}, "官方"),
-    ({"source_url": "https://www.cathay-cube.com.tw/"}, "首頁"),
-    ({"channels": ["nope"]}, "未知通路"),
-    ({"end": "2025-01-01"}, "起日"),
-    ({"rates": {}}, "所有等級"),
-    ({"rates": {"L1": 2}}, "maximum"),
+    (lambda d: d["quotes"][0].update(text="蝦皮 5%"), "找不到這段文字"),
+    (lambda d: d["offers"][0].update(channels=["nope"]), "未知通路"),
+    (lambda d: d["offers"][0].update(needs=["zzz"]), "未知條件"),
+    (lambda d: d["offers"][0]["rates"].pop(), "每個等級"),
+    (lambda d: d["offers"][0]["rates"][0].update(parts=[0.01, 0.01]), "總和"),
+    (lambda d: d["offers"].append(copy.deepcopy(d["offers"][0])), "重複"),
 ])
-def test_rejects(change, word):
-    card = sample()
-    card["offers"][0].update(change)
-    assert any(word in e for e in validate_card(card, CUBE_CFG, CH))
+def test_bad_draft_rejected(change, word):
+    d = draft()
+    change(d)
+    assert any(word in e for e in check_draft(d, PAGES, CH))
+
+
+def test_matching_rules():
+    assert has_rate("享3.3%回饋", 0.033) == "exact" and has_rate("最高 3.3%", 0.033) == "upto"
+    assert has_rate("2.2%", 0.02) is None and has_rate("12%", 0.02) is None and has_rate("2.0 %", 0.02) == "exact"
+    assert has_amount("加計新臺幣50萬元", 500000) and has_amount("上限1,500點", 1500) and not has_amount("3000", 300)
+    assert has_date(find_dates("115年1月1日至115年12月31日止"), "2026-12-31")
+    assert has_date(find_dates("2026.7.1～2027.3.31"), "2027-03-31")
+    assert not has_date(find_dates("115/7/1~12/31"), "2027-12-31")
+
+
+def test_table_spans_are_expanded():
+    html = "<table><tr><th>方案</th><th>L1</th><th>L2</th></tr><tr><td>數趣刷</td><td rowspan='2'>1.3%</td><td>3.3%</td></tr><tr><td>假日刷</td><td>2%</td></tr></table>"
+    assert "假日刷|1.3%|2%" in F.to_text(html, "https://x.tw/a")[1].replace("｜", "|")
+
+
+def test_ids_are_stable_and_warnings_flag_lost_limits():
+    a, d = final(draft()), draft()
+    d["offers"][0].update(needs=[], periods=[{"start": "2026-07-01", "end": "2026-12-31", "cap": None}])
+    b = final(d)
+    assert a["offers"][0]["id"] == b["offers"][0]["id"]
+    w = "\n".join(C.warnings(a, b, "2026-12-23"))
+    assert "條件減少" in w and "上限消失" in w
+    assert "尚未到期卻消失" in C.warnings(a, {**b, "offers": []}, "2026-12-23")[0]
 
 
 class Block(NS):
-    def model_dump(self):
-        return self.__dict__
+    def model_dump_json(self):
+        return "{}"
 
 
 class Client:
@@ -62,11 +128,10 @@ class Client:
         self.turns, self.sent, self.messages = list(turns), [], self
 
     def stream(self, **kw):
-        self.kw = kw
-        self.sent.append(copy.copy(kw["messages"]))
-        stop, blocks = self.turns.pop(0)
-        usage = NS(input_tokens=10, output_tokens=5, cache_read_input_tokens=None, cache_creation_input_tokens=None, server_tool_use=None)
-        msg = NS(stop_reason=stop, content=blocks, usage=usage)
+        self.sent.append(copy.deepcopy(kw["messages"]))
+        stop, name, data = self.turns.pop(0)
+        msg = NS(stop_reason=stop, content=[Block(type="tool_use", id="t", name=name, input=data)] if name else [Block(type="text")],
+                 usage=NS(input_tokens=10, output_tokens=5, cache_read_input_tokens=None, cache_creation_input_tokens=None))
 
         class S:
             def __enter__(s): return NS(get_final_message=lambda: msg)
@@ -74,35 +139,23 @@ class Client:
         return S()
 
 
-FETCH = Block(type="web_fetch_tool_result", content={"type": "web_fetch_result", "url": URL, "content": {"source": {"type": "text", "data": "玩數位\n指定消費享 **2%** 回饋"}}})
+def run(turns):
+    c = Client(turns)
+    return c, C.collect(c, CUBE, CH, PAGES, META, "2026-12-23")
 
 
-def submit(card):
-    return Block(type="tool_use", id="t", name="submit_card", input=card)
+def test_retry_review_and_fix():
+    bad = draft()
+    bad["quotes"][0]["text"] = "編造的文字"
+    issue = {"page": 1, "quote": "與集精選合併計算", "problem": "共用上限", "fix": ""}
+    fake = {**issue, "quote": "頁面沒有的話"}
+    c, (card, issues, usage) = run([("tool_use", "submit_card", bad), ("tool_use", "submit_card", draft()),
+                                    ("tool_use", "report_issues", {"issues": [issue, fake]}), ("tool_use", "submit_card", draft())])
+    assert issues == [issue] and usage["呼叫"] == 4 and card["card_id"] == "cube"
+    assert len({json.dumps(m[0]["content"][0], sort_keys=True) for m in c.sent}) == 1  # 共用前綴相同才吃得到快取
 
 
-def test_pause_then_fix_bad_evidence():
-    bad = sample()
-    bad["offers"][0]["evidence"] = "指定消費享 9% 回饋"
-    client = Client([("pause_turn", [FETCH]), ("tool_use", [submit(bad)]), ("tool_use", [submit(sample())])])
-    card, usage = C.collect(client, CUBE_CFG, CH, "2026-12-23")
-    assert card["card_id"] == "cube" and usage["in"] == 30 and client.kw["cache_control"]
-    reply = client.sent[2][-1]["content"][0]
-    assert reply["is_error"] and "evidence" in reply["content"]
-
-
-def test_unfetched_source_never_accepted():
-    client = Client([("tool_use", [submit(sample())])] * 3)
-    with pytest.raises(RuntimeError, match="沒有實際讀取"):
-        C.collect(client, CUBE_CFG, CH, "2026-12-23")
-
-
-def test_report_flags_unexpired_removal():
-    new = {**sample(), "queried_at": "2026-12-23", "offers": []}
-    assert "尚未到期" in C.describe(sample(), new)[0]
-
-
-def test_previous_offers_are_rechecked():
-    client = Client([("tool_use", [FETCH, submit(sample())])])
-    C.collect(client, CUBE_CFG, CH, "2026-12-23", sample())
-    assert "上次資料" in client.sent[0][0]["content"] and URL in client.sent[0][0]["content"]
+def test_no_issue_skips_fix_and_truncation_is_reported():
+    assert run([("tool_use", "submit_card", draft()), ("tool_use", "report_issues", {"issues": []})])[1][2]["呼叫"] == 2
+    with pytest.raises(RuntimeError, match="max_tokens"):
+        run([("max_tokens", None, None)])

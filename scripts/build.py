@@ -16,8 +16,11 @@ def main():
         errors = validate_card(card, c, channels)
         if errors:
             raise SystemExit(f"{path.name} 未通過檢查：\n" + "\n".join(errors))
+        for o in card["offers"]:
+            o.pop("evidence", None)  # 證據留在 repo，不放進網頁
+        card["base"].pop("evidence", None)
         cards.append(card)
-    data = {**channels, "cards": cards, "tracked": [{"id": c["id"], "name": c["name"]} for c in config["cards"]]}
+    data = {"categories": channels["categories"], "channels": [{k: v for k, v in c.items() if k != "aliases"} for c in channels["channels"]], "cards": cards, "tracked": [{"id": c["id"], "name": c["name"]} for c in config["cards"]]}
     # 避免資料中的 </script> 提早結束標籤
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = (ROOT / "site/index.html").read_text("utf-8")

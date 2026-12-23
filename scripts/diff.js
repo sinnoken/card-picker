@@ -1,0 +1,33 @@
+/* 比較新舊資料對「該刷哪張」的影響，輸出 Markdown。用法：node scripts/diff.js <舊資料夾> <新資料夾> */
+const fs = require("fs"), path = require("path");
+const Calc = require("../site/calc.js");
+const { channels } = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/channels.json"), "utf8"));
+const load = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => f.endsWith(".json")).sort()
+  .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter((c) => c.schema === 2);
+const pct = (x) => (x * 100).toFixed(2).replace(/\.?0+$/, "") + "%";
+
+function table(cards, date, amount, high) {
+  const settings = Object.fromEntries(cards.map((c) => [c.card_id, { level: c.levels[high ? c.levels.length - 1 : 0].id }]));
+  return Object.fromEntries(channels.map((c) => {
+    const r = Calc.pick(cards, c, { amount, date, foreign: !!c.foreign, settings });
+    const t = r.ranked[0];
+    return [c.name, t && t.reward > 0 ? `${t.card.name}${t.offer && t.offer.plan ? "「" + t.offer.plan + "」" : ""} ${pct(t.netRate)}${t.grade === "A" ? "" : "（待確認）"}` : "無已知回饋"];
+  }));
+}
+function report(oldCards, newCards, today) {
+  const later = new Date(Date.parse(today) + 14 * 864e5).toISOString().slice(0, 10);
+  const out = ["## 首選的改變", ""], rows = [];
+  for (const [date, label] of [[today, "今天"], [later, later]])
+    for (const amount of [1000, 10000])
+      for (const high of [false, true]) {
+        const a = table(oldCards, date, amount, high), b = table(newCards, date, amount, high);
+        for (const k in b) if (a[k] !== b[k]) rows.push(`| ${k} | ${label}、${amount.toLocaleString()} 元、${high ? "最高" : "最低"}等級 | ${a[k]} | ${b[k]} |`);
+      }
+  if (!rows.length) return out.concat("沒有改變。").join("\n");
+  return out.concat("| 消費 | 情境 | 原本 | 現在 |", "|---|---|---|---|", rows.slice(0, 150)).join("\n");
+}
+if (require.main === module) {
+  const today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+  console.log(report(load(process.argv[2]), load(process.argv[3]), today));
+}
+module.exports = { report };

@@ -1,8 +1,45 @@
 {
-  "schema": 1,
+  "schema": 2,
   "card_id": "allme",
   "name": "中國信託 ALL ME 卡",
-  "queried_at": "2026-12-23",
+  "last_verified": "2026-12-23",
+  "last_changed": "2026-12-23",
+  "checked_channels": [
+    "seven",
+    "family",
+    "hilife",
+    "okmart",
+    "linepay",
+    "jkopay",
+    "pxpayplus",
+    "easywallet",
+    "icashpay",
+    "taiwanpay",
+    "shopee",
+    "momo",
+    "pchome",
+    "yahoo",
+    "coupang",
+    "books",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "midjourney",
+    "netflix",
+    "disney",
+    "spotify",
+    "youtube",
+    "apple",
+    "googleone",
+    "m365",
+    "adobe",
+    "steam",
+    "amazonjp",
+    "aliexpress",
+    "foreign_online",
+    "general"
+  ],
   "levels": [
     {
       "id": "L1",
@@ -10,21 +47,21 @@
       "how": "持卡即適用"
     }
   ],
-  "foreign_fee": {
-    "rate": 0.015,
-    "status": "A",
-    "source_url": "https://service.ctbcbank.com/FAQ/Page01?kmid=4724",
-    "note": "國際組織手續費 1% 加中信 0.5%。國外實體面對面消費回饋 2.2%（含基本 1%），國外網路交易僅 1%。"
-  },
-  "points": {
-    "name": "ALL ME點",
-    "ntd_per_point": 1,
-    "status": "A",
-    "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/notice.html",
-    "note": "1 點價值 1 元；給點日起加 6 個月並計至月底失效。可透過 Hami Pay 或 Pi 拍錢包兌換為 Hami Point／P 幣折抵。"
+  "conditions": [],
+  "caps": {
+    "reward-300-每月": {
+      "type": "reward",
+      "value": 300,
+      "period": "每月"
+    }
   },
   "base": {
-    "rate": 0.01,
+    "rates": {
+      "L1": 0.01
+    },
+    "grades": {
+      "L1": "A"
+    },
     "excludes": [
       "seven",
       "family",
@@ -32,12 +69,26 @@
       "okmart",
       "pxpayplus"
     ],
-    "status": "A",
-    "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html"
+    "min_spend": 0,
+    "valid_until": null,
+    "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html",
+    "evidence": []
+  },
+  "foreign_fee": {
+    "rate": 0.015,
+    "grade": "A",
+    "note": "國際組織手續費 1% 加中信 0.5%。國外實體面對面消費回饋 2.2%（含基本 1%），國外網路交易僅 1%。",
+    "source_url": "https://service.ctbcbank.com/FAQ/Page01?kmid=4724"
+  },
+  "points": {
+    "name": "ALL ME點",
+    "grade": "A",
+    "note": "1 點價值 1 元；給點日起加 6 個月並計至月底失效。可透過 Hami Pay 或 Pi 拍錢包兌換為 Hami Point／P 幣折抵。",
+    "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/notice.html"
   },
   "offers": [
     {
-      "id": "cvs-pi-hami-2026h2",
+      "id": "main-02e646",
       "kind": "main",
       "plan": "",
       "channels": [
@@ -46,50 +97,66 @@
         "hilife",
         "okmart"
       ],
-      "rates": {
-        "L1": 0.03
-      },
+      "exclude_channels": [],
       "pay": "以 Pi 拍錢包或 Hami Pay 掃碼支付（綁 ALL ME 卡）",
       "pay_step": true,
-      "cap": {
-        "type": "reward",
-        "value": 300,
-        "period": "每月",
-        "group": "allme-bonus"
-      },
-      "start": "2026-07-01",
-      "end": "2026-12-31",
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-300-每月"
+        }
+      ],
       "exclusions": "直接刷實體卡或用其他支付方式不回饋。含菸品（或商店無法排除菸品金額）的整筆不回饋。代收、服務型代售、遊戲點數卡、儲值卡、會員卡費、預購商品依商店公告。分期、儲值、繳費不回饋。",
       "note": "超商無基本回饋，3% 全為加碼。每戶每月加碼上限 300 點，與電信／電商加碼共用，正附卡合併，依入帳日計算。請款入帳日須在 2027-01-15 前。",
       "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html",
-      "status": "A",
-      "evidence": "四大超商為本行不回饋項目，點數回饋為加碼回饋3%。"
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "四大超商為本行不回饋項目，點數回饋為加碼回饋3%。"
+      ],
+      "rates": {
+        "L1": 0.03
+      },
+      "grades": {
+        "L1": "A"
+      }
     },
     {
-      "id": "pchome-2026h2",
+      "id": "main-69bf84",
       "kind": "main",
       "plan": "",
       "channels": [
         "pchome"
       ],
-      "rates": {
-        "L1": 0.03
-      },
+      "exclude_channels": [],
       "pay": "直接刷卡，或綁定 Pi 拍錢包、Hami Pay、Apple Pay、Google Pay、Samsung Pay",
       "pay_step": false,
-      "cap": {
-        "type": "reward",
-        "value": 300,
-        "period": "每月",
-        "group": "allme-bonus"
-      },
-      "start": "2026-07-01",
-      "end": "2026-12-31",
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-300-每月"
+        }
+      ],
       "exclusions": "分期消費不適用加碼；儲值、儲值金、繳費、電信費不回饋。",
       "note": "官方指定為 PChome 24h 購物（另含露天市集、PChome 旅遊）。含基本 1%，加碼 2%；每戶每月加碼上限 300 點，與其他通路加碼共用。請款入帳日須在 2027-01-15 前。",
       "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html",
-      "status": "A",
-      "evidence": "電信/電商刷卡消費享3%，限於下表指定合作商店刷卡消費"
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "電信/電商刷卡消費享3%，限於下表指定合作商店刷卡消費"
+      ],
+      "rates": {
+        "L1": 0.03
+      },
+      "grades": {
+        "L1": "A"
+      }
     }
   ],
   "unconfirmed": [

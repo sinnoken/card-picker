@@ -108,7 +108,7 @@
           "url": "https://www.ctbcbank.com/content/twrbo/zh_tw/cc_index/cc_feedback/cc_nofeedback.html",
           "type": "exclusions",
           "must": "不回饋",
-          "render": false
+          "render": true
         }
       ]
     },
@@ -219,22 +219,10 @@
       "domains": [
         "bot.com.tw"
       ],
-      "pages": [
-        {
-          "url": "https://www.bot.com.tw/Images/File/GetFileId/9b62ad8e-5162-434c-b2ba-45c326bec7c9",
-          "type": "benefits",
-          "must": "一卡通鈦金商旅卡"
-        },
-        {
-          "url": "https://www.bot.com.tw/tw/other-pages/more-offers/detail/e83877e8-d516-f111-a70a-98f2b3145f40",
-          "type": "promo",
-          "must": "一卡通鈦金商旅卡"
-        },
-        {
-          "url": "https://www.bot.com.tw/Images/File/GetFileId/137d1080-cc32-455a-9ff8-388f2d572518",
-          "type": "benefits",
-          "must": "一卡通鈦金商旅卡"
-        }
+      "pages": [],
+      "manual": "臺灣銀行網站不允許程式讀取，需人工對照官方頁更新 data/cards/ipasstitanium.json",
+      "links": [
+        "https://ecard.bot.com.tw/Pages/Service/P1.html"
       ]
     }
   ]
