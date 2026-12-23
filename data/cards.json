@@ -39,7 +39,8 @@
           "must": "酷澎",
           "render": true
         }
-      ]
+      ],
+      "default_plan": "玩數位"
     },
     {
       "id": "richart",
@@ -85,7 +86,8 @@
           "must": "Chill刷",
           "optional": true
         }
-      ]
+      ],
+      "default_plan": "數趣刷"
     },
     {
       "id": "allme",

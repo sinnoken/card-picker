@@ -2,8 +2,9 @@
 const fs = require("fs"), path = require("path");
 const Calc = require("../site/calc.js");
 const { channels } = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/channels.json"), "utf8"));
+const plans = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "../data/cards.json"), "utf8")).cards.map((c) => [c.id, c.default_plan]));
 const load = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => f.endsWith(".json")).sort()
-  .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter((c) => c.schema === 2);
+  .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter((c) => c.schema === 2).map((c) => ({ ...c, default_plan: plans[c.card_id] }));
 const pct = (x) => (x * 100).toFixed(2).replace(/\.?0+$/, "") + "%";
 
 function table(cards, date, amount, high) {
@@ -16,7 +17,7 @@ function table(cards, date, amount, high) {
 }
 function report(oldCards, newCards, today) {
   const later = new Date(Date.parse(today) + 14 * 864e5).toISOString().slice(0, 10);
-  const out = ["## 首選的改變", "", "「預設等級」指已設定自動扣繳與電子帳單；「最高等級」另含貴賓戶。兩者都未勾選任何條件。", ""], rows = [], seen = new Map();
+  const out = ["## 首選的改變", "", "「預設等級」指已設定自動扣繳與電子帳單；「最高等級」另含貴賓戶。兩者都未勾選任何條件，CUBE 與 Richart 停在預設方案。", ""], rows = [], seen = new Map();
   for (const [date, label] of [[today, "今天"], [later, later]])
     for (const amount of [1000, 10000])
       for (const high of [false, true]) {

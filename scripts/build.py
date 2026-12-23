@@ -19,6 +19,7 @@ def main():
         for o in card["offers"]:
             o.pop("evidence", None)  # 證據留在 repo，不放進網頁
         card["base"].pop("evidence", None)
+        card["default_plan"] = c.get("default_plan", "")
         cards.append(card)
     data = {"categories": channels["categories"], "channels": [{k: v for k, v in c.items() if k != "aliases"} for c in channels["channels"]], "cards": cards, "tracked": [{"id": c["id"], "name": c["name"]} for c in config["cards"]]}
     # 避免資料中的 </script> 提早結束標籤

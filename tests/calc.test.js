@@ -54,10 +54,34 @@ test("需條件的方案勾選後才列入", () => {
   assert.deepEqual(r.gated[0].missing, ["親子"]);
   near(pick([c], shop, q({ settings: { c: { met: { kids: true } } } })).ranked[0].netRate, 0.1);
 });
-test("鎖定方案以名稱辨識；id 改變不影響", () => {
-  const c = (id) => card("c", [offer({}), offer({ id, plan: "固定", lock_in: true, channels: ["*"], rates: { L1: 0.012 } })]);
-  near(pick([c("x1")], ch("other", "shop"), q()).locks[0].netRate, 0.012);
-  near(pick([c("x2")], shop, q({ settings: { c: { locked: "固定" } } })).ranked[0].netRate, 0.012);
+test("只用目前方案參加排名，其他方案列為切換建議", () => {
+  const offers = [offer({ plan: "常用", rates: { L1: 0.03 } }), offer({ id: "o2", plan: "別的", rates: { L1: 0.05 } }), offer({ id: "o3", plan: "", channels: ["shop2"], rates: { L1: 0.02 } })];
+  const c = card("c", offers, { default_plan: "常用" });
+  let r = pick([c], shop, q());
+  near(r.ranked[0].netRate, 0.03);
+  near(r.switches[0].netRate, 0.05);
+  near(pick([c], ch("shop2", "shop"), q()).ranked[0].netRate, 0.02); // 不需切換的權益照算
+  r = pick([c], shop, q({ settings: { c: { plan: "別的" } } }));
+  near(r.ranked[0].netRate, 0.05);
+  assert.equal(r.switches.length, 0);
+});
+test("目前方案在該日期不存在時，不套用方案限制", () => {
+  const c = card("c", [offer({ plan: "別的", rates: { L1: 0.05 } })], { default_plan: "已取消" });
+  near(pick([c], shop, q()).ranked[0].netRate, 0.05);
+});
+test("固定方案：平時只提示；已切換後只用該方案，也不建議切換", () => {
+  const c = card("c", [offer({ plan: "常用" }), offer({ id: "x", plan: "固定", lock_in: true, channels: ["*"], rates: { L1: 0.012 } })], { default_plan: "常用" });
+  near(pick([c], ch("other", "shop"), q()).locks[0].netRate, 0.012);
+  const r = pick([c], shop, q({ settings: { c: { plan: "固定" } } }));
+  near(r.ranked[0].netRate, 0.012);
+  assert.equal(r.switches.length, 0);
+});
+test("預設方案在目前資料中存在", () => {
+  const fs = require("fs"), { plansOn } = require("../site/calc.js");
+  for (const c of JSON.parse(fs.readFileSync(__dirname + "/../data/cards.json", "utf8")).cards.filter((x) => x.default_plan)) {
+    const d = JSON.parse(fs.readFileSync(`${__dirname}/../data/cards/${c.id}.json`, "utf8"));
+    assert.ok(plansOn(d, d.last_verified).includes(c.default_plan), `${c.name} 找不到「${c.default_plan}」`);
+  }
 });
 test("單筆低消未達沒有回饋", () => {
   const c = card("c", [], { base: { rates: { L1: 0.01 }, grades: { L1: "A" }, excludes: [], min_spend: 500 } });

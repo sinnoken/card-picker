@@ -13,6 +13,16 @@
     return (ok[ok.length - 1] || card.levels[0]).id;
   }
 
+  // 這張卡在指定日期可選的方案
+  function plansOn(card, date) {
+    return [...new Set(card.offers.filter((o) => o.kind === "main" && o.plan && period(o, date)).map((o) => o.plan))];
+  }
+  // 目前切在哪個方案：使用者設定優先，其次預設；該日期沒有這個方案時回傳空字串
+  function currentPlan(card, s, date) {
+    const plans = plansOn(card, date);
+    return [s.plan, card.default_plan].find((p) => p && plans.includes(p)) || "";
+  }
+
   // 逾期未查證，或一般條款已過期：整張卡降為待確認
   function staleReason(card, date) {
     const days = (Date.parse(date) - Date.parse(card.last_verified)) / 864e5;
@@ -55,11 +65,13 @@
     const s = (q.settings || {})[card.card_id] || {};
     const level = card.levels.some((l) => l.id === s.level) ? s.level : defaultLevel(card);
     const met = s.met || {};
+    const plan = currentPlan(card, s, q.date);
+    const fixed = card.offers.some((o) => o.lock_in && o.plan === plan && plan);
     const stale = staleReason(card, q.date);
     const excluded = hits(card.base.excludes, channel) || q.amount < (card.base.min_spend || 0);
     const base = excluded ? 0 : card.base.rates[level] || 0;
     const feeRate = q.foreign ? card.foreign_fee.rate : 0;
-    const out = { card, options: [], unknown: [], promos: [], locks: [], gated: [], stale };
+    const out = { card, options: [], unknown: [], promos: [], locks: [], gated: [], switches: [], plan, stale };
     if (card.checked_channels && !card.checked_channels.includes(channel.id)) return { ...out, unchecked: true };
 
     const option = (offer, rate, room, grade, extra) => {
@@ -81,21 +93,24 @@
       const rate = o.rates[level];
       let grade = o.grades[level] === "A" && o.weak_channels.includes(via) ? "B" : o.grades[level];
       if (grade === "A" && p.ok === false) grade = "B";
-      if (s.locked ? !(o.lock_in && o.plan === s.locked) : false) continue;
+      if (fixed && o.plan !== plan) continue; // 目前方案期間內不能換
       if (rate == null || grade === "C") { out.unknown.push(o); continue; }
       const x = option(o, rate, roomFor(p.cap && card.caps[p.cap], p.cap, rate, base, s), grade,
-        { period: p, cap: p.cap && card.caps[p.cap], steps: (o.plan ? 1 : 0) + (o.pay_step ? 1 : 0) });
-      if (o.lock_in && !s.locked) out.locks.push(x);
+        { period: p, cap: p.cap && card.caps[p.cap], steps: (o.pay_step ? 1 : 0), current: o.plan === plan });
+      if (o.lock_in && !fixed) out.locks.push(x);
       else if (missing.length) out.gated.push({ ...x, missing });
+      else if (o.plan && plan && o.plan !== plan) out.switches.push(x);
       else out.options.push(x);
     }
-    if (!(s.locked && out.options.length)) out.options.push(option(null, base, Infinity, card.base.grades[level], { steps: 0 }));
+    if (!(fixed && out.options.length)) out.options.push(option(null, base, Infinity, card.base.grades[level], { steps: 0 }));
     out.options.sort(byNet);
 
     // 已確認的最佳方案代表這張卡；更高但待確認的另外提示，不讓整張卡被排到後面
     const sure = out.options.filter((x) => x.grade === "A");
     out.best = sure[0] || out.options[0];
     out.pending = out.options.find((x) => x.grade !== "A" && x !== out.best && x.net - out.best.net >= 1);
+    const usual = (x) => (x.offer.plan === card.default_plan ? 0 : 1);
+    out.switches = out.switches.sort((a, b) => (Math.abs(a.net - b.net) < 1 && usual(a) - usual(b)) || byNet(a, b)).slice(0, 1);
     out.gated = out.gated.filter((x) => x.net - out.best.net >= 1);
     const value = ({ offer: { reward: r }, period: p }) => {
       const cap = p.cap && card.caps[p.cap];
@@ -116,6 +131,7 @@
       ranked, results,
       pending: results.map((r) => r.pending).filter((x) => x && x.net - top >= 1).sort(byNet),
       gated: all("gated").filter((x) => x.net - top >= 1).sort(byNet),
+      switches: all("switches").filter((x) => x.net - top >= 1 && x.grade === "A").sort(byNet),
       locks: all("locks").filter((x) => x.net - top >= 1).sort(byNet),
       promos: all("promos").sort((a, b) => b.total - a.total),
       unknown: results.flatMap((r) => r.unknown.map((offer) => ({ card: r.card, offer }))),
@@ -123,5 +139,5 @@
     };
   }
 
-  return { pick, evaluateCard, staleReason, defaultLevel };
+  return { pick, evaluateCard, staleReason, defaultLevel, plansOn, currentPlan };
 });
