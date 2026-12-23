@@ -44,3 +44,15 @@ test("登錄活動另計合計，不直接改變首選", () => {
   near(r.promos[0].total, 250);
   assert.equal(pick(cards, ch("shop1", "shop"), q({ amount: 4999 })).promos.length, 0);
 });
+test("共用上限：已拿點數會同時壓低兩個通路", () => {
+  const cap = { type: "reward", value: 300, group: "g" };
+  const c = card("c", [offer({ rates: { L1: 0.023 }, cap }), offer({ id: "o2", channels: ["shop2"], rates: { L1: 0.033 }, cap })]);
+  for (const id of ["shop1", "shop2"]) near(pick([c], ch(id, "shop"), q({ amount: 50000, settings: { c: { used: { g: 200 } } } })).ranked[0].net, 100 + 150);
+});
+test("需資格的方案，勾選後才列入", () => {
+  const c = card("c", [offer({ requires: "親子" })]);
+  const r = pick([c], ch("shop1", "shop"), q());
+  near(r.ranked[0].netRate, 0.003);
+  assert.equal(r.gated.length, 1);
+  near(pick([c], ch("shop1", "shop"), q({ settings: { c: { eligible: { 親子: true } } } })).ranked[0].netRate, 0.1);
+});

@@ -191,8 +191,7 @@
       "plan": "Pay著刷",
       "channels": [
         "seven",
-        "family",
-        "taiwanpay"
+        "family"
       ],
       "rates": {
         "L1": 0.013,
@@ -209,7 +208,33 @@
       "pay": "Richart Life App的台新Pay（含TWQR、台灣Pay掃碼、乘車碼）綁本卡",
       "pay_step": true,
       "exclusions": "超商代收代售（水電瓦斯、稅款等）、禮物卡、儲值不回饋；大全聯及全聯不回饋；獨立的台灣Pay App不適用",
-      "note": "超商單筆上限3,000元（max_spend僅指超商）。台灣Pay指以台新Pay掃TWQR。台新Pay+日韓掃碼亦適用3.8%且免1.5%手續費。L1依「加碼通路最高1.3%」填列。",
+      "note": "超商單筆上限 3,000 元。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "status": "A",
+      "evidence": "**台新Pay 及 台新Pay+ 綁定支付享 3.8%**"
+    },
+    {
+      "id": "pay-taiwanpay",
+      "kind": "main",
+      "plan": "Pay著刷",
+      "channels": [
+        "taiwanpay"
+      ],
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.038
+      },
+      "start": "2026-07-01",
+      "end": "2027-12-31",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "pay": "用台新 Pay 掃台灣 Pay（TWQR）QR Code",
+      "pay_step": true,
+      "exclusions": "超商代收代售（水電瓦斯、稅款等）、禮物卡、儲值不回饋；大全聯及全聯不回饋；獨立的台灣Pay App不適用",
+      "note": "獨立的台灣 Pay App 不適用。",
       "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "status": "A",
       "evidence": "**台新Pay 及 台新Pay+ 綁定支付享 3.8%**"

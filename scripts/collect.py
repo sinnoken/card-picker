@@ -1,6 +1,6 @@
 """用 Claude API 查證各卡權益，寫入 data/cards/*.json，並產生 report.md。
 
-用法：python scripts/collect.py [卡片 id ...]    不帶參數則查全部
+用法：python scripts/collect.py [卡片 id ...]    不帶參數或填 all 則查全部
 登入：GitHub Actions 用工作負載身分聯合（免金鑰）；本機用 ANTHROPIC_API_KEY。
 環境變數 CLAUDE_MODEL 可更換模型。
 """
@@ -83,27 +83,32 @@ def provenance(card, seen):
     return errors
 
 
-def collect(client, cfg, channels, today):
+def collect(client, cfg, channels, today, old=None):
     tools = [
         {"type": "web_search_20250305", "name": "web_search", "max_uses": MAX_SEARCH, "allowed_domains": cfg["domains"]},
         {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": MAX_FETCH, "allowed_domains": cfg["domains"], "max_content_tokens": 40000},
         {"name": "submit_card", "description": "提交查證完成的卡片資料", "input_schema": SCHEMA},
     ]
+    current = [o for o in (old or {}).get("offers", []) if o["end"] >= today]
+    urls = list(dict.fromkeys(cfg["seed_urls"] + [o["source_url"] for o in current]))
     task = "\n".join([
         f"今天是 {today}。請查證：{cfg['name']}",
         f"重點：{cfg['focus']}" if cfg.get("focus") else "",
         "官方網域：" + "、".join(cfg["domains"]),
-        "先讀這些頁面：\n" + "\n".join(cfg["seed_urls"]) if cfg["seed_urls"] else "",
+        "先讀這些頁面：\n" + "\n".join(urls) if urls else "",
         "可用通路：" + json.dumps(channels, ensure_ascii=False),
+        "上次資料（需重新查證）：" + json.dumps([{k: v for k, v in o.items() if k != "evidence"} for o in current], ensure_ascii=False) if current else "",
     ])
     messages = [{"role": "user", "content": task}]
-    seen, usage, rejects = Seen(), {"in": 0, "out": 0, "search": 0}, 0
+    seen, usage, rejects = Seen(), {"in": 0, "cache_write": 0, "cache_read": 0, "out": 0, "search": 0}, 0
     system = (ROOT / "prompts/collect.md").read_text("utf-8")
 
     for _ in range(MAX_TURNS):
-        with client.messages.stream(model=MODEL, max_tokens=32000, system=system, tools=tools, messages=messages) as stream:
+        with client.messages.stream(model=MODEL, max_tokens=32000, system=system, tools=tools, messages=messages, cache_control={"type": "ephemeral"}) as stream:
             msg = stream.get_final_message()
-        usage["in"] += msg.usage.input_tokens + (msg.usage.cache_read_input_tokens or 0) + (msg.usage.cache_creation_input_tokens or 0)
+        usage["in"] += msg.usage.input_tokens
+        usage["cache_write"] += msg.usage.cache_creation_input_tokens or 0
+        usage["cache_read"] += msg.usage.cache_read_input_tokens or 0
         usage["out"] += msg.usage.output_tokens
         if msg.usage.server_tool_use:
             usage["search"] += msg.usage.server_tool_use.web_search_requests or 0
@@ -140,18 +145,22 @@ def describe(old, new):
             out[key] = o["source_url"]
         return out
     a, b = rows(old), rows(new)
-    return [f"- 新增：{k}（{b[k]}）" for k in b if k not in a] + [f"- 移除：{k}" for k in a if k not in b]
+    alive = lambda k: k.split("～")[1][:10] >= new["queried_at"]
+    return [f"- 新增：{k}（{b[k]}）" for k in b if k not in a] + [
+        f"- **移除但尚未到期，請確認**：{k}" if alive(k) else f"- 移除（已到期）：{k}" for k in a if k not in b]
 
 
 def main(argv):
     channels, config = load_catalog()
     known = {c["id"] for c in config["cards"]}
+    if argv == ["all"]:
+        argv = []
     if bad := set(argv) - known:
         raise SystemExit(f"未知卡片：{', '.join(sorted(bad))}")
     import anthropic
     client = make_client()
     today = datetime.now(TAIPEI).date().isoformat()
-    report, ok = [f"# 權益更新 {today}", "", "合併前請抽查來源連結。查證失敗的卡片保留舊資料。"], 0
+    report, ok = [f"# 權益更新 {today}", "", f"模型：{MODEL}。合併前請抽查來源連結。查證失敗的卡片保留舊資料。"], 0
     for cfg in config["cards"]:
         if argv and cfg["id"] not in argv:
             continue
@@ -159,18 +168,21 @@ def main(argv):
         old = json.loads(path.read_text("utf-8")) if path.exists() else None
         report += ["", f"## {cfg['name']}"]
         try:
-            card, u = collect(client, cfg, channels, today)
+            card, u = collect(client, cfg, channels, today, old)
         except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.WorkloadIdentityError):
             raise
         except Exception as e:
             print(f"{cfg['id']} 失敗：{e}", file=sys.stderr)
+            if "credit balance" in str(e):
+                report.append("API 餘額不足，其餘卡片未查證。請到 Claude Console 確認額度後重跑。")
+                break
             report.append(f"查證失敗：{str(e)[:500]}")
             continue
         path.write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n", "utf-8")
         ok += 1
         report += describe(old, card) or ["權益沒有變動。"]
         report += [f"- 未能確認：{x}" for x in card["unconfirmed"]]
-        report.append(f"\n用量：輸入 {u['in']:,}、輸出 {u['out']:,} token，搜尋 {u['search']} 次")
+        report.append(f"\n用量：輸入 {u['in']:,}、快取寫入 {u['cache_write']:,}、快取讀取 {u['cache_read']:,}、輸出 {u['out']:,} token，搜尋 {u['search']} 次")
         print(f"{cfg['id']} 完成 {u}")
     # 網頁文字不應在 PR 中觸發 GitHub 通知
     (ROOT / "report.md").write_text("\n".join(report).replace("@", "＠")[:60000] + "\n", "utf-8")

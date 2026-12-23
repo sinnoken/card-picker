@@ -20,14 +20,18 @@
     return hits(card.base.excludes, channel) ? 0 : card.base.rate;
   }
 
+  // 共用上限的方案用同一個 key；spend 累計已刷金額，reward 累計已拿到的加碼回饋
+  const capKey = (o) => (o.cap && o.cap.group) || o.id;
+
   // 還能享加碼的消費額；Infinity 代表沒有上限，或未填額度而無法計算
   function roomFor(offer, rate, base, s) {
     const cap = offer.cap || { type: "none" };
+    const used = (s.used || {})[capKey(offer)] || 0;
     let total = Infinity;
-    if (cap.type === "spend") total = cap.value;
-    else if (cap.type === "reward") total = rate > base ? cap.value / (rate - base) : Infinity;
+    if (cap.type === "spend") total = cap.value - used;
+    else if (cap.type === "reward") total = rate > base ? (cap.value - used) / (rate - base) : Infinity;
     else if (cap.type === "credit_limit_plus" && s.limit) total = s.limit + cap.value;
-    return Math.max(0, total - ((s.used || {})[offer.id] || 0));
+    return Math.max(0, total);
   }
 
   function evaluateCard(card, channel, q) {
@@ -35,7 +39,7 @@
     const level = s.level || card.levels[0].id;
     const base = baseRate(card, channel);
     const feeRate = q.foreign ? card.foreign_fee.rate : 0;
-    const unknown = [], promos = [], locks = [], options = [];
+    const unknown = [], promos = [], locks = [], gated = [], options = [];
     const add = (offer, rate, room, status, steps) => {
       const boosted = Math.min(q.amount, room);
       const reward = boosted * rate + (q.amount - boosted) * base;
@@ -49,6 +53,7 @@
 
     for (const o of card.offers) {
       if (!active(o, q.date) || !matches(o, channel, q.foreign)) continue;
+      if (o.requires && !(s.eligible || {})[o.requires]) { gated.push(o); continue; }
       if (o.kind === "promo") { promos.push(o); continue; }
       if (s.locked && o.id !== s.locked) continue;
       if (o.lock_in && !s.locked) { locks.push(o); continue; }
@@ -73,6 +78,7 @@
       best, options, unknown,
       promos: promos.filter((o) => !(q.amount < (o.min_spend || 0))).map((o) => ({ card, offer: o, total: value(o) == null ? null : best.net + value(o) })),
       locks: locks.map((o) => ({ card, offer: o, net: q.amount * (((o.rates || {})[level] || 0) - feeRate) })),
+      gated: gated.map((o) => ({ card, offer: o })),
     };
   }
 
@@ -95,10 +101,11 @@
       ranked,
       unknown: results.flatMap((r, i) => r.unknown.map((offer) => ({ card: cards[i], offer }))),
       promos: results.flatMap((r) => r.promos),
+      gated: results.flatMap((r) => r.gated),
       // 切換後不能換回的方案不參與排名，只在明顯更高時提醒
       locks: results.flatMap((r) => r.locks).filter((x) => ranked.length && x.net - ranked[0].net >= 1),
     };
   }
 
-  return { pick, evaluateCard, baseRate };
+  return { pick, evaluateCard, baseRate, capKey };
 });
