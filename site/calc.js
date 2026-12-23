@@ -23,7 +23,8 @@
       const key = "foreign:" + (channel.foreign === "store" ? "store" : "online");
       if (offer.channels.includes(key)) return key;
     }
-    if (offer.channels.includes("*") && !hits(card.base.excludes, channel)) return "*";
+    // 電子支付本身就是付款方式，「不限通路」的方案不能直接套用，須由官方點名
+    if (offer.channels.includes("*") && channel.cat !== "pay" && !hits(card.base.excludes, channel)) return "*";
     return null;
   }
 

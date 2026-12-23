@@ -1,0 +1,225 @@
+{
+  "schema": 2,
+  "card_id": "lihigh",
+  "name": "合作金庫 利High卡",
+  "last_verified": "2026-12-23",
+  "last_changed": "2026-12-23",
+  "checked_channels": [
+    "seven",
+    "family",
+    "hilife",
+    "okmart",
+    "linepay",
+    "jkopay",
+    "pxpayplus",
+    "easywallet",
+    "icashpay",
+    "taiwanpay",
+    "shopee",
+    "momo",
+    "pchome",
+    "yahoo",
+    "coupang",
+    "books",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "midjourney",
+    "netflix",
+    "disney",
+    "spotify",
+    "youtube",
+    "apple",
+    "googleone",
+    "m365",
+    "adobe",
+    "steam",
+    "amazonjp",
+    "aliexpress",
+    "foreign_online",
+    "foreign_store",
+    "general"
+  ],
+  "levels": [
+    {
+      "id": "L1",
+      "label": "一般卡友",
+      "how": "持卡即適用"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "japan-spend",
+      "text": "消費屬日本一般消費"
+    },
+    {
+      "id": "digital-apply",
+      "text": "2026/7/1~12/31 透過合庫網銀或 APP 申辦，且仍在核卡日至次月起算三個月內"
+    }
+  ],
+  "caps": {
+    "reward-100-每月（正附卡合併）": {
+      "type": "reward",
+      "value": 100,
+      "period": "每月（正附卡合併）"
+    }
+  },
+  "base": {
+    "rates": {
+      "L1": 0.01
+    },
+    "grades": {
+      "L1": "A"
+    },
+    "excludes": [
+      "icashpay"
+    ],
+    "min_spend": 0,
+    "valid_until": null,
+    "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+    "evidence": [
+      "國內一般消費享1%現金回饋",
+      "下列項目非屬一般消費不予計算現金回饋:",
+      "icash Pay 之超商消費。"
+    ]
+  },
+  "foreign_fee": {
+    "rate": 0.015,
+    "grade": "C",
+    "note": "假設值",
+    "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro"
+  },
+  "points": {
+    "name": "現金回饋",
+    "grade": "A",
+    "note": "次期自動入帳，限折抵消費，不可換現金",
+    "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/cashback"
+  },
+  "offers": [
+    {
+      "id": "main-0fd3f5",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "不限",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null,
+          "ok": true
+        }
+      ],
+      "exclusions": "稅費規費、醫療、學雜費、停車費、代扣繳費、悠遊卡／一卡通／iCASH 自動加值、指定保險，以及經聯合信用卡處理中心小額支付平台（如速食店）、公務機關或電子化繳費平台、醫指付等交易不回饋。",
+      "note": "日本以外國家的國外一般消費適用。",
+      "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+      "rates": {
+        "L1": 0.02
+      },
+      "grades": {
+        "L1": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "國外一般消費享1%現金回饋",
+        "其他國家一般消費享加碼1%現金回饋",
+        "2026/7/1~2026/12/31加碼回饋"
+      ]
+    },
+    {
+      "id": "main-0fd3f5-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "不限",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "japan-spend"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null,
+          "ok": true
+        }
+      ],
+      "exclusions": "稅費規費、醫療、學雜費、停車費、代扣繳費、悠遊卡／一卡通／iCASH 自動加值、指定保險，以及經聯合信用卡處理中心小額支付平台（如速食店）、公務機關或電子化繳費平台、醫指付等交易不回饋。",
+      "note": "僅限日本一般消費。",
+      "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+      "rates": {
+        "L1": 0.03
+      },
+      "grades": {
+        "L1": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "國外一般消費享1%現金回饋",
+        "日本一般消費享加碼2%現金回饋",
+        "2026/7/1~2026/12/31加碼回饋"
+      ]
+    },
+    {
+      "id": "promo-afebbe",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "general"
+      ],
+      "exclude_channels": [
+        "icashpay"
+      ],
+      "pay": "不限",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "digital-apply"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-100-每月（正附卡合併）",
+          "ok": true
+        }
+      ],
+      "exclusions": "稅費規費、醫療、學雜費、停車費、代扣繳費、悠遊卡／一卡通／iCASH 自動加值、icash Pay 超商消費、指定保險，以及經聯合信用卡處理中心小額支付平台（如速食店）、公務機關或電子化繳費平台、醫指付等交易不回饋。",
+      "note": "限網銀或 APP 申辦者，核卡後三個月內國內一般消費加碼 1%，每月上限 100 元。",
+      "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+      "reward": {
+        "type": "rate",
+        "value": 0.01
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "2026/7/1~2026/12/31期間透過合庫網銀或APP申請者,核卡日至次月起算三個月內,國內一般消費加碼1%回饋。",
+        "【全新卡戶享1%加碼回饋】及【數位申辦享1%加碼回饋】月上限各100元,正附卡合併計算。"
+      ]
+    }
+  ],
+  "unconfirmed": [
+    "國外加碼（日本合計 3%、其他國家合計 2%）只公告到 2026/12/31，2027 年是否延續未公告。",
+    "日本加碼是否包含日本網站的線上交易、以及如何認定日本消費，頁面未說明。",
+    "國外交易手續費率未載明。",
+    "數位申辦加碼的 2026/7/1~12/31 是申辦期間，年底申辦者的三個月加碼會延續到 2027 年；是否限新卡戶，頁面未說明。",
+    "官方僅排除 icash Pay 的超商消費，因通路無法細分，此處保守將 icash Pay 整個列為不回饋，其他店家用 icash Pay 是否回饋請向銀行確認。"
+  ]
+}
