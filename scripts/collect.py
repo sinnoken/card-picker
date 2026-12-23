@@ -18,6 +18,7 @@ from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squa
 
 MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
 MAX_TOKENS, MAX_TRIES = 48000, 3
+CVS = [c["id"] for c in load_catalog()[0]["channels"] if c["cat"] == "cvs"]
 TAIPEI = timezone(timedelta(hours=8))
 EXTRACT, REVIEW = ((ROOT / f"prompts/{n}.md").read_text("utf-8") for n in ("collect", "review"))
 ISSUES = obj({"issues": {"type": "array", "items": obj({
@@ -93,6 +94,35 @@ class Session:
         raise RuntimeError("多次未通過檢查：" + "；".join(errors[:5]))
 
 
+def coverage(card, today):
+    """(方案, 通路) → 仍有效或將生效的項目，用來找出這次漏掉的權益。"""
+    out = {}
+    for o in card["offers"]:
+        if o["id"].startswith("default-"):
+            continue
+        for c in o["channels"]:
+            for p in o["periods"]:
+                if p["end"] >= today:
+                    out.setdefault((o["kind"], o["plan"], c), []).append((o, p))
+    return out
+
+
+def self_check(new, old, today):
+    """程式找出的疑點，連同複查結果一起請模型修正。只給名稱，不給舊的數值，避免照抄。"""
+    out = []
+    if old and old.get("schema") == 2:
+        have, lost = coverage(new, today), {}
+        for kind, plan, c in coverage(old, today):
+            if (kind, plan, c) not in have:
+                lost.setdefault((kind, plan), []).append(c)
+        out += [f"上次有{'活動' if k == 'promo' else '方案'}「{p or '不需切換'}」用於 {'、'.join(c)}，這次沒有。請確認頁面是否仍有；有就補上，沒有則不必理會。" for (k, p), c in lost.items()]
+    for o in new["offers"]:
+        if o["why"] or o["weak_channels"]:
+            gap = "；".join(o["why"] + ([f"引文沒有出現通路 {'、'.join(o['weak_channels'])}"] if o["weak_channels"] else []))
+            out.append(f"「{o['plan'] or '不需切換'}」{'、'.join(o['channels'])}：{gap}。頁面若有原文請補引用；沒有就維持原樣。")
+    return out
+
+
 def collect(client, cfg, channels, pages, meta, today, old=None):
     s = Session(client, cfg, channels, pages, meta, today, old)
     check = lambda d: check_draft(d, pages, channels)
@@ -102,13 +132,13 @@ def collect(client, cfg, channels, pages, meta, today, old=None):
     found = s.call(f"{REVIEW}\n\n<draft>\n{shown}\n</draft>", "report_issues", lambda d: [] if isinstance(d.get("issues"), list) else ["缺少 issues"])["issues"]
     # 找不到原文的指正不採用
     issues = [i for i in found if len(squash(i["quote"])) >= 3 and squash(i["quote"]) in texts.get(i["page"], "")]
-    if issues:
-        draft = s.call(f"這是先前的草稿：\n<draft>\n{shown}\n</draft>\n\n複查發現以下問題，請逐項對照頁面判斷；屬實才修正，然後提交完整內容：\n"
-                       + json.dumps(issues, ensure_ascii=False), "submit_card", check)
+    doubts = self_check(finalize(draft, meta, cfg, channels, today), old, today)
+    if issues or doubts:
+        draft = s.call(f"這是先前的草稿：\n<draft>\n{shown}\n</draft>\n\n複查發現以下問題，請逐項對照頁面判斷；屬實才修正，其餘保持不變，然後提交完整內容：\n"
+                       + json.dumps([{k: i[k] for k in ("page", "quote", "problem", "fix")} for i in issues] + doubts, ensure_ascii=False), "submit_card", check)
     return finalize(draft, meta, cfg, channels, today), issues, s.usage
 
 
-FIELDS = ("rates", "grades", "periods", "needs", "exclude_channels", "min_spend", "max_spend", "pay", "exclusions", "lock_in", "reward")
 VOLATILE = ("last_verified", "last_changed", "evidence")
 
 
@@ -117,30 +147,32 @@ def content_hash(card):
 
 
 def warnings(old, new, today):
-    """會讓回饋變好看、或讓限制消失的變動，需要人工確認。"""
+    """會讓回饋變好看、或讓限制消失的變動，需要人工確認。逐方案、逐通路比較，不受分組方式影響。"""
     if not old or old.get("schema") != 2:
         return []
-    out, b = [], {o["id"]: o for o in new["offers"]}
-    for o in old["offers"]:
-        name = f"{o['plan'] or '權益'}（{'、'.join(o['channels'])}）"
-        n = b.get(o["id"])
-        if not n:
-            if max(p["end"] for p in o["periods"]) >= today:
-                out.append(f"尚未到期卻消失：{name}")
+    a, b, found = coverage(old, today), coverage(new, today), {}
+    live = lambda rows: [(o, p) for o, p in rows if p["start"] <= today <= p["end"]]
+    best = lambda rows: max([max((v or 0 for v in o.get("rates", {}).values()), default=0) for o, _ in rows], default=0)
+    for key, was in a.items():
+        now = b.get(key, [])
+        hit = lambda text: found.setdefault((text, key[1] or ("活動" if key[0] == "promo" else "不需切換")), []).append(key[2])
+        if not now:
+            hit("尚未到期卻消失")
             continue
-        now = lambda x: any(p["start"] <= today <= p["end"] for p in x["periods"])
-        if now(o) and not now(n):
-            out.append(f"現行期間消失：{name}")
-        if set(o["needs"]) - set(n["needs"]):
-            out.append(f"條件減少：{name}")
-        if any(p["cap"] for p in o["periods"]) and not all(p["cap"] for p in n["periods"]):
-            out.append(f"上限消失：{name}")
-        if any((n.get("rates", {}).get(k) or 0) > (v or 0) for k, v in o.get("rates", {}).items()):
-            out.append(f"回饋率上升：{name}")
-        if [k for k in FIELDS if o.get(k) != n.get(k)]:
-            out.append(f"內容改變：{name}：" + "、".join(k for k in FIELDS if o.get(k) != n.get(k)))
-    if set(old["base"]["excludes"]) - set(new["base"]["excludes"]):
-        out.append("不回饋通路減少：" + "、".join(sorted(set(old["base"]["excludes"]) - set(new["base"]["excludes"]))))
+        if live(was) and not live(now):
+            hit("現行期間消失")
+        if live(was) and live(now):
+            was, now = live(was), live(now)
+        if min(len(o["needs"]) for o, _ in was) > min(len(o["needs"]) for o, _ in now):
+            hit("條件減少")
+        if all(p["cap"] for _, p in was) and not all(p["cap"] for _, p in now):
+            hit("上限消失")
+        if key[0] == "main" and best(was) != best(now):
+            hit(f"最高回饋率 {best(was) * 100:g}% → {best(now) * 100:g}%")
+    out = [f"{text}：「{plan}」{'、'.join(c)}" for (text, plan), c in found.items()]
+    cats = lambda card: {x for e in card["base"]["excludes"] for x in (CVS if e == "cat:cvs" else [e])}
+    if gone := cats(old) - cats(new):
+        out.append("不回饋通路減少：" + "、".join(sorted(gone)))
     if old["base"]["rates"] != new["base"]["rates"]:
         out.append(f"一般回饋改變：{old['base']['rates']} → {new['base']['rates']}")
     return out

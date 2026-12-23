@@ -187,3 +187,19 @@ def test_defaults_fill_only_gaps():
 
 def test_fee_in_words():
     assert has_rate("以交易金額百分之0.5計算", 0.005) and has_rate("交易金額百分之零點五", 0.005) and not has_rate("百分之0.5", 0.015)
+
+
+def test_lost_offer_is_sent_back_without_old_values():
+    old = final(draft())
+    d = draft()
+    d["offers"] = []
+    c = Client([("tool_use", "submit_card", d), ("tool_use", "report_issues", {"issues": []}), ("tool_use", "submit_card", draft())])
+    card, _, usage = C.collect(c, CUBE, CH, PAGES, META, "2026-12-23", old)
+    ask = c.sent[2][0]["content"][1]["text"]
+    assert usage["呼叫"] == 3 and card["offers"] and "玩數位" in ask.split("</draft>")[1] and "3.3" not in ask.split("</draft>")[1]
+
+
+def test_regrouping_channels_is_not_a_warning():
+    a, d = final(draft()), draft()
+    d["offers"].append({**copy.deepcopy(d["offers"][0]), "channels": ["momo"]})
+    assert C.warnings(a, final(d), "2026-12-23") == []
