@@ -1,0 +1,176 @@
+{
+  "schema": 2,
+  "card_id": "lihigh",
+  "name": "合作金庫 利High卡",
+  "last_verified": "2026-12-23",
+  "last_changed": "2026-12-23",
+  "checked_channels": [
+    "seven",
+    "family",
+    "hilife",
+    "okmart",
+    "linepay",
+    "jkopay",
+    "pxpayplus",
+    "easywallet",
+    "icashpay",
+    "taiwanpay",
+    "shopee",
+    "momo",
+    "pchome",
+    "yahoo",
+    "coupang",
+    "books",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "midjourney",
+    "netflix",
+    "disney",
+    "spotify",
+    "youtube",
+    "apple",
+    "googleone",
+    "m365",
+    "adobe",
+    "steam",
+    "amazonjp",
+    "aliexpress",
+    "foreign_online",
+    "foreign_store",
+    "general"
+  ],
+  "levels": [
+    {
+      "id": "L1",
+      "label": "一般卡友",
+      "how": "持卡即適用"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "japan-spend",
+      "text": "消費屬於日本一般消費"
+    }
+  ],
+  "caps": {},
+  "base": {
+    "rates": {
+      "L1": 0.01
+    },
+    "grades": {
+      "L1": "A"
+    },
+    "excludes": [
+      "icashpay"
+    ],
+    "min_spend": 0,
+    "valid_until": null,
+    "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+    "evidence": [
+      "國內一般消費享1%現金回饋",
+      "下列項目非屬一般消費不予計算現金回饋:",
+      "icash Pay 之超商消費。"
+    ]
+  },
+  "foreign_fee": {
+    "rate": 0.015,
+    "grade": "C",
+    "note": "假設值",
+    "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro"
+  },
+  "points": {
+    "name": "現金回饋",
+    "grade": "A",
+    "note": "次期自動入帳，限折抵消費，不得折換現金",
+    "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/cashback"
+  },
+  "offers": [
+    {
+      "id": "main-0fd3f5",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "刷卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "分期以當期入帳金額計算；繳稅、政府規費、醫療、學雜費、停車費、水電電信代扣、電子票證自動加值及 icash Pay 超商消費不回饋。",
+      "note": "日本以外國家的國外一般消費適用。",
+      "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+      "rates": {
+        "L1": 0.02
+      },
+      "grades": {
+        "L1": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "國外一般消費享1%現金回饋",
+        "其他國家一般消費享加碼1%現金回饋",
+        "2026/7/1~2026/12/31加碼回饋"
+      ]
+    },
+    {
+      "id": "main-0fd3f5-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "刷卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "japan-spend"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "分期以當期入帳金額計算；繳稅、政府規費、醫療、學雜費、停車費、水電電信代扣、電子票證自動加值及 icash Pay 超商消費不回饋。",
+      "note": "僅限日本一般消費。",
+      "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+      "rates": {
+        "L1": 0.03
+      },
+      "grades": {
+        "L1": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "國外一般消費享1%現金回饋",
+        "日本一般消費享加碼2%現金回饋",
+        "2026/7/1~2026/12/31加碼回饋"
+      ]
+    }
+  ],
+  "unconfirmed": [
+    "國外加碼只公告到 2026/12/31，2027 年是否延續未公告。",
+    "日本消費如何認定（交易地、幣別，以及日本網站的線上交易是否算）頁面未說明。",
+    "國外加碼是否有回饋上限頁面未寫。",
+    "加碼期間以消費日或入帳日認定頁面未寫，年底消費若較晚請款可能有影響。",
+    "國外交易手續費率頁面未列。",
+    "官方只排除 icash Pay 的超商消費，本資料保守將 icash Pay 整個列為不回饋，超商以外的 icash Pay 消費實際上可能有回饋。",
+    "一般消費定義頁面註明以本行官網公告為主，提供的頁面僅列出不回饋項目。"
+  ]
+}

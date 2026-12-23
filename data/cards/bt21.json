@@ -1,0 +1,494 @@
+{
+  "schema": 2,
+  "card_id": "bt21",
+  "name": "兆豐 宇宙明星 BT21 信用卡",
+  "last_verified": "2026-12-23",
+  "last_changed": "2026-12-23",
+  "checked_channels": [
+    "seven",
+    "family",
+    "hilife",
+    "okmart",
+    "linepay",
+    "jkopay",
+    "pxpayplus",
+    "easywallet",
+    "icashpay",
+    "taiwanpay",
+    "shopee",
+    "momo",
+    "pchome",
+    "yahoo",
+    "coupang",
+    "books",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "midjourney",
+    "netflix",
+    "disney",
+    "spotify",
+    "youtube",
+    "apple",
+    "googleone",
+    "m365",
+    "adobe",
+    "steam",
+    "amazonjp",
+    "aliexpress",
+    "foreign_online",
+    "foreign_store",
+    "general"
+  ],
+  "levels": [
+    {
+      "id": "L1",
+      "label": "一般（紙本帳單）",
+      "how": "未使用電子帳單"
+    },
+    {
+      "id": "L2",
+      "label": "電子帳單",
+      "how": "使用電子帳單（不含行動帳單）並取消紙本帳單"
+    },
+    {
+      "id": "L3",
+      "label": "電子帳單＋自動扣繳",
+      "how": "電子帳單且取消紙本，並以帳戶自動扣繳本行卡款成功；指定支付加碼自完成任務的次期起適用"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "ebill-autodebit",
+      "text": "使用電子帳單（取消紙本）並設定帳戶自動扣繳本行信用卡款"
+    },
+    {
+      "id": "monthly-3-tx",
+      "text": "當月新增一般消費達3筆"
+    },
+    {
+      "id": "reg-free-choice",
+      "text": "優惠自由選需登錄，每月限擇一指定通路，每通路每月限2,500名"
+    },
+    {
+      "id": "reg-twpay",
+      "text": "台灣Pay掃碼加碼需每月登錄，每月限8,000名"
+    }
+  ],
+  "caps": {
+    "reward-200-每帳單週期（正附卡合計）": {
+      "type": "reward",
+      "value": 200,
+      "period": "每帳單週期（正附卡合計）"
+    },
+    "reward-200-每月每戶（與 Mega One 卡合併）": {
+      "type": "reward",
+      "value": 200,
+      "period": "每月每戶（與 Mega One 卡合併）"
+    },
+    "reward-100-每月每戶": {
+      "type": "reward",
+      "value": 100,
+      "period": "每月每戶"
+    }
+  },
+  "base": {
+    "rates": {
+      "L1": 0.003,
+      "L2": 0.01,
+      "L3": 0.01
+    },
+    "grades": {
+      "L1": "A",
+      "L2": "A",
+      "L3": "A"
+    },
+    "excludes": [
+      "seven",
+      "family",
+      "hilife",
+      "okmart",
+      "cat:cvs"
+    ],
+    "min_spend": 0,
+    "valid_until": "2026-12-31",
+    "source_url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
+    "evidence": [
+      "國內消費1%回饋包含基本回饋0.3%及電子帳單加碼0.7%回饋。",
+      "便利商店(如 7-11、全家、萊爾富、OK 超商等)各型態付款(如第三方支付、電子支付等)、大全聯及全聯福利中心之消費(含PX Pay、全支付等支付工具綁定消費)。"
+    ]
+  },
+  "foreign_fee": {
+    "rate": 0.015,
+    "grade": "A",
+    "note": "國外或外幣交易加收1.5%（含於國外以新臺幣交易）",
+    "source_url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard"
+  },
+  "points": {
+    "name": "現金回饋（回饋金）",
+    "grade": "A",
+    "note": "回饋金折抵後續帳單新增消費，不可折現，逾期失效",
+    "source_url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard"
+  },
+  "offers": [
+    {
+      "id": "main-0fd3f5",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "不限付款方式",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "歐洲經濟區（EEA）及英國消費不享國外加碼1%。",
+      "note": "現金回饋只到115年12月帳單結帳日，結帳日後的消費可能沒有這項回饋；另收1.5%國外交易手續費。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.02,
+        "L3": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "國外消費2%回饋包含基本回饋0.3%+電子帳單加碼0.7%回饋+國外消費加碼1%。",
+        "宇宙級現金回饋\n活動期間:115/7/1~12/31",
+        "活動回饋適用期限至115年12月帳單結帳日為止。"
+      ]
+    },
+    {
+      "id": "main-350ded",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "linepay",
+        "jkopay",
+        "taiwanpay"
+      ],
+      "exclude_channels": [
+        "seven",
+        "family",
+        "hilife",
+        "okmart"
+      ],
+      "pay": "以本卡綁定 LINE Pay、街口支付，或台灣Pay掃碼",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-200-每帳單週期（正附卡合計）"
+        }
+      ],
+      "exclusions": "超商各型態付款、全聯及大全聯消費不回饋；台灣Pay以刷卡、感應或輸入卡號方式不算。",
+      "note": "現金回饋只到115年12月帳單結帳日，結帳日後的消費可能沒有這項回饋；加碼2%需電子帳單＋自動扣繳成功，次期帳單起適用，每期上限200元。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
+      "rates": {
+        "L1": 0.003,
+        "L2": 0.01,
+        "L3": 0.03
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "【指定支付】:\nApple Pay、Google Pay、台灣Pay、LINE Pay、街口支付、Samsung Pay",
+        "國內消費1%回饋包含基本回饋0.3%及電子帳單加碼0.7%回饋。",
+        "綁定「指定支付」新增一般消費,享加碼\n2%\n回饋(每期回饋上限NT$200)。",
+        "指定支付加碼2%回饋\n指定行動支付國內最高3%國外最高4%\n活動期間:115/7/1~12/31",
+        "活動回饋適用期限至115年12月帳單結帳日為止。"
+      ]
+    },
+    {
+      "id": "main-e3e981",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "general"
+      ],
+      "exclude_channels": [
+        "seven",
+        "family",
+        "hilife",
+        "okmart"
+      ],
+      "pay": "Apple Pay、Google Pay 或 Samsung Pay",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-200-每帳單週期（正附卡合計）"
+        }
+      ],
+      "exclusions": "超商、全聯及大全聯消費不回饋；Google Pay 須以虛擬卡號交易。",
+      "note": "現金回饋只到115年12月帳單結帳日，結帳日後的消費可能沒有這項回饋；實體卡刷卡不享加碼2%，加碼需電子帳單＋自動扣繳，每期上限200元。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
+      "rates": {
+        "L1": 0.003,
+        "L2": 0.01,
+        "L3": 0.03
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "綁定「指定支付」新增一般消費,享加碼\n2%\n回饋(每期回饋上限NT$200)。",
+        "【指定支付】:\nApple Pay、Google Pay、台灣Pay、LINE Pay、街口支付、Samsung Pay",
+        "國內消費1%回饋包含基本回饋0.3%及電子帳單加碼0.7%回饋。",
+        "指定支付加碼2%回饋\n指定行動支付國內最高3%國外最高4%\n活動期間:115/7/1~12/31",
+        "活動回饋適用期限至115年12月帳單結帳日為止。"
+      ]
+    },
+    {
+      "id": "main-0fd3f5-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "指定支付：Apple Pay、Google Pay、Samsung Pay、LINE Pay、街口支付、台灣Pay",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-200-每帳單週期（正附卡合計）"
+        }
+      ],
+      "exclusions": "歐洲經濟區（EEA）及英國消費不享國外加碼1%。",
+      "note": "現金回饋只到115年12月帳單結帳日，結帳日後的消費可能沒有這項回饋；指定支付加碼2%每期上限200元，另收1.5%國外交易手續費。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.02,
+        "L3": 0.04
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定支付加碼2%回饋\n指定行動支付國內最高3%國外最高4%\n活動期間:115/7/1~12/31",
+        "國外消費2%回饋包含基本回饋0.3%+電子帳單加碼0.7%回饋+國外消費加碼1%。",
+        "綁定「指定支付」新增一般消費,享加碼\n2%\n回饋(每期回饋上限NT$200)。",
+        "活動回饋適用期限至115年12月帳單結帳日為止。"
+      ]
+    },
+    {
+      "id": "旅遊假期-ea69d7",
+      "kind": "promo",
+      "plan": "旅遊假期",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "不限付款方式",
+      "pay_step": false,
+      "lock_in": true,
+      "needs": [
+        "ebill-autodebit",
+        "monthly-3-tx",
+        "reg-free-choice"
+      ],
+      "periods": [
+        {
+          "start": "2026-10-01",
+          "end": "2026-12-31",
+          "cap": "reward-200-每月每戶（與 Mega One 卡合併）"
+        }
+      ],
+      "exclusions": "僅限一般消費，分期、繳費等不計。",
+      "note": "需電子帳單＋自動扣繳、當月3筆消費並登錄「旅遊假期」（每月擇一、限額），加碼1%月上限200元。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc",
+      "reward": {
+        "type": "rate",
+        "value": 0.01
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "旅遊假期\n|\n國外或外幣消費、Agoda",
+        "享指定通路之新增一般消費加碼\n1%\n現金回饋。(每月每戶回饋上限NT$200)",
+        "活動期間:115/10/1-12/31"
+      ]
+    },
+    {
+      "id": "網購消費-2a8153",
+      "kind": "promo",
+      "plan": "網購消費",
+      "channels": [
+        "shopee",
+        "momo",
+        "coupang",
+        "pchome",
+        "books",
+        "amazonjp"
+      ],
+      "exclude_channels": [],
+      "pay": "不限付款方式",
+      "pay_step": false,
+      "lock_in": true,
+      "needs": [
+        "ebill-autodebit",
+        "monthly-3-tx",
+        "reg-free-choice"
+      ],
+      "periods": [
+        {
+          "start": "2026-10-01",
+          "end": "2026-12-31",
+          "cap": "reward-200-每月每戶（與 Mega One 卡合併）"
+        }
+      ],
+      "exclusions": "分期付款不計；以特約商店請款名稱認定。",
+      "note": "需電子帳單＋自動扣繳、當月3筆消費並登錄「網購消費」（每月擇一、限額），加碼1%月上限200元。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc",
+      "reward": {
+        "type": "rate",
+        "value": 0.01
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "蝦皮購物、momo購物網、Coupang酷澎、PChome、博客來、Amazon、淘寶網、天貓",
+        "享指定通路之新增一般消費加碼\n1%\n現金回饋。(每月每戶回饋上限NT$200)",
+        "活動期間:115/10/1-12/31"
+      ]
+    },
+    {
+      "id": "指定支付-dd05fc",
+      "kind": "promo",
+      "plan": "指定支付",
+      "channels": [
+        "linepay",
+        "jkopay",
+        "taiwanpay",
+        "easywallet"
+      ],
+      "exclude_channels": [
+        "seven",
+        "family",
+        "hilife",
+        "okmart"
+      ],
+      "pay": "LINE Pay、街口支付、悠遊付、iPASS MONEY 綁本卡，或台灣Pay掃碼",
+      "pay_step": false,
+      "lock_in": true,
+      "needs": [
+        "ebill-autodebit",
+        "monthly-3-tx",
+        "reg-free-choice"
+      ],
+      "periods": [
+        {
+          "start": "2026-10-01",
+          "end": "2026-12-31",
+          "cap": "reward-200-每月每戶（與 Mega One 卡合併）"
+        }
+      ],
+      "exclusions": "超商各型態付款、全聯及大全聯消費不計；台灣Pay以感應或刷卡方式不算。",
+      "note": "需電子帳單＋自動扣繳、當月3筆消費並登錄「指定支付」（每月擇一、限額），加碼1%月上限200元。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc",
+      "reward": {
+        "type": "rate",
+        "value": 0.01
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "LINE Pay、街口支付、台灣Pay、悠遊付、iPASS MONEY",
+        "享指定通路之新增一般消費加碼\n1%\n現金回饋。(每月每戶回饋上限NT$200)",
+        "活動期間:115/10/1-12/31"
+      ]
+    },
+    {
+      "id": "promo-61aed5",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "taiwanpay"
+      ],
+      "exclude_channels": [
+        "seven",
+        "family",
+        "hilife",
+        "okmart"
+      ],
+      "pay": "兆豐行動銀行或台灣行動支付 APP 綁本卡，QR Code 掃碼或出示付款碼",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-twpay"
+      ],
+      "periods": [
+        {
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "cap": "reward-100-每月每戶"
+        }
+      ],
+      "exclusions": "感應、刷卡、輸入卡號、儲值、繳費、繳稅、轉帳不回饋。",
+      "note": "需當月登錄（限8,000名），掃碼加碼1.5%，每戶月上限100元。",
+      "source_url": "https://www.megabank.com.tw/personal/credit-card/event/twponepointfive",
+      "reward": {
+        "type": "rate",
+        "value": 0.015
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "台灣Pay綁兆豐卡 掃碼購物享1.5%\n活動期間:115/1/1~12/31",
+        "每筆享1.5%刷卡金回饋\n。(信用卡需登錄/每戶每月回饋上限NT$100)"
+      ]
+    }
+  ],
+  "unconfirmed": [
+    "現金回饋適用至「115年12月帳單結帳日」，頁面未給確切日期，結帳日之後到12/31的消費是否仍有回饋未寫清楚。",
+    "116年起的回饋權益，提供的頁面尚未公告。",
+    "12月的優惠自由選與台灣Pay加碼登錄名額是否已額滿，頁面未顯示。",
+    "全支付在全聯、大全聯以外店家消費是否回饋，頁面未寫清楚。",
+    "優惠自由選的百貨公司、旅行社及訂房網站、淘寶、天貓、iPASS MONEY 不在通路清單內，未能列為可比較通路。"
+  ]
+}

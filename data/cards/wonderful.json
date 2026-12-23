@@ -1,0 +1,718 @@
+{
+  "schema": 2,
+  "card_id": "wonderful",
+  "name": "第一銀行 Wonderful 星璨卡",
+  "last_verified": "2026-12-23",
+  "last_changed": "2026-12-23",
+  "checked_channels": [
+    "seven",
+    "family",
+    "hilife",
+    "okmart",
+    "linepay",
+    "jkopay",
+    "pxpayplus",
+    "easywallet",
+    "icashpay",
+    "taiwanpay",
+    "shopee",
+    "momo",
+    "pchome",
+    "yahoo",
+    "coupang",
+    "books",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "midjourney",
+    "netflix",
+    "disney",
+    "spotify",
+    "youtube",
+    "apple",
+    "googleone",
+    "m365",
+    "adobe",
+    "steam",
+    "amazonjp",
+    "aliexpress",
+    "foreign_online",
+    "foreign_store",
+    "general"
+  ],
+  "levels": [
+    {
+      "id": "L1",
+      "label": "一般卡友",
+      "how": "未申請電子帳單，也未設定帳戶扣繳卡款"
+    },
+    {
+      "id": "L2",
+      "label": "電子帳單或帳戶扣繳",
+      "how": "完成申請電子帳單或帳戶扣繳信用卡款"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "reg-select-2026",
+      "text": "需登錄2026精選通路加碼活動（限量2萬名；已登錄2026上半年者免重登）"
+    },
+    {
+      "id": "select-2027-terms",
+      "text": "2027精選通路活動細則未公布，登錄、電子帳單或帳戶扣繳資格與回饋上限待確認"
+    },
+    {
+      "id": "reg-pchome",
+      "text": "需當月登錄PChome滿千3%活動（每月限量2,000份）"
+    },
+    {
+      "id": "reg-pchome-inst",
+      "text": "需當月登錄PChome分期滿萬加碼活動（每月限量300份）"
+    },
+    {
+      "id": "reg-yahoo",
+      "text": "需當月登錄Yahoo滿千3%活動（每月限量700份）"
+    },
+    {
+      "id": "reg-yahoo-inst",
+      "text": "需當月登錄Yahoo分期滿萬加碼活動（每月限量100份）"
+    },
+    {
+      "id": "reg-momo-month",
+      "text": "需登錄momo全月活動，且12月累積消費滿5,000元（限量1,500份）"
+    },
+    {
+      "id": "reg-momo-inst",
+      "text": "需登錄momo單筆分期滿萬活動（限量500份）"
+    },
+    {
+      "id": "reg-shopee-month",
+      "text": "需登錄蝦皮全月活動，且12月累積消費滿5,000元（限量1,500份）"
+    },
+    {
+      "id": "reg-shopee-inst",
+      "text": "需登錄蝦皮單筆分期滿萬活動（限量500份）"
+    }
+  ],
+  "caps": {
+    "reward-300-month": {
+      "type": "reward",
+      "value": 300,
+      "period": "month"
+    },
+    "reward-500-billing_cycle": {
+      "type": "reward",
+      "value": 500,
+      "period": "billing_cycle"
+    },
+    "reward-500-billing_cycle-2": {
+      "type": "reward",
+      "value": 500,
+      "period": "billing_cycle"
+    },
+    "reward-1000-month": {
+      "type": "reward",
+      "value": 1000,
+      "period": "month"
+    },
+    "reward-1500-month": {
+      "type": "reward",
+      "value": 1500,
+      "period": "month"
+    },
+    "reward-1000-month-2": {
+      "type": "reward",
+      "value": 1000,
+      "period": "month"
+    },
+    "reward-1500-month-2": {
+      "type": "reward",
+      "value": 1500,
+      "period": "month"
+    },
+    "reward-500-活動期間": {
+      "type": "reward",
+      "value": 500,
+      "period": "活動期間"
+    },
+    "reward-1500-活動期間": {
+      "type": "reward",
+      "value": 1500,
+      "period": "活動期間"
+    },
+    "reward-500-活動期間-2": {
+      "type": "reward",
+      "value": 500,
+      "period": "活動期間"
+    },
+    "reward-1500-活動期間-2": {
+      "type": "reward",
+      "value": 1500,
+      "period": "活動期間"
+    }
+  },
+  "base": {
+    "rates": {
+      "L1": 0.005,
+      "L2": 0.005
+    },
+    "grades": {
+      "L1": "A",
+      "L2": "A"
+    },
+    "excludes": [
+      "cat:cvs"
+    ],
+    "min_spend": 0,
+    "valid_until": null,
+    "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+    "evidence": [
+      "※原卡片權益回饋0.5%,回饋無上限",
+      "(5)超商消費、生活繳費、全盈支付(全盈+PAY)之超商消費、icash Pay之超商消費。",
+      "(2)透過聯合信用卡處理中心小額支付平台之特約商店之消費 (如便利超商、速食店、停車費等)。"
+    ]
+  },
+  "foreign_fee": {
+    "rate": 0.015,
+    "grade": "C",
+    "note": "假設值",
+    "source_url": "https://card.firstbank.com.tw/sites/card/files/1565691134462"
+  },
+  "points": {
+    "name": "刷卡金（現金回饋）",
+    "grade": "B",
+    "note": "折抵信用卡消費款，不可兌現",
+    "source_url": ""
+  },
+  "offers": [
+    {
+      "id": "main-4a5131",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "實體信用卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-select-2026"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-300-month"
+        }
+      ],
+      "exclusions": "部分歐洲國家（含英、法、德、義等）實體消費不屬一般消費，基本0.5%與加碼都沒有；行動支付、儲值、預借現金也不適用加碼。",
+      "note": "限當地幣別並以實體卡刷卡，加碼需電子帳單或帳戶扣繳；在英、法、德、義等部分歐洲國家刷卡，基本0.5%與加碼都沒有。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565709749406",
+      "rates": {
+        "L1": 0.005,
+        "L2": 0.035
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "精選通路包含\n全台百貨公司購物\n或\n海外實體店家消費(限當地幣別)",
+        "※原卡片權益回饋0.5%,回饋無上限",
+        "完成申請電子帳單或帳戶扣繳信用卡款,星璨卡於精選通路刷卡一般消費且\n登錄\n活動最高享3.5%現金回饋(含原卡片權益0.5%)。加碼3%,每戶每月回饋上限300元。",
+        "活動期間\n2026.7.1~2026.12.31",
+        "海外實體店家限以實體信用卡刷卡交易,排除行動支付交易。",
+        "部分歐洲地區國家包含奧地利、比利時、保加利亞、克羅埃西亞、賽普勒斯、捷克、丹麥、愛沙尼亞、芬蘭、法國、德國、希臘、匈牙利、愛爾蘭、義大利、拉脫維亞、立陶宛、盧森堡、馬爾他、荷蘭、波蘭、葡萄牙、羅馬尼亞、斯洛伐克、斯洛維尼亞、西班牙、瑞典、冰島、列支敦斯登、挪威及英國等國家。"
+      ]
+    },
+    {
+      "id": "main-4a5131-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "實體信用卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "select-2027-terms"
+      ],
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "部分歐洲國家（含英、法、德、義等）實體消費不屬一般消費，基本0.5%與加碼都沒有。",
+      "note": "2027活動目前只公告加碼3%，期間、資格、付款方式與上限請待細則確認。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "rates": {
+        "L1": 0.035,
+        "L2": 0.035
+      },
+      "grades": {
+        "L1": "B",
+        "L2": "B"
+      },
+      "weak_channels": [],
+      "why": [
+        "引文沒有完整期間 2027-01-01～2027-12-31",
+        "條件沒有引文佐證：select-2027-terms",
+        "L1：引文沒有這個回饋率",
+        "L2：引文沒有這個回饋率"
+      ],
+      "evidence": [
+        "2027精選通路加碼3%現金回饋\n全台百貨購物美食或海外實體商店",
+        "部分歐洲地區國家包含奧地利、比利時、保加利亞、克羅埃西亞、賽普勒斯、捷克、丹麥、愛沙尼亞、芬蘭、法國、德國、希臘、匈牙利、愛爾蘭、義大利、拉脫維亞、立陶宛、盧森堡、馬爾他、荷蘭、波蘭、葡萄牙、羅馬尼亞、斯洛伐克、斯洛維尼亞、西班牙、瑞典、冰島、列支敦斯登、挪威及英國等國家。"
+      ]
+    },
+    {
+      "id": "main-4416e7",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "pchome",
+        "yahoo"
+      ],
+      "exclude_channels": [],
+      "pay": "信用卡單筆一次付清",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-500-billing_cycle"
+        }
+      ],
+      "exclusions": "分期不適用加碼1%，部分第三方支付可能不適用。",
+      "note": "不須登錄；分期拿不到這1%加碼，另看該電商的分期活動。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "rates": {
+        "L1": 0.015,
+        "L2": 0.015
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動期間持第一銀行信用卡於PChome線上購物",
+        "活動期間持第一銀行信用卡於Yahoo奇摩購物中心、拍賣",
+        "活動三:wonderful\n星璨卡再享1.5%現金回饋\n刷wonderful星璨卡享1.5%回饋 (不須登錄)\n※原卡片權益回饋0.5%,回饋無上限\n※加碼1%每月帳單回饋上限500元",
+        "活動期間:2026.7.1~2026.12.31",
+        "※ 回饋僅適用單筆一次付清,回饋排除聯合信用卡中心商店分期交易。",
+        "Wonderful星璨卡|1.5% (限單筆消費)|原卡片權益0.5%回饋無上限;活動加碼1%,每期帳單回饋上限500元"
+      ]
+    },
+    {
+      "id": "main-277ea3",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "netflix",
+        "spotify",
+        "steam",
+        "momo",
+        "shopee",
+        "yahoo",
+        "pchome",
+        "apple",
+        "amazonjp",
+        "books"
+      ],
+      "exclude_channels": [],
+      "pay": "信用卡單筆一次付清",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-12-31",
+          "cap": "reward-500-billing_cycle-2"
+        }
+      ],
+      "exclusions": "特約商店分期、TWQR及百貨/量販櫃位請款不適用。",
+      "note": "依帳單商店名稱與行業代碼認定。",
+      "source_url": "https://card.firstbank.com.tw/sites/Satellite?c=CreditCard&cid=1565705350045&d=Touch&pagename=FirstBankCard%2FCreditCard%2Fzh%2FCardActivityDetailView",
+      "rates": {
+        "L1": 0.015,
+        "L2": 0.015
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [
+        "apple"
+      ],
+      "why": [],
+      "evidence": [
+        "愛上網|中華電信、台灣大哥大、遠傳電信、神腦國際、KKBOX、 CableTV、Netflix、Spotify、LITV、Steam、Nintendo、 PlayStation、Hahow、SquareEnix",
+        "愛購物|momo網站、FriDay購物、中華員購網、昇恆昌免稅店、采盟免稅店、 街口支付、Pi錢包、歐付寶、蝦皮購物(台灣)、露天市集、Gomaji、 YAHOO、PCHOME、樂天市場、 東森購物、viva購物、ibon mart、 FB、Amazon、ZARA、H&M、ASOS、ZALORA、生活市集、誠品生活、 東稻家居、Apple store、Line pay、Appstore、google play商店、 iTunes",
+        "愛閱讀|博客來、誠品書店",
+        "活動期間指定通路消費除本卡原有一般消費回饋之0.5%外,再加碼1%現金回饋,合計最高1.5%回饋,每戶(含正附卡)每期帳單加碼回饋上限500元。",
+        "活動期間\n2027.1.1~2027.12.31"
+      ]
+    },
+    {
+      "id": "main-b02ebd",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "jkopay",
+        "linepay"
+      ],
+      "exclude_channels": [],
+      "pay": "LINE Pay或街口支付綁定本卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-12-31",
+          "cap": "reward-500-billing_cycle-2"
+        }
+      ],
+      "exclusions": "LINE Pay繳費、分期及TWQR支付不適用。",
+      "note": "依帳單明細認定。",
+      "source_url": "https://card.firstbank.com.tw/sites/Satellite?c=CreditCard&cid=1565705350045&d=Touch&pagename=FirstBankCard%2FCreditCard%2Fzh%2FCardActivityDetailView",
+      "rates": {
+        "L1": 0.015,
+        "L2": 0.015
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "愛購物|momo網站、FriDay購物、中華員購網、昇恆昌免稅店、采盟免稅店、 街口支付、Pi錢包、歐付寶、蝦皮購物(台灣)、露天市集、Gomaji、 YAHOO、PCHOME、樂天市場、 東森購物、viva購物、ibon mart、 FB、Amazon、ZARA、H&M、ASOS、ZALORA、生活市集、誠品生活、 東稻家居、Apple store、Line pay、Appstore、google play商店、 iTunes",
+        "活動期間指定通路消費除本卡原有一般消費回饋之0.5%外,再加碼1%現金回饋,合計最高1.5%回饋,每戶(含正附卡)每期帳單加碼回饋上限500元。",
+        "活動期間\n2027.1.1~2027.12.31"
+      ]
+    },
+    {
+      "id": "promo-ba02a1",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "pchome"
+      ],
+      "exclude_channels": [],
+      "pay": "",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-pchome"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-1000-month"
+        }
+      ],
+      "exclusions": "由你分期卡、來電分期、自動分期及未列名的電子/第三方支付、超商貨到付款不適用。",
+      "note": "單筆滿1,000元且當月登錄，加碼3%。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "min_spend": 1000,
+      "reward": {
+        "type": "rate",
+        "value": 0.03
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動期間持第一銀行信用卡於PChome線上購物",
+        "單筆消費(含分期)滿$1,000享3%現金回饋(每月回饋上限1,000元,限量2,000份)",
+        "活動期間:2026.7.1~2026.12.31"
+      ]
+    },
+    {
+      "id": "promo-ba02a1-2",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "pchome"
+      ],
+      "exclude_channels": [],
+      "pay": "結帳頁選信用卡分期付款",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-pchome-inst"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-1500-month"
+        }
+      ],
+      "exclusions": "由你分期卡、來電分期及iLEO自動分期不適用。",
+      "note": "單筆分期滿10,000元且當月登錄，再加碼2%。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "min_spend": 10000,
+      "reward": {
+        "type": "rate",
+        "value": 0.02
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動期間持第一銀行信用卡於PChome線上購物",
+        "單筆分期消費滿$10,000享再加碼2%現金回饋(每月回饋上限1,500元,限量300份)。",
+        "活動期間:2026.7.1~2026.12.31"
+      ]
+    },
+    {
+      "id": "promo-3da9f8",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "yahoo"
+      ],
+      "exclude_channels": [],
+      "pay": "",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-yahoo"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-1000-month-2"
+        }
+      ],
+      "exclusions": "儲值卡、禮券、會員費及未列名的電子/第三方支付不適用。",
+      "note": "單筆滿1,000元且當月登錄，加碼3%。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "min_spend": 1000,
+      "reward": {
+        "type": "rate",
+        "value": 0.03
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動期間持第一銀行信用卡於Yahoo奇摩購物中心、拍賣",
+        "單筆消費(含分期)滿$1,000享3%現金回饋(每月回饋上限1,000元,限量700份)",
+        "活動期間:2026.7.1~2026.12.31"
+      ]
+    },
+    {
+      "id": "promo-3da9f8-2",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "yahoo"
+      ],
+      "exclude_channels": [],
+      "pay": "結帳頁選信用卡分期付款",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-yahoo-inst"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-1500-month-2"
+        }
+      ],
+      "exclusions": "由你分期卡、來電分期及iLEO自動分期不適用。",
+      "note": "單筆分期滿10,000元且當月登錄，再加碼2%。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "min_spend": 10000,
+      "reward": {
+        "type": "rate",
+        "value": 0.02
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動期間持第一銀行信用卡於Yahoo奇摩購物中心、拍賣",
+        "單筆分期消費滿$10,000享再加碼2%現金回饋(每月回饋上限1,500元,限量100份)。",
+        "活動期間:2026.7.1~2026.12.31"
+      ]
+    },
+    {
+      "id": "promo-7dec02",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "momo"
+      ],
+      "exclude_channels": [],
+      "pay": "",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-momo-month"
+      ],
+      "periods": [
+        {
+          "start": "2026-12-01",
+          "end": "2026-12-31",
+          "cap": "reward-500-活動期間"
+        }
+      ],
+      "exclusions": "行動支付限街口、LINE Pay、Apple Pay、Google Pay，超商貨到付款不適用。",
+      "note": "12月累積滿5,000元且登錄享10%，登錄限量可能已額滿。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "reward": {
+        "type": "rate",
+        "value": 0.1
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動一:【全月享回饋】\n累積滿額享10%現金回饋\n活動期間:\n2026.12.1~2026.12.31\n活動辦法:\n持第一銀行信用卡於momo購物,",
+        "消費(含分期)滿$5,000享\n10%\n現金回饋(回饋上限500元,限量1,500份)"
+      ]
+    },
+    {
+      "id": "promo-7dec02-2",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "momo"
+      ],
+      "exclude_channels": [],
+      "pay": "結帳頁選信用卡分期付款",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-momo-inst"
+      ],
+      "periods": [
+        {
+          "start": "2026-12-01",
+          "end": "2026-12-31",
+          "cap": "reward-1500-活動期間"
+        }
+      ],
+      "exclusions": "由你分期卡、來電分期及iLEO自動分期不適用。",
+      "note": "單筆分期滿10,000元且登錄享2%，登錄限量可能已額滿。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "min_spend": 10000,
+      "reward": {
+        "type": "rate",
+        "value": 0.02
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動一:【全月享回饋】\n累積滿額享10%現金回饋\n活動期間:\n2026.12.1~2026.12.31\n活動辦法:\n持第一銀行信用卡於momo購物,",
+        "消費滿$10,000享2%現金回饋(回饋上限1,500元,限量500份)"
+      ]
+    },
+    {
+      "id": "promo-f2d614",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "shopee"
+      ],
+      "exclude_channels": [],
+      "pay": "",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-shopee-month"
+      ],
+      "periods": [
+        {
+          "start": "2026-12-01",
+          "end": "2026-12-31",
+          "cap": "reward-500-活動期間-2"
+        }
+      ],
+      "exclusions": "僅限信用卡與街口支付，其他電子/第三方支付及超商貨到付款不適用。",
+      "note": "12月累積滿5,000元且登錄享10%，登錄限量可能已額滿。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "reward": {
+        "type": "rate",
+        "value": 0.1
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動一:【全月享回饋】\n累積滿額享10%現金回饋\n活動期間:\n2026.12.1~2026.12.31\n活動辦法:\n持第一銀行信用卡於蝦皮購物,",
+        "消費(含分期)滿$5,000享\n10%\n現金回饋(回饋上限500元,限量1,500份)"
+      ]
+    },
+    {
+      "id": "promo-f2d614-2",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "shopee"
+      ],
+      "exclude_channels": [],
+      "pay": "結帳頁選信用卡分期付款",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "reg-shopee-inst"
+      ],
+      "periods": [
+        {
+          "start": "2026-12-01",
+          "end": "2026-12-31",
+          "cap": "reward-1500-活動期間-2"
+        }
+      ],
+      "exclusions": "由你分期卡、來電分期及iLEO自動分期不適用。",
+      "note": "單筆分期滿10,000元且登錄享2%，登錄限量可能已額滿。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "min_spend": 10000,
+      "reward": {
+        "type": "rate",
+        "value": 0.02
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動一:【全月享回饋】\n累積滿額享10%現金回饋\n活動期間:\n2026.12.1~2026.12.31\n活動辦法:\n持第一銀行信用卡於蝦皮購物,",
+        "消費滿$10,000享2%現金回饋(回饋上限1,500元,限量500份)"
+      ]
+    }
+  ],
+  "unconfirmed": [
+    "2027精選通路加碼3%只有首頁標題，活動期間（暫以2027全年填列）、登錄與帳單資格、付款方式及上限不明。",
+    "2026下半年指定通路1.5%未提供完整活動頁，僅能依各網購活動段落確認PChome、Yahoo等通路。",
+    "特約商店分期消費是否仍有基本0.5%回饋，頁面寫法不一致。",
+    "歐洲部分國家排除規定出自2026精選通路與2027指定通路活動頁，本行最新一般消費公告未提供。",
+    "百貨公司購物（2026精選通路最高3.5%）、旅行社、航空公司、電信等沒有對應的通路代號，未列入。",
+    "2027指定通路只寫Amazon，未說明是否包含Amazon.co.jp。",
+    "國外交易手續費總費率未寫明（僅知銀行收0.5%，另加國際組織費用）。",
+    "momo與蝦皮12月活動的登錄名額是否已額滿不明。",
+    "超商不回饋是依2027指定通路活動的「一般消費」排除定義判斷，本行最新一般消費公告未提供。"
+  ]
+}

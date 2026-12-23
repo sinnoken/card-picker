@@ -1,0 +1,647 @@
+{
+  "schema": 2,
+  "card_id": "openpossible",
+  "name": "台北富邦 Open Possible 聯名卡",
+  "last_verified": "2026-12-23",
+  "last_changed": "2026-12-23",
+  "checked_channels": [
+    "seven",
+    "family",
+    "hilife",
+    "okmart",
+    "linepay",
+    "jkopay",
+    "pxpayplus",
+    "easywallet",
+    "icashpay",
+    "taiwanpay",
+    "shopee",
+    "momo",
+    "pchome",
+    "yahoo",
+    "coupang",
+    "books",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "midjourney",
+    "netflix",
+    "disney",
+    "spotify",
+    "youtube",
+    "apple",
+    "googleone",
+    "m365",
+    "adobe",
+    "steam",
+    "amazonjp",
+    "aliexpress",
+    "foreign_online",
+    "foreign_store",
+    "general"
+  ],
+  "levels": [
+    {
+      "id": "L1",
+      "label": "未設定富邦帳戶自扣",
+      "how": "未以台北富邦帳戶自動扣繳富邦信用卡費"
+    },
+    {
+      "id": "L2",
+      "label": "富邦帳戶自扣",
+      "how": "設定本行帳戶自動扣繳富邦信用卡費"
+    }
+  ],
+  "conditions": [
+    {
+      "id": "monthly-spend-5000",
+      "text": "當月帳單本卡新增消費滿 NT$5,000 才有加碼回饋"
+    },
+    {
+      "id": "twm-channel",
+      "text": "Disney+、Steam 列在台灣大哥大「店內消費」項目，推定需透過台灣大哥大管道付款"
+    },
+    {
+      "id": "twm-dcb",
+      "text": "限以本人名下台灣大哥大門號做電信代付（DCB 電信帳單代付或 momo隨帳收）"
+    }
+  ],
+  "caps": {
+    "reward-600-每期帳單": {
+      "type": "reward",
+      "value": 600,
+      "period": "每期帳單"
+    }
+  },
+  "base": {
+    "rates": {
+      "L1": 0.005,
+      "L2": 0.01
+    },
+    "grades": {
+      "L1": "A",
+      "L2": "A"
+    },
+    "excludes": [
+      "seven",
+      "family",
+      "hilife",
+      "okmart",
+      "youtube",
+      "spotify",
+      "apple",
+      "googleone"
+    ],
+    "min_spend": 0,
+    "valid_until": "2026-12-31",
+    "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+    "evidence": [
+      "本行帳戶自動扣繳富邦信用卡費享 1% 回饋。 無設定本行帳戶自動扣繳富邦信用卡費享 0.5% 回饋。",
+      "便利商店消費(含綁定該便利商店各行動支付,如 icash Pay、全盈+Pay及LINE PAY等)",
+      "指定網路平台交易:包含YouTube、Spotify、TikTok、Apple媒體服務",
+      "Google產品或服務(即消費明細含「Google」者"
+    ]
+  },
+  "foreign_fee": {
+    "rate": 0.015,
+    "grade": "C",
+    "note": "假設值",
+    "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm"
+  },
+  "points": {
+    "name": "現金回饋",
+    "grade": "A",
+    "note": "限折抵次 6 期帳單的本卡台灣大電信費、一般消費及保費，逾期歸零",
+    "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm"
+  },
+  "offers": [
+    {
+      "id": "main-dee54b",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "seven",
+        "family"
+      ],
+      "exclude_channels": [],
+      "pay": "實體卡、LINE Pay、OPEN錢包、icash Pay、全家FamiPay、全盈支付、Apple Pay、Samsung Pay、Google Pay",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "monthly-spend-5000"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-600-每期帳單"
+        }
+      ],
+      "exclusions": "代收、代售項目與繳稅費不回饋，其他支付方式不回饋。",
+      "note": "限實體門市，並使用指定支付方式。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "兩大超商 : 全台 7-11 、全家 (優惠適用實體門市,支付方式請詳注意事項)",
+        "指定通路 最高 2% (1%回饋無上限+ 1%加碼回饋 )",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "店內消費 + 指定通路 加碼回饋 上限NT$6 00/每期帳單",
+        "當月帳單Open Possible卡新增消費,滿 NT$5,000 始享加碼回饋",
+        "Open Possible聯名卡實體卡刷卡、綁定Line pay、OPEN錢包、icash pay、全家famipay、全盈支付、Apple Pay、Samsung Pay、Google Pay"
+      ]
+    },
+    {
+      "id": "main-dee54b-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "seven",
+        "family"
+      ],
+      "exclude_channels": [],
+      "pay": "實體卡、LINE Pay、OPEN錢包、icash Pay、全家FamiPay、全盈支付、Apple Pay、Samsung Pay、Google Pay",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "代收、代售項目與繳稅費不回饋，其他支付方式不回饋。",
+      "note": "未達當期 5,000 元門檻時的回饋。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.01,
+        "L2": 0.01
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "兩大超商 : 全台 7-11 、全家 (優惠適用實體門市,支付方式請詳注意事項)",
+        "滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "Open Possible聯名卡實體卡刷卡、綁定Line pay、OPEN錢包、icash pay、全家famipay、全盈支付、Apple Pay、Samsung Pay、Google Pay"
+      ]
+    },
+    {
+      "id": "main-fac70a",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "chatgpt",
+        "perplexity",
+        "gemini"
+      ],
+      "exclude_channels": [],
+      "pay": "刷本卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "monthly-spend-5000"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-600-每期帳單"
+        }
+      ],
+      "exclusions": "限付費升級或訂閱消費。",
+      "note": "",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定五大AI工具 : Perplexity 、 ChatGPT 、 Gemini 、 Copilot 、 Grok 付費升級/訂閱消費。",
+        "指定通路 最高 2% (1%回饋無上限+ 1%加碼回饋 )",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "店內消費 + 指定通路 加碼回饋 上限NT$6 00/每期帳單",
+        "當月帳單Open Possible卡新增消費,滿 NT$5,000 始享加碼回饋"
+      ]
+    },
+    {
+      "id": "main-fac70a-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "chatgpt",
+        "perplexity",
+        "gemini"
+      ],
+      "exclude_channels": [],
+      "pay": "刷本卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "限付費升級或訂閱消費。",
+      "note": "未達當期 5,000 元門檻時的回饋。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.01,
+        "L2": 0.01
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定五大AI工具 : Perplexity 、 ChatGPT 、 Gemini 、 Copilot 、 Grok 付費升級/訂閱消費。",
+        "滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
+      ]
+    },
+    {
+      "id": "main-0fd3f5",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [
+        "youtube",
+        "spotify",
+        "apple",
+        "googleone"
+      ],
+      "pay": "刷本卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "monthly-spend-5000"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-600-每期帳單"
+        }
+      ],
+      "exclusions": "歐洲經濟區（含英國等）實體商店、YouTube、Spotify、Apple、Google 等交易不適用。",
+      "note": "消費國別非台灣或幣別非台幣即屬海外消費。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "海外一般消費 : 消費國別非台灣或消費幣別非台幣,並符合一般消費定義(不含歐洲經濟區實體商店交易等)",
+        "指定通路 最高 2% (1%回饋無上限+ 1%加碼回饋 )",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "店內消費 + 指定通路 加碼回饋 上限NT$6 00/每期帳單",
+        "當月帳單Open Possible卡新增消費,滿 NT$5,000 始享加碼回饋"
+      ]
+    },
+    {
+      "id": "main-0fd3f5-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "foreign:online",
+        "foreign:store"
+      ],
+      "exclude_channels": [
+        "youtube",
+        "spotify",
+        "apple",
+        "googleone"
+      ],
+      "pay": "刷本卡",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "歐洲經濟區（含英國等）實體商店、YouTube、Spotify、Apple、Google 等交易不適用。",
+      "note": "未達當期 5,000 元門檻時的回饋。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.01,
+        "L2": 0.01
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "海外一般消費 : 消費國別非台灣或消費幣別非台幣,並符合一般消費定義(不含歐洲經濟區實體商店交易等)",
+        "滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
+      ]
+    },
+    {
+      "id": "main-ef0453",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "disney",
+        "steam"
+      ],
+      "exclude_channels": [],
+      "pay": "透過台灣大哥大管道",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "monthly-spend-5000",
+        "twm-channel"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-600-每期帳單"
+        }
+      ],
+      "exclusions": "分期付款不回饋。",
+      "note": "列於台灣大哥大店內消費項目。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "Nintendo 、 PlayStation 、 Steam、Disney+",
+        "店內消費 最高 2 % (1%回饋無上限+ 1%加碼回饋 )",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "店內消費 + 指定通路 加碼回饋 上限NT$6 00/每期帳單",
+        "當月帳單Open Possible卡新增消費,滿 NT$5,000 始享加碼回饋"
+      ]
+    },
+    {
+      "id": "main-ef0453-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "disney",
+        "steam"
+      ],
+      "exclude_channels": [],
+      "pay": "透過台灣大哥大管道",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "twm-channel"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "分期付款不回饋。",
+      "note": "未達當期 5,000 元門檻時的回饋。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.01,
+        "L2": 0.01
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "Nintendo 、 PlayStation 、 Steam、Disney+",
+        "滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
+      ]
+    },
+    {
+      "id": "main-2c4fd7",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "netflix",
+        "youtube",
+        "apple"
+      ],
+      "exclude_channels": [],
+      "pay": "台灣大哥大 DCB 電信帳單代付",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "monthly-spend-5000",
+        "twm-dcb"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-600-每期帳單"
+        }
+      ],
+      "exclusions": "直接刷卡付款不適用本項；Apple 限經 App Store 的電信帳單代付。",
+      "note": "須先設定台灣大哥大電信帳單代付，限本人名下門號。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [
+        "apple"
+      ],
+      "why": [],
+      "evidence": [
+        "DCB電信帳單代付適用項目: App Store、Google Play、Netflix、YouTube Premium、KKBOX、",
+        "店內消費 最高 2 % (1%回饋無上限+ 1%加碼回饋 )",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "店內消費 + 指定通路 加碼回饋 上限NT$6 00/每期帳單",
+        "當月帳單Open Possible卡新增消費,滿 NT$5,000 始享加碼回饋",
+        "台灣大哥大電信代付(限本人名下門號) : DCB電信帳單代付、momo隨帳收、預付卡儲值。"
+      ]
+    },
+    {
+      "id": "main-2c4fd7-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "netflix",
+        "youtube",
+        "apple"
+      ],
+      "exclude_channels": [],
+      "pay": "台灣大哥大 DCB 電信帳單代付",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "twm-dcb"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "直接刷卡付款不適用本項；Apple 限經 App Store 的電信帳單代付。",
+      "note": "未達當期 5,000 元門檻時的回饋。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.01,
+        "L2": 0.01
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [
+        "apple"
+      ],
+      "why": [],
+      "evidence": [
+        "DCB電信帳單代付適用項目: App Store、Google Play、Netflix、YouTube Premium、KKBOX、",
+        "滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "台灣大哥大電信代付(限本人名下門號) : DCB電信帳單代付、momo隨帳收、預付卡儲值。"
+      ]
+    },
+    {
+      "id": "main-ca6909",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "momo"
+      ],
+      "exclude_channels": [],
+      "pay": "momo隨帳收（台灣大哥大電信代付）",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "monthly-spend-5000",
+        "twm-dcb"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": "reward-600-每期帳單"
+        }
+      ],
+      "exclusions": "在 momo 直接刷卡不適用本項。",
+      "note": "限本人名下台灣大哥大門號的 momo隨帳收。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "台灣大哥大電信代付(限本人名下門號) : DCB電信帳單代付、momo隨帳收、預付卡儲值。",
+        "店內消費 最高 2 % (1%回饋無上限+ 1%加碼回饋 )",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
+        "店內消費 + 指定通路 加碼回饋 上限NT$6 00/每期帳單",
+        "當月帳單Open Possible卡新增消費,滿 NT$5,000 始享加碼回饋"
+      ]
+    },
+    {
+      "id": "main-ca6909-2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "momo"
+      ],
+      "exclude_channels": [],
+      "pay": "momo隨帳收（台灣大哥大電信代付）",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "twm-dcb"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "在 momo 直接刷卡不適用本項。",
+      "note": "未達當期 5,000 元門檻時的回饋。",
+      "source_url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+      "rates": {
+        "L1": 0.01,
+        "L2": 0.01
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "台灣大哥大電信代付(限本人名下門號) : DCB電信帳單代付、momo隨帳收、預付卡儲值。",
+        "滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
+        "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
+      ]
+    }
+  ],
+  "unconfirmed": [
+    "未設定富邦帳戶自扣時，指定通路與超商的基本回饋是否仍為 1%（一般消費僅 0.5%），頁面未寫清楚。",
+    "Disney+、Steam 是否必須透過台灣大哥大電信帳單或門市付款才享 2%，頁面未寫清楚。",
+    "國外交易手續費率在提供的頁面文字中無法清楚辨識。",
+    "2027/1/1 起的回饋權益尚未公告。"
+  ]
+}
