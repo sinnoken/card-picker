@@ -28,6 +28,7 @@ test("國外線上與國外實體分開，並扣手續費", () => {
 test("* 方案自動套用不回饋清單；明確點名的通路不受影響", () => {
   const star = card("c", [offer({ channels: ["*"], rates: { L1: 0.03 } })]);
   assert.equal(pick([star], ch("seven", "cvs"), q()).ranked[0].net, 0);
+  near(pick([star], ch("easywallet", "pay"), q()).ranked[0].netRate, 0.003);
   near(pick([card("c", [offer({ channels: ["seven"] })])], ch("seven", "cvs"), q()).ranked[0].netRate, 0.1);
 });
 test("期間：過期不計，多期間各用各的上限", () => {

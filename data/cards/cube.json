@@ -38,18 +38,19 @@
     "amazonjp",
     "aliexpress",
     "foreign_online",
+    "foreign_store",
     "general"
   ],
   "levels": [
     {
       "id": "L1",
-      "label": "Level 1 CUBE卡友",
-      "how": "持有 CUBE 正卡即享"
+      "label": "Level 1",
+      "how": "持有 CUBE 正卡，核卡即享"
     },
     {
       "id": "L2",
       "label": "Level 2",
-      "how": "以 CUBE App 繳本行信用卡費，或申請本人本行帳戶自動扣繳卡費，次月升級"
+      "how": "用本人本行帳戶以 CUBE App 繳信用卡費或設定自動扣繳，次月升級"
     },
     {
       "id": "L3",
@@ -61,18 +62,27 @@
     {
       "id": "kids",
       "text": "本人與未成年子女都有國泰世華帳戶，並已解鎖童樂匯"
+    },
+    {
+      "id": "coupang-register",
+      "text": "完成酷澎 12 月刷卡贈點活動登錄（限量 4,500 名）"
     }
   ],
   "caps": {
-    "credit_limit_plus-500000-month": {
+    "credit_limit_plus-500000-每月": {
       "type": "credit_limit_plus",
       "value": 500000,
-      "period": "month"
+      "period": "每月"
     },
-    "credit_limit_plus-200000-month": {
+    "credit_limit_plus-200000-每月": {
       "type": "credit_limit_plus",
       "value": 200000,
-      "period": "month"
+      "period": "每月"
+    },
+    "reward-1100-當月（每正卡戶擇優一次）": {
+      "type": "reward",
+      "value": 1100,
+      "period": "當月（每正卡戶擇優一次）"
     }
   },
   "base": {
@@ -87,99 +97,38 @@
       "L3": "A"
     },
     "excludes": [
-      "seven",
-      "family",
-      "hilife",
-      "okmart"
+      "cat:cvs"
     ],
     "min_spend": 0,
-    "valid_until": null,
-    "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
-    "evidence": []
+    "valid_until": "2027-06-30",
+    "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube",
+    "evidence": [
+      "一般消費享0.3%小樹點(信用卡),回饋無上限",
+      "悠遊卡加值、一卡通加值、icash加值、便利超商消費、透過聯合信用卡處理中心"
+    ]
   },
   "foreign_fee": {
     "rate": 0.015,
-    "grade": "B",
-    "note": "官方寫法為國際組織手續費加本行 0.5%；同頁另載目前費率 0.8%~1%（語意未明確是否僅指國際組織部分）。此處保守取合計 1.5%。",
+    "grade": "C",
+    "note": "假設值",
     "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/rights/foreign-nationals"
   },
   "points": {
     "name": "小樹點(信用卡)",
     "grade": "A",
-    "note": "1 點等值 NT$1；逐筆四捨五入至整數點。",
-    "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube"
+    "note": "1 點等值 1 元，可折抵消費。",
+    "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list"
   },
   "offers": [
     {
-      "id": "玩數位-6c864d",
-      "kind": "main",
-      "plan": "玩數位",
-      "channels": [
-        "chatgpt",
-        "claude",
-        "gemini",
-        "perplexity",
-        "netflix",
-        "disney",
-        "spotify",
-        "youtube",
-        "apple",
-        "shopee",
-        "momo",
-        "pchome",
-        "coupang"
-      ],
-      "exclude_channels": [],
-      "pay": "直接刷 CUBE 卡，或 Apple/Google/Samsung/Garmin Pay",
-      "pay_step": false,
-      "lock_in": false,
-      "needs": [],
-      "periods": [
-        {
-          "start": "2026-01-01",
-          "end": "2026-12-31",
-          "cap": "credit_limit_plus-500000-month"
-        },
-        {
-          "start": "2027-01-01",
-          "end": "2027-02-28",
-          "cap": "credit_limit_plus-500000-month"
-        },
-        {
-          "start": "2027-03-01",
-          "end": "2027-06-30",
-          "cap": "credit_limit_plus-200000-month"
-        }
-      ],
-      "exclusions": "透過 LINE Pay、街口、全支付、PayPal 等第三方/電子支付不算指定消費；特約商店分期僅 0.3%；PChome 不含儲值及電子票券",
-      "note": "需切換至玩數位。另含 Canva、Cursor、Notion、淘寶/天貓等（無對應通路 id）。Apple 指「Apple 媒體服務」。",
-      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/about/news/announcement/announcement/2026/1215",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "Level 1享2%回饋、Level 2享3%回饋、Level 3享3.3%回饋"
-      ],
-      "rates": {
-        "L1": 0.02,
-        "L2": 0.03,
-        "L3": 0.033
-      },
-      "grades": {
-        "L1": "A",
-        "L2": "A",
-        "L3": "A"
-      }
-    },
-    {
-      "id": "集精選-b77cea",
+      "id": "集精選-b78aa5",
       "kind": "main",
       "plan": "集精選",
       "channels": [
-        "seven",
-        "family"
+        "seven"
       ],
       "exclude_channels": [],
-      "pay": "超商實體門市，直接刷卡或 Apple/Google/Samsung/Garmin Pay",
+      "pay": "實體卡、Apple/Google/Samsung/Garmin Pay，或 OPEN錢包",
       "pay_step": false,
       "lock_in": false,
       "needs": [],
@@ -187,17 +136,13 @@
         {
           "start": "2026-01-01",
           "end": "2026-12-31",
-          "cap": "credit_limit_plus-500000-month"
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
         }
       ],
-      "exclusions": "菸品、代收代售、禮券；第三方/電子支付（LINE Pay、icash Pay 等）；分期僅 0.3%",
-      "note": "需切換至集精選。另含全聯實體門市、中油直營、充電、停車、IKEA 等（無對應通路 id）。官方注意事項另稱指定消費含 My FamiPay 超商消費，與不含第三方支付的條文並存，此處保守不列。",
+      "exclusions": "分期、菸品、代收代售、禮券不享指定回饋。",
+      "note": "限實體門市；2027 年起集精選不再包含 7-ELEVEN。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "2%\n\n \n\n精選充電、停車回饋全新登場！"
-      ],
       "rates": {
         "L1": 0.02,
         "L2": 0.02,
@@ -207,7 +152,14 @@
         "L1": "A",
         "L2": "A",
         "L3": "A"
-      }
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定超商\n7-ELEVEN (7-11) 實體門市\n全家便利商店 實體門市\n生活家居",
+        "集精選\n適用期間:2026/1/1~2026/12/31\n自2024/2/1起於特約商店分期付款消費(含提前結清),僅適用原一般消費0.3%回饋。\n2%",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
     },
     {
       "id": "集精選-d139c7",
@@ -217,30 +169,33 @@
         "family"
       ],
       "exclude_channels": [],
-      "pay": "全家實體門市，直接刷卡或行動 Pay",
+      "pay": "實體卡、Apple/Google/Samsung/Garmin Pay，或 My FamiPay",
       "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
         {
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
           "start": "2027-01-01",
           "end": "2027-02-28",
-          "cap": "credit_limit_plus-500000-month"
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
         },
         {
           "start": "2027-03-01",
           "end": "2027-06-30",
-          "cap": "credit_limit_plus-200000-month"
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
         }
       ],
-      "exclusions": "菸品、代收代售、禮券；第三方/電子支付；分期僅 0.3%",
-      "note": "2027 年超商僅列全家，7-ELEVEN 移除。",
+      "exclusions": "分期、菸品、代收代售、禮券不享指定回饋。",
+      "note": "限實體門市。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "僅適用原一般消費0.3%回饋。\n\n2%"
-      ],
       "rates": {
         "L1": 0.02,
         "L2": 0.02,
@@ -250,7 +205,17 @@
         "L1": "A",
         "L2": "A",
         "L3": "A"
-      }
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定超商\n7-ELEVEN (7-11) 實體門市\n全家便利商店 實體門市\n生活家居",
+        "指定超商\n全家便利商店 實體門市\n注意事項",
+        "集精選\n適用期間:2026/1/1~2026/12/31\n自2024/2/1起於特約商店分期付款消費(含提前結清),僅適用原一般消費0.3%回饋。\n2%",
+        "集精選\n適用期間:2027/1/1~2027/6/30\n自2024/2/1起於特約商店分期付款消費(含提前結清),僅適用原一般消費0.3%回饋。\n2%",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
     },
     {
       "id": "台塑家-888de0",
@@ -262,7 +227,7 @@
         "hilife"
       ],
       "exclude_channels": [],
-      "pay": "超商實體門市，直接刷卡或行動 Pay",
+      "pay": "實體卡或 Apple/Google/Samsung Pay",
       "pay_step": false,
       "lock_in": false,
       "needs": [],
@@ -270,27 +235,25 @@
         {
           "start": "2026-06-01",
           "end": "2026-12-31",
-          "cap": "credit_limit_plus-500000-month"
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
         },
         {
           "start": "2027-01-01",
           "end": "2027-02-28",
-          "cap": "credit_limit_plus-500000-month"
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
         },
         {
           "start": "2027-03-01",
           "end": "2027-06-30",
-          "cap": "credit_limit_plus-200000-month"
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
         }
       ],
-      "exclusions": "菸品、代收代售、禮券；第三方/電子支付；分期僅 0.3%",
-      "note": "需切換至台塑家。另含台塑/台亞/福懋/速邁樂加油站、台塑生醫等（無對應通路 id）。",
+      "exclusions": "分期、LINE Pay／街口等電子支付與第三方支付不享指定回饋。",
+      "note": "限實體門市。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "**2%**\n\n**台塑通路權益全新登場！**"
-      ],
       "rates": {
         "L1": 0.02,
         "L2": 0.02,
@@ -300,7 +263,18 @@
         "L1": "A",
         "L2": "A",
         "L3": "A"
-      }
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定超商\n7-ELEVEN (7-11) 實體門市\n全家便利商店 實體門市\n萊爾富實體門市",
+        "2%\n台塑通路權益全新登場!",
+        "2%\n台塑指定通路權益回饋延長",
+        "台塑家\n適用期間:2026/6/1~2026/12/31",
+        "台塑家\n適用期間:2027/1/1~2027/06/30",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
     },
     {
       "id": "全支付-72ed5f",
@@ -310,68 +284,33 @@
         "pxpayplus"
       ],
       "exclude_channels": [],
-      "pay": "全支付 App 付款碼，或掃全支付/TWQR 立牌，綁 CUBE 卡",
-      "pay_step": true,
+      "pay": "全支付綁定 CUBE 卡",
+      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
         {
           "start": "2026-04-22",
           "end": "2026-12-31",
-          "cap": "credit_limit_plus-500000-month"
-        }
-      ],
-      "exclusions": "繳稅、繳費、跨境支付、儲值、公益捐款、乘車碼、菸酒、代收代售、嬰兒奶粉、禮券等；分期僅 0.3%",
-      "note": "需切換至全支付；限國內合作通路（含全聯、大全聯）。2027/1/1 凌晨系統會自動切換為集精選。另有全支付全點活動未列入。",
-      "source_url": "https://www.cathay-cube.com.tw/content/cub-aem-cs/zh-tw/cathaybk/personal/event/overview/credit-card/shopping/202604/CUBE_PXPayPlus_2026.html",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "可享2%小樹點(信用卡)回饋"
-      ],
-      "rates": {
-        "L1": 0.02,
-        "L2": 0.02,
-        "L3": 0.02
-      },
-      "grades": {
-        "L1": "A",
-        "L2": "A",
-        "L3": "A"
-      }
-    },
-    {
-      "id": "全支付-72ed5f-2",
-      "kind": "main",
-      "plan": "全支付",
-      "channels": [
-        "pxpayplus"
-      ],
-      "exclude_channels": [],
-      "pay": "全支付綁 CUBE 卡（全聯另可用 PXPay）",
-      "pay_step": true,
-      "lock_in": false,
-      "needs": [],
-      "periods": [
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
         {
           "start": "2027-01-01",
           "end": "2027-02-28",
-          "cap": "credit_limit_plus-500000-month"
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
         },
         {
           "start": "2027-03-01",
           "end": "2027-06-30",
-          "cap": "credit_limit_plus-200000-month"
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
         }
       ],
-      "exclusions": "繳稅、繳費、跨境支付、儲值、公益捐款、乘車碼、菸酒、代收代售、嬰兒奶粉、禮券等；分期僅 0.3%",
-      "note": "需切換至全支付；大全聯限全支付。",
+      "exclusions": "分期、繳稅繳費、儲值、跨境支付、乘車碼、菸酒、代收代售、禮券不回饋。",
+      "note": "須用全支付付款；2027 年起在全聯用 PXPay 也適用。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "2%\n\n \n\n# **電子支付消費專屬回饋**"
-      ],
       "rates": {
         "L1": 0.02,
         "L2": 0.02,
@@ -381,7 +320,143 @@
         "L1": "A",
         "L2": "A",
         "L3": "A"
-      }
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "2%\n電子支付消費專屬回饋,全新登場!\n(選定「全支付」方案並以全支付綁定CUBE信用卡刷卡消費,方可獲指定消費回饋)",
+        "2%\n電子支付消費專屬回饋\n(選定「全支付」方案並以全支付或PXPay綁定CUBE信用卡刷卡消費,方可獲指定消費回饋)",
+        "全支付\n適用期間:2026/4/22~2026/12/31",
+        "全支付\n適用期間:2027/1/1~2027/6/30",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
+    },
+    {
+      "id": "玩數位-6c864d",
+      "kind": "main",
+      "plan": "玩數位",
+      "channels": [
+        "chatgpt",
+        "claude",
+        "gemini",
+        "perplexity",
+        "apple",
+        "disney",
+        "netflix",
+        "spotify",
+        "youtube",
+        "shopee",
+        "momo",
+        "pchome",
+        "coupang"
+      ],
+      "exclude_channels": [],
+      "pay": "直接刷卡或 Apple/Google/Samsung/Garmin Pay",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-01-01",
+          "end": "2027-02-28",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-03-01",
+          "end": "2027-06-30",
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
+        }
+      ],
+      "exclusions": "分期、第三方支付（LINE Pay、街口、PayPal 等）、PChome 儲值及電子票券不享指定回饋。",
+      "note": "消費當日須切換為玩數位；酷澎限台灣站。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.03,
+        "L3": 0.033
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "ChatGPT\nCanva\nClaude\nCursor\nDuolingo\nGamma\nGemini\nNotion\nPerplexity\nSpeak\n數位/串流平台\nApple 媒體服務\nGoogle Play\nDisney+\nNetflix\nSpotify\nYouTube Premium",
+        "網購平台\n蝦皮購物\nmomo購物網\nPChome 24h購物(不含儲值及電子票券)\n小樹購(不含電子票券)\n國際電商\nCoupang 酷澎(台灣)",
+        "CUBE信用卡之權益分級依持卡人適用之資格條件分為Level 1、2與3,權益分級僅適用於玩數位、樂饗購、趣旅行權益方案,如為Level 1享2%回饋、Level 2享3%回饋、Level 3享3.3%回饋(皆已包含一般消費之0.3%回饋)。",
+        "玩數位\n適用期間:2026/1/1~2026/12/31",
+        "玩數位\n適用期間:2027/1/1~2027/6/30",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
+    },
+    {
+      "id": "趣旅行-ed6472",
+      "kind": "main",
+      "plan": "趣旅行",
+      "channels": [
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "直接刷卡或 Apple/Google/Samsung/Garmin Pay",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-01-01",
+          "end": "2026-12-31",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-01-01",
+          "end": "2027-02-28",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-03-01",
+          "end": "2027-06-30",
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
+        }
+      ],
+      "exclusions": "分期、第三方支付不享指定回饋。",
+      "note": "限海外實體消費，另收國外交易手續費；持 CUBE JCB 卡在日本實體消費，12/31 前可改選「JCB冬日遊」享 3.5%。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.03,
+        "L3": 0.033
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定海外消費\n海外實體消費(含國外餐飲、飯店到店付款等)",
+        "指定海外消費\n海外實體消費(含國外餐飲、國外飯店到店付款等)",
+        "CUBE信用卡之權益分級依持卡人適用之資格條件分為Level 1、2與3,權益分級僅適用於玩數位、樂饗購、趣旅行權益方案,如為Level 1享2%回饋、Level 2享3%回饋、Level 3享3.3%回饋(皆已包含一般消費之0.3%回饋)。",
+        "趣旅行\n適用期間:2026/1/1~2026/12/31",
+        "趣旅行\n適用期間:2027/1/1~2027/06/30",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
     },
     {
       "id": "固定回饋-2ebb96",
@@ -396,7 +471,7 @@
         "hilife",
         "okmart"
       ],
-      "pay": "直接刷卡或任何可計入一般消費的付款方式",
+      "pay": "直接刷卡",
       "pay_step": false,
       "lock_in": true,
       "needs": [],
@@ -404,22 +479,25 @@
         {
           "start": "2026-08-03",
           "end": "2026-12-31",
-          "cap": null
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
         },
         {
           "start": "2027-01-01",
+          "end": "2027-02-28",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-03-01",
           "end": "2027-06-30",
-          "cap": null
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
         }
       ],
-      "exclusions": "保費僅 0.3%；特約商店分期僅 0.3%；一般消費排除項目（稅款、學費、公用事業、繳費平台、電子票證加值、超商、全聯/大全聯等）不回饋",
-      "note": "適用期間僅可切入或切出一次。海外實體消費為 2.5%（無對應通路 id，未另列）。",
+      "exclusions": "保費、超商、繳費稅、儲值等非一般消費不適用；分期僅 0.3%。",
+      "note": "適用期間內只能切入或切出固定回饋一次；2027 年上半年切入後，6/30 前不能再換其他方案。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "一般消費(不含保費) 1.2%"
-      ],
       "rates": {
         "L1": 0.012,
         "L2": 0.012,
@@ -429,7 +507,75 @@
         "L1": "A",
         "L2": "A",
         "L3": "A"
-      }
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "一般消費(不含保費) 1.2%",
+        "固定回饋\n適用期間:2026/8/3~2026/12/31",
+        "固定回饋\n適用期間:2027/1/1~2027/6/30",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "權益適用期間內,享有一次「自固定回饋權益切換為其他權益」或「自其他權益方案切換為固定回饋權益」之權利。",
+        "*切換【固定回饋】方案起至2027/6/30止,不得再切換至其他權益方案",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
+    },
+    {
+      "id": "固定回饋-09511b",
+      "kind": "main",
+      "plan": "固定回饋",
+      "channels": [
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": "直接刷卡",
+      "pay_step": false,
+      "lock_in": true,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-08-03",
+          "end": "2026-12-31",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-01-01",
+          "end": "2027-02-28",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-03-01",
+          "end": "2027-06-30",
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
+        }
+      ],
+      "exclusions": "分期僅 0.3%。",
+      "note": "限海外實體消費；2027 年上半年切入後，6/30 前不能再換方案。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
+      "rates": {
+        "L1": 0.025,
+        "L2": 0.025,
+        "L3": 0.025
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "指定海外消費 2.5%\n海外實體消費(含國外餐飲、飯店到店付款等)",
+        "固定回饋\n適用期間:2026/8/3~2026/12/31",
+        "固定回饋\n適用期間:2027/1/1~2027/6/30",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "權益適用期間內,享有一次「自固定回饋權益切換為其他權益」或「自其他權益方案切換為固定回饋權益」之權利。",
+        "*切換【固定回饋】方案起至2027/6/30止,不得再切換至其他權益方案",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
     },
     {
       "id": "童樂匯-07f503",
@@ -439,7 +585,7 @@
         "books"
       ],
       "exclude_channels": [],
-      "pay": "直接刷 CUBE 卡，或 Apple/Google/Samsung/Garmin Pay",
+      "pay": "直接刷卡或 Apple/Google/Samsung/Garmin Pay",
       "pay_step": false,
       "lock_in": false,
       "needs": [
@@ -449,22 +595,19 @@
         {
           "start": "2027-01-01",
           "end": "2027-02-28",
-          "cap": "credit_limit_plus-500000-month"
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
         },
         {
           "start": "2027-03-01",
           "end": "2027-06-30",
-          "cap": "credit_limit_plus-200000-month"
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
         }
       ],
-      "exclusions": "一歲以下奶粉及藥品；第三方/電子支付；分期僅 0.3%",
-      "note": "僅限符合親子資格者；每月 20 日前符合條件，次月起可切換（解鎖期間 2027/1/1–5/20）。限博客來電商平台。",
+      "exclusions": "分期、第三方支付不享指定回饋；一歲以下奶粉及藥品不適用。",
+      "note": "2027 年起博客來列入童樂匯「育兒選物」。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "育兒選物 5%"
-      ],
       "rates": {
         "L1": 0.05,
         "L2": 0.05,
@@ -474,7 +617,16 @@
         "L1": "A",
         "L2": "A",
         "L3": "A"
-      }
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "博客來電商平台",
+        "育兒選物 5%",
+        "童樂匯\n適用期間:2027/1/1~2027/6/30",
+        "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
+        "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
+      ]
     },
     {
       "id": "promo-a489e5",
@@ -484,39 +636,165 @@
         "coupang"
       ],
       "exclude_channels": [],
-      "pay": "",
+      "pay": "直接刷卡（第三方支付不適用）",
       "pay_step": false,
       "lock_in": false,
-      "needs": [],
+      "needs": [
+        "coupang-register"
+      ],
       "periods": [
         {
           "start": "2026-12-01",
           "end": "2026-12-31",
-          "cap": null
+          "cap": "reward-1100-當月（每正卡戶擇優一次）",
+          "ok": true
         }
       ],
-      "exclusions": "限一次付清。",
-      "note": "單筆滿 5,000 元贈 150 點，可與玩數位疊加。",
+      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城、其他國家/地區平台及 LINE Pay／街口等第三方支付不適用。",
+      "note": "登錄後單筆滿 5,000 元贈 150 點（與 1,100 點擇一）；一次付清可併玩數位回饋，分期則權益回饋僅 0.3%；12/23 16:00 起至 12/31 暫停登錄。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [],
       "min_spend": 5000,
       "reward": {
         "type": "fixed",
         "value": 150
       },
-      "grade": "A"
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動期間2026/12/1至2026/12/31,於Coupang酷澎(台灣)刷國泰世華信用卡達以下門檻並完成登錄,享專屬回饋:",
+        "■單筆(含一次付清及分期付款)消費滿NT$5,000(含)以上,贈150點小樹點(信用卡)。",
+        "※上述兩門檻每一正卡戶當月限擇優回饋乙次,最高回饋1,100點小樹點(信用卡)",
+        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
+        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。"
+      ]
+    },
+    {
+      "id": "promo-a489e5-2",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "coupang"
+      ],
+      "exclude_channels": [],
+      "pay": "分期付款（第三方支付不適用）",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [
+        "coupang-register"
+      ],
+      "periods": [
+        {
+          "start": "2026-12-01",
+          "end": "2026-12-31",
+          "cap": "reward-1100-當月（每正卡戶擇優一次）",
+          "ok": true
+        }
+      ],
+      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城及其他國家/地區平台不適用；須分期，CUBE 僅回饋一般消費 0.3%，不可併玩數位指定回饋。",
+      "note": "登錄後單筆分期滿 20,000 元贈 1,100 點；因須分期，CUBE 權益回饋僅 0.3%；12/23 16:00 起至 12/31 暫停登錄。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+      "min_spend": 20000,
+      "reward": {
+        "type": "fixed",
+        "value": 1100
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "活動期間2026/12/1至2026/12/31,於Coupang酷澎(台灣)刷國泰世華信用卡達以下門檻並完成登錄,享專屬回饋:",
+        "■單筆消費且須分期付款滿NT$20,000(含)以上,贈1,100點小樹點(信用卡)。",
+        "※上述兩門檻每一正卡戶當月限擇優回饋乙次,最高回饋1,100點小樹點(信用卡)",
+        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
+        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。"
+      ]
+    },
+    {
+      "id": "promo-a489e5-3",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "coupang"
+      ],
+      "exclude_channels": [],
+      "pay": "結帳直接輸入卡號並選分期",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-12-27",
+          "end": "2026-12-31",
+          "cap": null,
+          "ok": true
+        }
+      ],
+      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城及其他國家/地區平台不適用；行動及第三方支付不適用，不可併用酷澎幣；須分期，CUBE 僅回饋 0.3%，不可併玩數位指定回饋。",
+      "note": "12/27 起限火箭速配商品，單筆分期滿 8,000 元現折 888 元，限量（每日 32 名），不可與其他現折併用；CUBE 權益回饋僅 0.3%。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+      "min_spend": 8000,
+      "reward": {
+        "type": "fixed",
+        "value": 888
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "本現折活動限Coupang酷澎(台灣)會員於結帳時直接輸入國泰世華信用卡卡號並選擇分期付款(不含簽帳金融卡)",
+        "■2026/12/27至2026/12/31,單筆消費且分期付款前金額滿NT$8,000現折NT$888(活動總限量160名,每日限量32名)。",
+        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
+        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。",
+        "每位Coupang酷澎(台灣)會員各限享乙次;每筆訂單限享乙次現折優惠,各項現折優惠不得併用"
+      ]
+    },
+    {
+      "id": "promo-a489e5-4",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "coupang"
+      ],
+      "exclude_channels": [],
+      "pay": "結帳直接輸入卡號並選分期",
+      "pay_step": false,
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-12-27",
+          "end": "2026-12-31",
+          "cap": null,
+          "ok": true
+        }
+      ],
+      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城及其他國家/地區平台不適用；行動及第三方支付不適用，不可併用酷澎幣；須分期，CUBE 僅回饋 0.3%，不可併玩數位指定回饋。",
+      "note": "12/27 起限火箭速配商品，單筆分期滿 30,000 元現折 3,000 元，限量（每日 14 名），不可與其他現折併用；CUBE 權益回饋僅 0.3%。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+      "min_spend": 30000,
+      "reward": {
+        "type": "fixed",
+        "value": 3000
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "本現折活動限Coupang酷澎(台灣)會員於結帳時直接輸入國泰世華信用卡卡號並選擇分期付款(不含簽帳金融卡)",
+        "■2026/12/27至2026/12/31,單筆消費且分期付款前金額滿NT$30,000現折NT$3,000(活動總限量70名,每日限量14名)。",
+        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
+        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。",
+        "每位Coupang酷澎(台灣)會員各限享乙次;每筆訂單限享乙次現折優惠,各項現折優惠不得併用"
+      ]
     }
   ],
   "unconfirmed": [
-    "樂饗購（百貨、外送、餐飲、藥妝）、趣旅行（海外實體、交通、航空、飯店、旅遊平台）、慶生月、JCB冬日遊的通路沒有對應通路 id，未建立 offer",
-    "固定回饋與趣旅行的海外實體消費回饋沒有對應通路 id，未列入",
-    "TWQR 與乘車碼在一般消費（非全支付方案）是否計入，官方頁未載明",
-    "各指定方案中儲值、繳費是否算指定消費未逐項載明（依一般消費排除條款處理）",
-    "現行固定回饋（2026/8/3~12/31）的切換限制依卡片頁通則記載，未讀到該期專屬注意事項",
-    "一般消費排除「網路通訊／影音服務等公用事業費用」是否影響串流訂閱的一般回饋，官方未明確界定",
-    "全支付指定場域 5% 全點活動的場域清單在全支付網站（非官方網域），未列入",
-    "國外交易手續費合計 1.5% 為依官方條文推算"
+    "國外交易手續費總費率未寫清楚：本行 0.5% 加國際組織費用，頁面所寫 0.8%~1% 是否為總和不明。",
+    "固定回饋方案是否受每月指定消費金額上限限制，頁面未明確說明，此處暫按受限處理。",
+    "固定回饋的一般消費用 LINE Pay、街口等第三方支付是否享 1.2%，頁面未明寫。",
+    "固定回饋在 2026 年底前切入後能否換回，須視是否已用掉適用期間內的一次切換權利，跨 2027 年的處理頁面未明寫。",
+    "酷澎 12 月贈點活動登錄自 12/23 16:00 起暫停，預計 2027/1/6 公告調整後的登錄開放時間。",
+    "酷澎消費若屬跨境交易須收國外交易服務費，是否跨境以結帳頁顯示為準。"
   ]
 }
