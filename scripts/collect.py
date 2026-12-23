@@ -1,21 +1,31 @@
-"""用 Claude API 查證各卡權益，寫入 data/cards/*.json，並產生 report.md。
+"""把抓下來的官方頁整理成 data/cards/<id>.json，並產生 report.md。
 
-用法：python scripts/collect.py [卡片 id ...]    不帶參數或填 all 則查全部
+流程：抽取（一次讀完整張卡的頁面）→ 獨立複查找遺漏 → 有問題才修正 → 程式核對證據並評級。
+用法：python scripts/collect.py [卡片 id ...]    不帶參數或填 all 則處理全部
 登入：GitHub Actions 用工作負載身分聯合（免金鑰）；本機用 ANTHROPIC_API_KEY。
-環境變數 CLAUDE_MODEL 可更換模型。
 """
+import hashlib
 import json
 import os
 import re
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-from validate import ROOT, SCHEMA, load_catalog, validate_card
+from fetch import fetch_card
+from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squash, validate_card
 
 MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
-MAX_SEARCH, MAX_FETCH, MAX_TURNS, MAX_REJECTS = 8, 8, 14, 3
+MAX_TOKENS, MAX_TRIES = 48000, 3
 TAIPEI = timezone(timedelta(hours=8))
+EXTRACT, REVIEW = ((ROOT / f"prompts/{n}.md").read_text("utf-8") for n in ("collect", "review"))
+ISSUES = obj({"issues": {"type": "array", "items": obj({
+    "page": {"type": "integer"}, "quote": {"type": "string", "maxLength": 300}, "problem": {"type": "string"}, "fix": {"type": "string"}})}})
+TOOLS = [
+    {"name": "submit_card", "description": "提交整理完成的卡片資料", "input_schema": DRAFT},
+    {"name": "report_issues", "description": "提交複查發現的問題；沒有問題時提交空清單", "input_schema": ISSUES},
+]
 
 
 def github_token():
@@ -46,147 +56,160 @@ def make_client():
     ))
 
 
-def squash(text):
-    return re.sub(r"[\s*_|#\\]+", "", text)
+class Session:
+    """一張卡的所有 API 呼叫。頁面內容放在共用前綴並快取，後續呼叫只付少量讀取費用。"""
 
+    def __init__(self, client, cfg, channels, pages, meta, today, old):
+        self.client, self.usage = client, {"輸入": 0, "快取寫入": 0, "快取讀取": 0, "輸出": 0, "呼叫": 0}
+        known = [{"id": c["id"], "text": c["text"]} for c in (old or {}).get("conditions", [])]
+        catalog = {"通路": [{"id": c["id"], "name": c["name"], "aliases": c["aliases"]} for c in channels["channels"]],
+                   "類別（只用於排除）": ["cat:" + c["id"] for c in channels["categories"]], "萬用": list(channels["wildcards"])}
+        body = "\n\n".join(f"<page n=\"{m['n']}\" type=\"{m['type']}\" url=\"{m['url']}\">\n{pages[m['n']]}\n</page>" for m in meta if m["ok"])
+        self.prefix = [{"type": "text", "cache_control": {"type": "ephemeral"}, "text":
+                        f"今天是 {today}。卡片：{cfg['name']}\n{cfg.get('focus', '')}\n\n通路清單：{json.dumps(catalog, ensure_ascii=False)}\n"
+                        f"既有條件代號：{json.dumps(known, ensure_ascii=False)}\n\n{body}"}]
 
-class Seen:
-    """記錄實際出現在工具結果中的網址與內文，用來擋掉編造的來源。"""
-
-    def __init__(self):
-        self.found, self.fetched = set(), {}
-
-    def add(self, content):
-        for b in content:
-            b = b if isinstance(b, dict) else b.model_dump()
-            c = b.get("content")
-            if b["type"] == "web_search_tool_result" and isinstance(c, list):
-                self.found |= {r["url"] for r in c if r.get("url")}
-            elif b["type"] == "web_fetch_tool_result" and c.get("type") == "web_fetch_result":
-                src = c["content"]["source"]
-                self.fetched[c["url"]] = squash(src["data"]) if src["type"] == "text" else None
-
-
-def provenance(card, seen):
-    errors = []
-    for name, item in [(k, card[k]) for k in ("foreign_fee", "points", "base")] + [(o["id"], o) for o in card["offers"]]:
-        url = item["source_url"]
-        if item["status"] == "A" and url not in seen.fetched:
-            errors.append(f"{name}：A 級來源沒有實際讀取過，請用 web_fetch 讀取或改標 B")
-        elif item["status"] == "B" and url not in seen.found | set(seen.fetched):
-            errors.append(f"{name}：來源網址沒有出現在搜尋結果中")
-        elif item["status"] == "A" and "evidence" in item:
-            page, quote = seen.fetched[url], squash(item["evidence"])
-            # PDF 沒有可比對的文字，保留 A 級，由人工在 PR 中確認
-            if page is not None and (len(quote) < 6 or quote not in page):
-                errors.append(f"{name}：evidence 在來源頁找不到，請原樣複製或改標 B")
-    return errors
-
-
-def collect(client, cfg, channels, today, old=None):
-    tools = [
-        {"type": "web_search_20250305", "name": "web_search", "max_uses": MAX_SEARCH, "allowed_domains": cfg["domains"]},
-        {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": MAX_FETCH, "allowed_domains": cfg["domains"], "max_content_tokens": 40000},
-        {"name": "submit_card", "description": "提交查證完成的卡片資料", "input_schema": SCHEMA},
-    ]
-    current = [o for o in (old or {}).get("offers", []) if o["end"] >= today]
-    urls = list(dict.fromkeys(cfg["seed_urls"] + [o["source_url"] for o in current]))
-    task = "\n".join([
-        f"今天是 {today}。請查證：{cfg['name']}",
-        f"重點：{cfg['focus']}" if cfg.get("focus") else "",
-        "官方網域：" + "、".join(cfg["domains"]),
-        "先讀這些頁面：\n" + "\n".join(urls) if urls else "",
-        "可用通路：" + json.dumps(channels, ensure_ascii=False),
-        "上次資料（需重新查證）：" + json.dumps([{k: v for k, v in o.items() if k != "evidence"} for o in current], ensure_ascii=False) if current else "",
-    ])
-    messages = [{"role": "user", "content": task}]
-    seen, usage, rejects = Seen(), {"in": 0, "cache_write": 0, "cache_read": 0, "out": 0, "search": 0}, 0
-    system = (ROOT / "prompts/collect.md").read_text("utf-8")
-
-    for _ in range(MAX_TURNS):
-        with client.messages.stream(model=MODEL, max_tokens=32000, system=system, tools=tools, messages=messages, cache_control={"type": "ephemeral"}) as stream:
-            msg = stream.get_final_message()
-        usage["in"] += msg.usage.input_tokens
-        usage["cache_write"] += msg.usage.cache_creation_input_tokens or 0
-        usage["cache_read"] += msg.usage.cache_read_input_tokens or 0
-        usage["out"] += msg.usage.output_tokens
-        if msg.usage.server_tool_use:
-            usage["search"] += msg.usage.server_tool_use.web_search_requests or 0
-        seen.add(msg.content)
-        messages.append({"role": "assistant", "content": msg.content})
-        if msg.stop_reason == "pause_turn":
-            continue
-        if msg.stop_reason in ("max_tokens", "refusal"):
-            raise RuntimeError(f"模型提前停止：{msg.stop_reason}")
-        calls = [b for b in msg.content if b.type == "tool_use"]
-        if not calls:
-            messages.append({"role": "user", "content": "請呼叫 submit_card 提交結果；查不到的項目標 C 或填 null。"})
-            continue
-        results = []
-        for call in calls:
-            errors = validate_card(call.input, cfg, channels) or provenance(call.input, seen)
+    def call(self, instruction, tool, check):
+        messages = [{"role": "user", "content": self.prefix + [{"type": "text", "text": instruction}]}]
+        for _ in range(MAX_TRIES):
+            with self.client.messages.stream(model=MODEL, max_tokens=MAX_TOKENS, system=EXTRACT, tools=TOOLS, messages=messages) as stream:
+                msg = stream.get_final_message()
+            u = msg.usage
+            for k, v in (("輸入", u.input_tokens), ("快取寫入", u.cache_creation_input_tokens), ("快取讀取", u.cache_read_input_tokens), ("輸出", u.output_tokens), ("呼叫", 1)):
+                self.usage[k] += v or 0
+            if msg.stop_reason not in ("tool_use", "end_turn"):
+                parts = [f"{b.type}:{len(b.model_dump_json())}" for b in msg.content]
+                raise RuntimeError(f"模型提前停止（{msg.stop_reason}），輸出 {u.output_tokens} token，內容 {parts}")
+            calls = [b for b in msg.content if b.type == "tool_use"]
+            mine = next((b for b in calls if b.name == tool), None)
+            errors = check(mine.input) if mine else [f"請呼叫 {tool}"]
             if not errors:
-                return {"schema": 1, "card_id": cfg["id"], "name": cfg["name"], "queried_at": today, **{k: call.input[k] for k in SCHEMA["properties"]}}, usage
-            results.append({"type": "tool_result", "tool_use_id": call.id, "is_error": True, "content": "\n".join(errors[:30])})
-        rejects += 1
-        if rejects >= MAX_REJECTS:
-            raise RuntimeError("多次未通過檢查：" + "；".join(errors[:5]))
-        messages.append({"role": "user", "content": results})
-    raise RuntimeError("超過回合上限仍未完成")
+                return mine.input
+            print(f"  退回：{errors[:6]}", flush=True)
+            messages.append({"role": "assistant", "content": msg.content})
+            text = "以下問題請修正後重新提交完整內容：\n" + "\n".join(errors[:40])
+            messages.append({"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": b.id, "is_error": True, "content": text} for b in calls] or text})
+        raise RuntimeError("多次未通過檢查：" + "；".join(errors[:5]))
 
 
-def describe(old, new):
-    """列出權益增減，方便在 PR 中檢查。"""
-    def rows(card):
-        out = {}
-        for o in (card or {}).get("offers", []):
-            rates = "／".join("未能確認" if v is None else f"{v * 100:g}%" for v in o.get("rates", {}).values())
-            key = f"{o['plan'] or '活動'}｜{'、'.join(sorted(o['channels']))}｜{rates or o['note']}｜{o['start']}～{o['end']}｜{o['status']}"
-            out[key] = o["source_url"]
-        return out
-    a, b = rows(old), rows(new)
-    alive = lambda k: k.split("～")[1][:10] >= new["queried_at"]
-    return [f"- 新增：{k}（{b[k]}）" for k in b if k not in a] + [
-        f"- **移除但尚未到期，請確認**：{k}" if alive(k) else f"- 移除（已到期）：{k}" for k in a if k not in b]
+def collect(client, cfg, channels, pages, meta, today, old=None):
+    s = Session(client, cfg, channels, pages, meta, today, old)
+    check = lambda d: check_draft(d, pages, channels)
+    draft = s.call("請整理這張卡，呼叫 submit_card。", "submit_card", check)
+    texts = {n: squash(t) for n, t in pages.items()}
+    shown = json.dumps(draft, ensure_ascii=False)
+    found = s.call(f"{REVIEW}\n\n<draft>\n{shown}\n</draft>", "report_issues", lambda d: [] if isinstance(d.get("issues"), list) else ["缺少 issues"])["issues"]
+    # 找不到原文的指正不採用
+    issues = [i for i in found if len(squash(i["quote"])) >= 3 and squash(i["quote"]) in texts.get(i["page"], "")]
+    if issues:
+        draft = s.call(f"這是先前的草稿：\n<draft>\n{shown}\n</draft>\n\n複查發現以下問題，請逐項對照頁面判斷；屬實才修正，然後提交完整內容：\n"
+                       + json.dumps(issues, ensure_ascii=False), "submit_card", check)
+    return finalize(draft, meta, cfg, channels, today), issues, s.usage
+
+
+FIELDS = ("rates", "grades", "periods", "needs", "exclude_channels", "min_spend", "max_spend", "pay", "exclusions", "lock_in", "reward")
+VOLATILE = ("last_verified", "last_changed", "evidence")
+
+
+def content_hash(card):
+    return hashlib.sha256(json.dumps({k: v for k, v in card.items() if k not in VOLATILE}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def warnings(old, new, today):
+    """會讓回饋變好看、或讓限制消失的變動，需要人工確認。"""
+    if not old or old.get("schema") != 2:
+        return []
+    out, b = [], {o["id"]: o for o in new["offers"]}
+    for o in old["offers"]:
+        name = f"{o['plan'] or '權益'}（{'、'.join(o['channels'])}）"
+        n = b.get(o["id"])
+        if not n:
+            if max(p["end"] for p in o["periods"]) >= today:
+                out.append(f"尚未到期卻消失：{name}")
+            continue
+        if set(o["needs"]) - set(n["needs"]):
+            out.append(f"條件減少：{name}")
+        if any(p["cap"] for p in o["periods"]) and not all(p["cap"] for p in n["periods"]):
+            out.append(f"上限消失：{name}")
+        if any((n.get("rates", {}).get(k) or 0) > (v or 0) for k, v in o.get("rates", {}).items()):
+            out.append(f"回饋率上升：{name}")
+        if [k for k in FIELDS if o.get(k) != n.get(k)]:
+            out.append(f"內容改變：{name}：" + "、".join(k for k in FIELDS if o.get(k) != n.get(k)))
+    if set(old["base"]["excludes"]) - set(new["base"]["excludes"]):
+        out.append("不回饋通路減少：" + "、".join(sorted(set(old["base"]["excludes"]) - set(new["base"]["excludes"]))))
+    if old["base"]["rates"] != new["base"]["rates"]:
+        out.append(f"一般回饋改變：{old['base']['rates']} → {new['base']['rates']}")
+    return out
+
+
+def run_card(client, cfg, channels, today):
+    path = ROOT / "data/cards" / f"{cfg['id']}.json"
+    state = ROOT / "data/state" / f"{cfg['id']}.json"
+    old = json.loads(path.read_text("utf-8")) if path.exists() else None
+    meta = fetch_card(cfg)
+    bad = [m for m in meta if not m["ok"]]
+    if bad:
+        raise RuntimeError("必讀頁不完整，未查證：" + "；".join(f"{m['url']}（{m['error']}）" for m in bad))
+    pages = {m["n"]: (ROOT / "pages" / cfg["id"] / f"{m['n']}.txt").read_text("utf-8") for m in meta}
+    links = sorted({u for m in meta for u in m["links"] if re.match(r"https://", u)})
+    seen = json.loads(state.read_text("utf-8"))["links"] if state.exists() else links
+    new, issues, usage = collect(client, cfg, channels, pages, meta, today, old)
+    if errors := validate_card(new, cfg, channels):
+        raise RuntimeError("定稿檢查失敗：" + "；".join(errors[:5]))
+    if old and old.get("schema") == 2 and content_hash(old) == content_hash(new):
+        new["last_changed"] = old["last_changed"]
+    notes = warnings(old, new, today)
+    path.write_text(json.dumps(new, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    state.parent.mkdir(exist_ok=True)
+    state.write_text(json.dumps({"links": links}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    grades = [g for o in new["offers"] for g in (list(o["grades"].values()) if "grades" in o else [o["grade"]])]
+    lines = [f"權益 {len(new['offers'])} 筆，已確認 {grades.count('A')}／待確認 {grades.count('B')}／未知 {grades.count('C')}（依等級計）"]
+    lines += [f"- **請確認**：{x}" for x in notes]
+    lines += [f"- 頁面出現新連結：{u}" for u in links if u not in seen][:10]
+    lines += [f"- 待確認：{o['plan'] or '權益'}（{'、'.join(o['channels'])}）：{'；'.join(o['why'] + (['通路無引文：' + '、'.join(o['weak_channels'])] if o['weak_channels'] else []))}"
+              for o in new["offers"] if o["why"] or o["weak_channels"]]
+    lines += ["", "<details><summary>複查修正與未能確認</summary>", ""]
+    lines += [f"- 複查：{i['problem']}" for i in issues] + [f"- 未能確認：{x}" for x in new["unconfirmed"]]
+    lines += ["", "用量：" + "、".join(f"{k} {v:,}" for k, v in usage.items()), "", "</details>"]
+    print(f"{cfg['id']} 完成 {usage}", flush=True)
+    return lines
 
 
 def main(argv):
     channels, config = load_catalog()
-    known = {c["id"] for c in config["cards"]}
-    if argv == ["all"]:
-        argv = []
-    if bad := set(argv) - known:
+    argv = [] if argv == ["all"] else argv
+    if bad := set(argv) - {c["id"] for c in config["cards"]}:
         raise SystemExit(f"未知卡片：{', '.join(sorted(bad))}")
     import anthropic
     client = make_client()
     today = datetime.now(TAIPEI).date().isoformat()
-    report, ok = [f"# 權益更新 {today}", "", f"模型：{MODEL}。合併前請抽查來源連結。查證失敗的卡片保留舊資料。"], 0
-    for cfg in config["cards"]:
-        if argv and cfg["id"] not in argv:
-            continue
-        path = ROOT / "data/cards" / f"{cfg['id']}.json"
-        old = json.loads(path.read_text("utf-8")) if path.exists() else None
-        report += ["", f"## {cfg['name']}"]
+    cards = [c for c in config["cards"] if not argv or c["id"] in argv]
+    stop = []
+
+    def work(cfg):
+        if cfg.get("manual"):
+            return False, [cfg["manual"]]
+        if stop:
+            return False, ["API 餘額不足，未查證。請到 Claude Console 確認額度後重跑。"]
         try:
-            card, u = collect(client, cfg, channels, today, old)
+            return True, run_card(client, cfg, channels, today)
         except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.WorkloadIdentityError):
             raise
         except Exception as e:
-            print(f"{cfg['id']} 失敗：{e}", file=sys.stderr)
+            print(f"{cfg['id']} 失敗：{e}", file=sys.stderr, flush=True)
             if "credit balance" in str(e):
-                report.append("API 餘額不足，其餘卡片未查證。請到 Claude Console 確認額度後重跑。")
-                break
-            report.append(f"查證失敗：{str(e)[:500]}")
-            continue
-        path.write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n", "utf-8")
-        ok += 1
-        report += describe(old, card) or ["權益沒有變動。"]
-        report += [f"- 未能確認：{x}" for x in card["unconfirmed"]]
-        report.append(f"\n用量：輸入 {u['in']:,}、快取寫入 {u['cache_write']:,}、快取讀取 {u['cache_read']:,}、輸出 {u['out']:,} token，搜尋 {u['search']} 次")
-        print(f"{cfg['id']} 完成 {u}")
+                stop.append(1)
+            return False, [f"**查證失敗，保留舊資料**：{str(e)[:600]}"]
+
+    with ThreadPoolExecutor(3) as pool:
+        results = list(pool.map(work, cards))
+    report = [f"# 權益查證 {today}", "", f"模型：{MODEL}", "", "<!--DIFF-->"]
+    for cfg, (_, lines) in zip(cards, results):
+        report += ["", f"## {cfg['name']}", *lines]
     # 網頁文字不應在 PR 中觸發 GitHub 通知
     (ROOT / "report.md").write_text("\n".join(report).replace("@", "＠")[:60000] + "\n", "utf-8")
-    if not ok:
+    if not any(ok for ok, _ in results):
         raise SystemExit("沒有任何卡片查證成功")
 
 

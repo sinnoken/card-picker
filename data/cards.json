@@ -1,14 +1,229 @@
 {
   "cards": [
-    {"id":"cube","name":"國泰世華 CUBE 卡","focus":"玩數位權益，並涵蓋集精選、全支付、固定回饋等方案","domains":["cathay-cube.com.tw","cathaybk.com.tw"],
-     "seed_urls":["https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube","https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list"]},
-    {"id":"richart","name":"台新 Richart 卡","focus":"數趣刷方案，並涵蓋 Chill刷、Pay著刷、天天刷、玩旅刷等方案","domains":["taishinbank.com.tw"],
-     "seed_urls":["https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/"]},
-    {"id":"allme","name":"中國信託 ALL ME 卡","focus":"","domains":["ctbcbank.com"],"seed_urls":[]},
-    {"id":"openpossible","name":"台北富邦 Open Possible 聯名卡","focus":"","domains":["fubon.com"],"seed_urls":[]},
-    {"id":"bt21","name":"兆豐 宇宙明星 BT21 信用卡","focus":"","domains":["megabank.com.tw"],"seed_urls":[]},
-    {"id":"lihigh","name":"合作金庫 利High卡","focus":"","domains":["tcb-bank.com.tw"],"seed_urls":[]},
-    {"id":"wonderful","name":"第一銀行 Wonderful 星璨卡","focus":"","domains":["firstbank.com.tw"],"seed_urls":[]},
-    {"id":"ipasstitanium","name":"臺灣銀行 一卡通鈦金商旅卡","focus":"","domains":["bot.com.tw"],"seed_urls":[]}
+    {
+      "id": "cube",
+      "name": "國泰世華 CUBE 卡",
+      "focus": "玩數位權益，並涵蓋集精選、全支付、固定回饋等方案",
+      "domains": [
+        "cathay-cube.com.tw",
+        "cathaybk.com.tw"
+      ],
+      "pages": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube",
+          "type": "card",
+          "must": "CUBE",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
+          "type": "benefits",
+          "must": "玩數位",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/about/news/announcement/announcement/2026/1215",
+          "type": "notice",
+          "must": "CUBE",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/rights/foreign-nationals",
+          "type": "fee",
+          "must": "國外交易手續費",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+          "type": "promo",
+          "must": "酷澎",
+          "render": true
+        }
+      ]
+    },
+    {
+      "id": "richart",
+      "name": "台新 Richart 卡",
+      "focus": "數趣刷方案，並涵蓋 Chill刷、Pay著刷、天天刷、玩旅刷等方案",
+      "domains": [
+        "taishinbank.com.tw"
+      ],
+      "pages": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "type": "benefits",
+          "must": "數趣刷"
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/",
+          "type": "exclusions",
+          "must": "不回饋"
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+          "type": "benefits",
+          "must": "Chill刷"
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ea39016a-2cd0-11f1-b50f-0050568c09e3",
+          "type": "fee",
+          "must": "手續費"
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+          "type": "promo",
+          "must": "LINE Pay"
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/about-taishin/taishin-article/TSBankGridPage-000422/",
+          "type": "points",
+          "must": "1元"
+        }
+      ]
+    },
+    {
+      "id": "allme",
+      "name": "中國信託 ALL ME 卡",
+      "focus": "",
+      "domains": [
+        "ctbcbank.com"
+      ],
+      "pages": [
+        {
+          "url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html",
+          "type": "benefits",
+          "must": "PChome"
+        },
+        {
+          "url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/notice.html",
+          "type": "exclusions",
+          "must": "不"
+        },
+        {
+          "url": "https://service.ctbcbank.com/FAQ/Page01?kmid=4724",
+          "type": "fee",
+          "must": "手續費"
+        },
+        {
+          "url": "https://www.ctbcbank.com/content/twrbo/zh_tw/cc_index/cc_feedback/cc_nofeedback.html",
+          "type": "exclusions",
+          "must": "不回饋",
+          "render": true
+        }
+      ]
+    },
+    {
+      "id": "openpossible",
+      "name": "台北富邦 Open Possible 聯名卡",
+      "focus": "",
+      "domains": [
+        "fubon.com"
+      ],
+      "pages": [
+        {
+          "url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
+          "type": "benefits",
+          "must": "加碼回饋"
+        },
+        {
+          "url": "https://www.fubon.com/banking/document/personal/credit_card/TW/card_rights_02.pdf",
+          "type": "exclusions",
+          "must": "信用卡"
+        }
+      ]
+    },
+    {
+      "id": "bt21",
+      "name": "兆豐 宇宙明星 BT21 信用卡",
+      "focus": "",
+      "domains": [
+        "megabank.com.tw"
+      ],
+      "pages": [
+        {
+          "url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
+          "type": "benefits",
+          "must": "BT21"
+        },
+        {
+          "url": "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc",
+          "type": "promo",
+          "must": "優惠自由選"
+        },
+        {
+          "url": "https://www.megabank.com.tw/personal/credit-card/event/twponepointfive",
+          "type": "promo",
+          "must": "台灣Pay"
+        },
+        {
+          "url": "https://www.megabank.com.tw/personal/credit-card/rights/general-consumption",
+          "type": "exclusions",
+          "must": "一般消費"
+        }
+      ]
+    },
+    {
+      "id": "lihigh",
+      "name": "合作金庫 利High卡",
+      "focus": "",
+      "domains": [
+        "tcb-bank.com.tw"
+      ],
+      "pages": [
+        {
+          "url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
+          "type": "benefits",
+          "must": "現金回饋"
+        },
+        {
+          "url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/cashback",
+          "type": "exclusions",
+          "must": "現金回饋"
+        }
+      ]
+    },
+    {
+      "id": "wonderful",
+      "name": "第一銀行 Wonderful 星璨卡",
+      "focus": "",
+      "domains": [
+        "firstbank.com.tw"
+      ],
+      "pages": [
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+          "type": "benefits",
+          "must": "星璨卡"
+        },
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565709749406",
+          "type": "benefits",
+          "must": "精選通路"
+        },
+        {
+          "url": "https://card.firstbank.com.tw/sites/Satellite?c=CreditCard&cid=1565705350045&d=Touch&pagename=FirstBankCard%2FCreditCard%2Fzh%2FCardActivityDetailView",
+          "type": "benefits",
+          "must": "指定通路"
+        },
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/files/1565691134462",
+          "type": "fee",
+          "must": "手續費"
+        }
+      ]
+    },
+    {
+      "id": "ipasstitanium",
+      "name": "臺灣銀行 一卡通鈦金商旅卡",
+      "focus": "",
+      "domains": [
+        "bot.com.tw"
+      ],
+      "pages": [],
+      "manual": "臺灣銀行網站不允許程式讀取，需人工對照官方頁更新 data/cards/ipasstitanium.json",
+      "links": [
+        "https://ecard.bot.com.tw/Pages/Service/P1.html"
+      ]
+    }
   ]
 }

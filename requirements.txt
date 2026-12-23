@@ -1,2 +1,5 @@
 anthropic
 jsonschema
+beautifulsoup4
+pypdf
+lxml

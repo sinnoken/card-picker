@@ -2,7 +2,7 @@
 
 選通路、填金額，網頁告訴你該刷哪張卡。權益由 Claude API 定期查證，經你核准後才上線。
 
-目前收錄 2 張（國泰 CUBE、台新 Richart），其餘 6 張待第一次查證。
+收錄進度以網站顯示為準。
 
 ## 設定（約五個步驟）
 1. 建立 GitHub repo，把這個資料夾的內容推到 `main`。免費方案的 Pages 需要公開 repo，網站任何人都看得到。
@@ -28,20 +28,25 @@ GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金
 本機執行 `scripts/collect.py` 時，改用環境變數 `ANTHROPIC_API_KEY`。
 
 ## 每次更新
-- 排程在台灣時間每月 1、20 日 09:17 執行，也可到 **Actions → 查證權益 → Run workflow** 手動執行。
-- `cards` 填卡片 id，例如 `cube richart`；填 `all` 才會查全部。卡片 id 見 `data/cards.json`。
-- 完成後會開一個 PR，列出新增、移除與未能確認的項目。抽查來源連結後合併，網站會自動更新。
-- 某張卡查證失敗時，會保留舊資料並在 PR 註明。
+- 排程在台灣時間每月 1、20 日 09:17 執行，也可到 **Actions → 查證權益 → Run workflow** 手動執行。`cards` 填卡片 id，例如 `cube richart`；填 `all` 查全部。
+- 完成後會開**草稿 PR**。先看「首選的改變」表和標示「請確認」的項目，沒問題再按 **Ready for review** 並合併，網站會自動更新。
+- 某張卡查證失敗時，會保留舊資料並在 PR 註明原因。
 - 公開 repo 連續 60 天沒有活動時，GitHub 會停用排程，需到 Actions 頁重新啟用。
+
+## 資料流程
+1. **抓頁**（`fetch.py`，不用 AI）：抓 `cards.json` 列出的官方頁，展開合併儲存格。缺頁、內容過少或找不到必含字串，該卡就不查證。
+2. **抽取**：Claude 一次讀完整張卡的頁面，每個欄位都要附原文。
+3. **複查**：另一次獨立呼叫，只找遺漏的條件、上限與排除項目；有問題才修正。
+4. **評級**（`validate.py`，不用 AI）：回饋率、期間、通路、上限、條件都能在原文中找到才是「官方確認」；否則是「待確認」，不會成為首選。
+5. **比較**（`diff.js`）：用新舊資料各算一次，列出哪些消費的首選改變。
 
 ## 檔案
 | 路徑 | 用途 |
 |---|---|
-| `data/cards/*.json` | 各卡權益，可手動修改 |
-| `data/cards.json` | 追蹤的卡片與官方網域 |
-| `data/channels.json` | 通路清單；`foreign` 是「會收海外手續費」的預設推估 |
-| `prompts/collect.md` | 查證提示詞 |
-| `scripts/collect.py` | 呼叫 API、比對來源、產生報告 |
+| `data/cards/*.json` | 各卡權益與原文證據 |
+| `data/cards.json` | 追蹤的卡片與必讀官方頁。`render` 表示要用瀏覽器開啟，`manual` 表示需人工維護 |
+| `data/channels.json` | 通路清單與別名。id 不要改，只改名稱；新增通路後要重新查證 |
+| `prompts/` | 抽取與複查的提示詞 |
 | `site/calc.js` | 計算與排序規則 |
 
 模型預設為 `claude-sonnet-5-6`，可在 repo 變數 `CLAUDE_MODEL` 更換。
@@ -50,11 +55,11 @@ GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金
 ```
 pip install -r requirements.txt pytest
 python -m pytest -q && node --test tests/calc.test.js
+python scripts/fetch.py cube   # 只測試抓頁，不花費用
 python scripts/build.py        # 產生 _site/index.html，直接用瀏覽器開啟
 ```
 
 ## 已知限制
-- 銀行頁面若靠 JavaScript 載入或封鎖抓取，該卡會查證失敗，需手動填 JSON。
-- 一次只算一筆消費；有加碼上限的方案，已刷金額要自己在「我的卡片等級」填入。
-- 初始兩張卡的資料是 2026-12-23 人工整理，`evidence` 欄為空，第一次自動查證後會補上。
-- 台新假日刷（國定假日 2%）尚未納入計算。
+- 臺灣銀行網站不允許程式讀取，該卡由人工維護，一律標為待確認。
+- 一次只算一筆消費；有加碼上限的方案，已用額度要自己在「我的卡片設定」填入。
+- 引文能證明數字存在，不能保證沒有漏掉其他條件，所以仍需要人工看過 PR。

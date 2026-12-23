@@ -9,7 +9,7 @@ on:
         description: "卡片 id，用空格分隔（例如 cube richart）；填 all 查全部 8 張，費用較高"
         required: true
       model:
-        description: "模型；選 haiku 時視為測試，會開成草稿 PR"
+        description: "模型；選 haiku 時視為測試"
         type: choice
         options: [預設, claude-haiku-5-5]
         default: 預設
@@ -33,7 +33,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt
+      - run: pip install -q -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium-headless-shell > /dev/null
+      - run: cp -r data/cards /tmp/old-cards
       - name: 查證
         env:
           ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
@@ -46,21 +48,28 @@ jobs:
           read -ra ids <<< "$CARDS"
           python scripts/collect.py "${ids[@]}"
       - run: python scripts/build.py
-      - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 比較首選
+        run: |
+          node scripts/diff.js /tmp/old-cards data/cards > diff.md
+          python - <<'PY'
+          from pathlib import Path
+          r = Path("report.md")
+          r.write_text(r.read_text("utf-8").replace("<!--DIFF-->", Path("diff.md").read_text("utf-8"))[:60000], "utf-8")
+          PY
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: 開 PR
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_MODEL: ${{ inputs.model != '預設' && inputs.model || '' }}
         run: |
-          if [ -z "$(git status --porcelain data/cards)" ]; then echo "沒有變動"; exit 0; fi
+          if [ -z "$(git status --porcelain data)" ]; then echo "沒有變動"; exit 0; fi
           branch="update/$(TZ=Asia/Taipei date +%Y-%m-%d)-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add data/cards
+          git add data
           git commit -m "更新信用卡權益資料"
           git push -u origin "$branch"
-          extra=()
           title="權益更新 $(TZ=Asia/Taipei date +%Y-%m-%d)"
-          if [ -n "$TEST_MODEL" ]; then extra=(--draft); title="[測試，勿合併] $TEST_MODEL"; fi
-          gh pr create "${extra[@]}" --title "$title" --body-file report.md --base "$GITHUB_REF_NAME" --head "$branch"
+          if [ -n "$TEST_MODEL" ]; then title="[測試，勿合併] $TEST_MODEL"; fi
+          gh pr create --draft --title "$title" --body-file report.md --base "$GITHUB_REF_NAME" --head "$branch"

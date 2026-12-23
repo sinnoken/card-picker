@@ -14,7 +14,7 @@ main{max-width:1040px;margin:auto;padding:24px 16px 64px;display:grid;gap:28px}
 h1{font-size:28px;line-height:1.25;margin:0;letter-spacing:.02em}
 h2{font-size:17px;margin:0 0 10px}
 p{margin:0}.soft{color:var(--soft);font-size:14px}
-@media(min-width:860px){main{grid-template-columns:1fr 1fr;column-gap:48px;align-items:start}header,footer{grid-column:1/-1}.answer{position:sticky;top:24px}}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr;column-gap:48px;align-items:start}header,footer{grid-column:1/-1}}
 .cat{margin:0 0 14px}.cat h3{font-size:13px;font-weight:500;color:var(--soft);margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font:inherit;font-size:15px;min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;cursor:pointer}
@@ -51,7 +51,7 @@ details ul{margin:8px 0 0;padding-left:20px;font-size:14px}a{color:var(--act)}
   </div>
   <label class="check"><input id="foreign" type="checkbox"><span>會收海外手續費<br><span class="soft">外幣計價，或商家在境外請款。預設值是推估，請以帳單為準。</span></span></label>
   <div id="result" aria-live="polite"></div>
-  <details id="setbox"><summary>我的卡片等級</summary><div class="set" id="settings"></div></details>
+  <details id="setbox"><summary>我的卡片設定</summary><div class="set" id="settings"></div></details>
 </section>
 <footer class="soft" id="foot"></footer>
 </main>
@@ -87,30 +87,30 @@ for(const card of DATA.cards){
   lv.value=s.level||card.levels[0].id;if(!lv.value)lv.value=card.levels[0].id;
   lv.onchange=()=>{s.level=lv.value;save();render()};
   if(card.levels.length>1)fs.append(el("label",{textContent:"等級"},lv));
-  const lockPlans=[...new Set(card.offers.filter(o=>o.lock_in).map(o=>o.plan))];
+  const live=card.offers.filter(o=>o.periods.some(p=>p.end>=today));
+  const lockPlans=[...new Set(live.filter(o=>o.lock_in).map(o=>o.plan))];
   if(lockPlans.length){
-    const lk=el("select",{},el("option",{value:"",textContent:"可每日切換方案"}),...lockPlans.map(p=>el("option",{value:p,textContent:"已切到「"+p+"」，不能換回"})));
+    const lk=el("select",{},el("option",{value:"",textContent:"可切換方案"}),...lockPlans.map(p=>el("option",{value:p,textContent:"已切到「"+p+"」，不能換回"})));
     lk.value=s.lockedPlan||"";lk.onchange=()=>{s.lockedPlan=lk.value;save();render()};
     fs.append(el("label",{textContent:"方案狀態"},lk));
   }
-  if(card.offers.some(o=>o.cap&&o.cap.type==="credit_limit_plus")){
+  const capIds=new Set(live.flatMap(o=>o.kind==="main"?o.periods.filter(p=>p.end>=today&&p.cap).map(p=>p.cap):[]));
+  if([...capIds].some(id=>card.caps[id].type==="credit_limit_plus")){
     const li=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"可不填，只影響大額消費",value:s.limit||""});
     li.oninput=()=>{s.limit=+li.value||0;save();render()};fs.append(el("label",{textContent:"信用額度（NT$）"},li));
   }
-  const caps=new Map();
-  for(const o of card.offers)if(o.kind==="main"&&o.end>=today&&o.cap&&["spend","reward"].includes(o.cap.type)){
-    const k=Calc.capKey(o);caps.set(k,[...(caps.get(k)||[]),o]);
+  for(const id of capIds){
+    const c=card.caps[id];if(c.type==="credit_limit_plus")continue;
+    s.used||={};const names=[...new Set(live.filter(o=>o.periods.some(p=>p.cap===id)).map(o=>o.plan||"加碼"))].join("、");
+    const u=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"0",value:s.used[id]||""});
+    u.oninput=()=>{s.used[id]=+u.value||0;save();render()};
+    fs.append(el("label",{textContent:`${names}：${c.period}上限 ${c.value.toLocaleString("zh-TW")} ${c.type==="spend"?"元消費，已刷金額":"元加碼，已拿到的加碼金額"}`},u));
   }
-  for(const [k,os] of caps){
-    s.used||={};const c=os[0].cap,spend=c.type==="spend";
-    const u=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"0",value:s.used[k]||""});
-    u.oninput=()=>{s.used[k]=+u.value||0;save();render()};
-    fs.append(el("label",{textContent:`${c.period||"本期"}上限 ${c.value.toLocaleString("zh-TW")} ${spend?"元消費，已刷金額":"點加碼，已拿到的加碼點數"}`},u));
-  }
-  for(const req of new Set(card.offers.filter(o=>o.requires&&o.end>=today).map(o=>o.requires))){
-    s.eligible||={};const box=el("input",{type:"checkbox",checked:!!s.eligible[req]});
-    box.onchange=()=>{s.eligible[req]=box.checked;save();render()};
-    fs.append(el("label",{className:"check"},box,el("span",{textContent:"我符合資格："+req})));
+  const needed=new Set(live.flatMap(o=>o.kind==="main"?o.needs:[]));
+  for(const c of card.conditions.filter(c=>needed.has(c.id))){
+    s.met||={};const box=el("input",{type:"checkbox",checked:!!s.met[c.id]});
+    box.onchange=()=>{s.met[c.id]=box.checked;save();render()};
+    fs.append(el("label",{className:"check"},box,el("span",{textContent:"我符合："+c.text})));
   }
   $("settings").append(fs);
 }
@@ -121,14 +121,14 @@ const how=(r)=>r.offer?(r.offer.plan?(r.offer.lock_in?`維持「${r.offer.plan}�
 function render(){
   document.querySelectorAll(".chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===state.channel));
   const amount=Math.max(0,+$("amount").value||0),date=$("date").value||today,foreign=$("foreign").checked,settings={};
-  for(const c of DATA.cards){const s=setting(c);const lock=s.lockedPlan&&c.offers.find(o=>o.lock_in&&o.plan===s.lockedPlan&&o.start<=date&&date<=o.end);settings[c.card_id]={...s,locked:lock?lock.id:undefined}}
+  for(const c of DATA.cards){const s=setting(c);const on=s.lockedPlan&&c.offers.some(o=>o.lock_in&&o.plan===s.lockedPlan&&o.periods.some(p=>p.start<=date&&date<=p.end));settings[c.card_id]={...s,locked:on?s.lockedPlan:undefined}}
   const out=$("result");out.replaceChildren();
   if(!amount){out.append(el("p",{textContent:"請輸入金額。"}));return}
   const r=Calc.pick(DATA.cards,chan(),{amount,date,foreign,settings});
   const [top,...rest]=r.ranked;
-  for(const {card,offer,total} of r.promos){
-    const better=total!=null&&top&&total>top.net;
-    out.append(el("p",{className:"promo"+(better?" better":"")},el("b",{textContent:better?`登錄成功的話，改刷${card.name}：共實拿 ${money(total)}。`:`${card.name}另有活動${total!=null?`，合計實拿 ${money(total)}`:""}。`}),offer.note,offer.register&&offer.register.required?"需先登錄。":"",link(offer.source_url,"活動頁")));
+  for(const {card,offer,total,missing} of r.promos){
+    const better=top&&total-top.net>=1,sure=offer.grade==="A";
+    out.append(el("p",{className:"promo"+(better&&sure?" better":"")},el("b",{textContent:better?`符合活動條件的話，改刷${card.name}：共實拿 ${money(total)}${sure?"":"（待確認）"}。`:`${card.name}另有活動，合計實拿 ${money(total)}${sure?"":"（待確認）"}。`}),offer.note+(missing.length?`需要：${missing.join("；")}。`:""),link(offer.source_url,"活動頁")));
   }
   if(!top||top.reward<=0){out.append(el("p",{textContent:"目前收錄的卡在這裡都沒有已確認的回饋。"}))}
   else{
@@ -141,19 +141,26 @@ function render(){
     if(top.offer&&top.offer.exclusions)out.append(el("p",{className:"note",textContent:"不適用："+top.offer.exclusions}));
     if(Number.isFinite(top.room))out.append(el("p",{className:"note",textContent:`加碼只算到 ${money(top.room)}，超過後改刷${rest[0]?" "+rest[0].card.name:"其他卡"}。`}));
     if(top.offer&&top.offer.note)out.append(el("p",{className:"note soft",textContent:top.offer.note}));
-    if(rest.length)out.append(el("ul",{className:"alts"},...rest.map(x=>el("li",{},el("div",{},el("div",{textContent:x.card.name+(x.status==="B"?"（待官方確認）":"")}),el("div",{className:"soft",textContent:how(x)})),el("b",{textContent:pct(x.netRate)})))));
+    if(top.grade!=="A")out.append(el("p",{className:"note warn",textContent:`待確認：${top.stale||(top.offer&&top.offer.why.join("；"))||"官方頁沒有足夠的佐證"}。刷之前請先看官方頁。`}));
+    if(rest.length)out.append(el("ul",{className:"alts"},...rest.map(x=>el("li",{},el("div",{},el("div",{textContent:x.card.name+(x.grade==="A"?"":"（待確認）")}),el("div",{className:"soft",textContent:how(x)})),el("b",{textContent:pct(x.netRate)})))));
   }
-  for(const {card,offer} of r.gated)out.append(el("p",{className:"note soft",textContent:`${card.name}「${offer.plan||"活動"}」${Object.values(offer.rates||{})[0]?pct(Math.max(...Object.values(offer.rates))):""}需符合：${offer.requires}。符合的話，請到「我的卡片等級」勾選。`}));
-  for(const x of r.locks)out.append(el("p",{className:"note",textContent:`${x.card.name}切到「${x.offer.plan}」可實拿 ${money(x.net)}，但${x.offer.note}`}));
+  for(const x of r.pending)out.append(el("p",{className:"note soft",textContent:`可能更高但待確認：${x.card.name}，${how(x)}，實拿 ${money(x.net)}。`}));
+  for(const x of r.gated)out.append(el("p",{className:"note soft",textContent:`符合條件可更高：${x.card.name}，${how(x)}，實拿 ${money(x.net)}${x.grade==="A"?"":"（待確認）"}。需要：${x.missing.join("；")}。符合的話，請到「我的卡片設定」勾選。`}));
+  for(const x of r.locks)out.append(el("p",{className:"note soft",textContent:`${x.card.name}切到「${x.offer.plan}」可實拿 ${money(x.net)}，但${x.offer.note||"切換後不能換回其他方案。"}`}));
+  if(r.unchecked.length)out.append(el("p",{className:"note soft",textContent:"尚未查證這個通路："+r.unchecked.map(c=>c.name).join("、")}));
   const src=el("ul");
-  for(const x of r.ranked){const u=x.offer?x.offer.source_url:x.card.base.source_url;src.append(el("li",{},`${x.card.name}${x.offer?`「${x.offer.plan}」${x.offer.start}～${x.offer.end}`:" 一般消費"}：`,link(u,"官方頁")));if(foreign)src.append(el("li",{},`${x.card.name} 手續費 ${pct(x.card.foreign_fee.rate)}${x.card.foreign_fee.status==="A"?"":"（假設值）"}。${x.card.foreign_fee.note||""}`,x.card.foreign_fee.source_url?link(x.card.foreign_fee.source_url,"來源"):""))}
-  for(const {card,offer} of r.unknown)src.append(el("li",{textContent:`未能確認：${card.name}「${offer.plan}」在這個等級的回饋率，未列入比較。`}));
+  for(const x of r.ranked){
+    const u=x.offer?x.offer.source_url:x.card.base.source_url,f=x.card.foreign_fee;
+    src.append(el("li",{},`${x.card.name}${x.offer?`${x.offer.plan?`「${x.offer.plan}」`:" "}${x.period.start}～${x.period.end}`:" 一般消費"}（${x.grade==="A"?"官方確認":"待確認"}）：`,u?link(u,"官方頁"):"無連結"));
+    if(foreign)src.append(el("li",{},`${x.card.name} 海外手續費 ${pct(f.rate)}${f.grade==="A"?"":"（假設值）"}。`,f.source_url?link(f.source_url,"來源"):""));
+  }
+  for(const {card,offer} of r.unknown)src.append(el("li",{textContent:`未能確認：${card.name}「${offer.plan||"權益"}」在這個等級的回饋率，未列入比較。`}));
   out.append(el("details",{open:r.unknown.length>0},el("summary",{textContent:"依據"}),src));
 }
 $("cover").textContent=`已收錄 ${DATA.cards.length} 張，共追蹤 ${DATA.tracked.length} 張。只在已收錄的卡中比較。`;
 const missing=DATA.tracked.filter(t=>!DATA.cards.some(c=>c.card_id===t.id)).map(t=>t.name);
 if(missing.length)$("foot").append(el("p",{textContent:"尚未收錄："+missing.join("、")}));
-for(const c of DATA.cards){const days=Math.floor((Date.parse(today)-Date.parse(c.queried_at))/864e5);$("foot").append(el("p",{className:days>45?"warn":"",textContent:`${c.name} 查詢日 ${c.queried_at}${days>45?"，已超過 45 天，請先核對官方頁":""}`}))}
+for(const c of DATA.cards){$("foot").append(el("p",{className:Calc.staleReason(c,today)?"warn":"",textContent:`${c.name} 查證日 ${c.last_verified}${Calc.staleReason(c,today)?"："+Calc.staleReason(c,today):""}`}))}
 const un=DATA.cards.flatMap(c=>c.unconfirmed.map(t=>el("li",{textContent:`${c.name}：${t}`})));
 if(un.length)$("foot").append(el("details",{},el("summary",{textContent:"未能確認的項目"}),el("ul",{},...un)));
 $("foot").append(el("p",{textContent:"設定只存在這個瀏覽器。回饋以銀行公告與帳單為準，本頁非銀行官方網站。"}));
