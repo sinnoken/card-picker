@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from fetch import fetch_card
-from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squash, validate_card
+from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squash, tool_only, validate_card
 
 MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
 MAX_TOKENS, MAX_TRIES = 48000, 3
@@ -198,6 +198,7 @@ def add_defaults(card, cfg, today):
             card["caps"][cid] = cap
             p["cap"] = cid
         base = {"exclude_channels": [], "pay_step": False, "lock_in": False, "needs": [], "weak_channels": [], "evidence": []}
+        base["pay_step"] = o["kind"] == "main" and tool_only(o["pay"])
         new = {**base, **o, "channels": left, "id": f"default-{o['plan'] or o['kind']}-{left[0]}", "why": [data["why"]]}
         if o["kind"] == "main":
             new["rates"] = {l["id"]: o["rates"].get(l["id"], o["rates"].get("*")) for l in card["levels"]}

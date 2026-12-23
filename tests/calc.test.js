@@ -131,3 +131,11 @@ test("預設等級為已設定自動扣繳與電子帳單，不含貴賓戶", ()
   assert.match(got.bt21, /電子帳單/);
   assert.doesNotMatch(got.cube, /貴賓/);
 });
+test("線上通路：限指定支付的回饋不直接排名，確認可用後才列入", () => {
+  const c = card("c", [offer({ plan: "", channels: ["*"], pay_step: true, rates: { L1: 0.03 } }), offer({ id: "o2", plan: "", rates: { L1: 0.01 } })]);
+  const r = pick([c], shop, q());
+  near(r.ranked[0].netRate, 0.01);
+  near(r.tools[0].netRate, 0.03);
+  near(pick([c], shop, q({ tool: true })).ranked[0].netRate, 0.03);
+  near(pick([c], ch("general", "general"), q()).ranked[0].netRate, 0.03); // 實體店可感應付款
+});

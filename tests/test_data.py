@@ -210,3 +210,9 @@ def test_promo_is_never_a_locked_plan():
     d["offers"].append({**copy.deepcopy(d["offers"][0]), "kind": "promo", "plan": "旅遊假期", "rates": [], "lock_in": True,
                         "reward": {"type": "rate", "value": 0.013, "ev": ["r"]}})
     assert [o["lock_in"] for o in final(d)["offers"]] == [False, False]
+
+
+def test_tool_only_is_judged_from_text():
+    from validate import tool_only
+    assert tool_only("Apple Pay、Google Pay、Samsung Pay") and tool_only("台新Pay") and tool_only("Pi 拍錢包或 Hami Pay 掃碼")
+    assert not any(map(tool_only, ["", "直接刷卡或 Apple Pay", "實體卡、OPEN錢包", "不限", "單筆一次付清"]))

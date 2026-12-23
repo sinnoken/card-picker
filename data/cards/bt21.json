@@ -181,7 +181,7 @@
         "pxpayplus"
       ],
       "pay": "Apple Pay、Google Pay、Samsung Pay",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -232,7 +232,7 @@
         "pxpayplus"
       ],
       "pay": "LINE Pay、街口支付、台灣Pay（綁本卡）",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -276,7 +276,7 @@
       ],
       "exclude_channels": [],
       "pay": "Apple Pay、Google Pay、Samsung Pay、LINE Pay、街口支付、台灣Pay",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [

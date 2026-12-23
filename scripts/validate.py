@@ -46,7 +46,7 @@ DRAFT = obj({
         "exclude_channels": {"type": "array", "items": STR},
         "rates": {"type": "array", "items": RATE},
         "reward": obj({"type": {"enum": ["fixed", "rate"]}, "value": NUM, "max": NUM, "ev": EV}, ["type", "value", "ev"]),
-        "pay": STR, "pay_step": {"type": "boolean"}, "lock_in": {"type": "boolean"},
+        "pay": STR, "lock_in": {"type": "boolean"},
         "needs": {"type": "array", "items": STR}, "min_spend": NUM, "max_spend": NUM,
         "periods": {"type": "array", "minItems": 1, "items": obj({"start": STR, "end": STR, "cap": {"type": ["string", "null"]}}), "description": "只有期間或上限不同時，合併成一筆多個期間"},
         "channels_ev": EV, "periods_ev": EV, "limits_ev": EV,
@@ -197,6 +197,11 @@ def check_draft(d, pages, channels):
     return errors
 
 
+def tool_only(pay):
+    """是否一定要用指定的支付工具；可以直接刷卡或輸入卡號就不算。由文字判斷，不採用模型自填的值。"""
+    return bool(pay) and not re.search(r"刷卡|實體卡|卡號|不限|任一|信用卡|一次付清", pay)
+
+
 # ---------- 評級與定稿 ----------
 
 def finalize(d, meta, cfg, channels, today):
@@ -259,7 +264,7 @@ def finalize(d, meta, cfg, channels, today):
         why += [f"{n} 沒有引文佐證" for k, n in (("min_spend", "單筆低消"), ("max_spend", "單筆上限")) if o.get(k) and not has_amount(lim, o[k])]
         out = {
             "id": "", "kind": o["kind"], "plan": o["plan"], "channels": o["channels"], "exclude_channels": o.get("exclude_channels", []),
-            "pay": o["pay"] or "直接刷卡", "pay_step": o.get("pay_step", False), "lock_in": o["kind"] == "main" and o.get("lock_in", False), "needs": o["needs"],
+            "pay": o["pay"] or "直接刷卡", "pay_step": tool_only(o["pay"]), "lock_in": o["kind"] == "main" and o.get("lock_in", False), "needs": o["needs"],
             "periods": [{**p, "cap": cap_ids.get(p["cap"]), "ok": ok} for p, ok in zip(o["periods"], proven)],
             "exclusions": o["exclusions"], "note": o["note"], "source_url": link(own),
         }
@@ -345,6 +350,8 @@ def validate_card(card, cfg, channels):
         source(w, o)
         errors += [f"{w}：未知通路 {x}" for x in o["channels"] if x not in ids | set(channels["wildcards"])]
         errors += [f"{w}：未知條件 {x}" for x in o["needs"] if x not in conds]
+        if o["kind"] == "main" and o["pay_step"] != tool_only(o["pay"]):
+            errors.append(f"{w}：pay_step 與付款方式不一致")
         for p in o["periods"]:
             if date.fromisoformat(p["start"]) > date.fromisoformat(p["end"]):
                 errors.append(f"{w}：起日晚於訖日")

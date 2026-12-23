@@ -13,6 +13,9 @@
     return (ok[ok.length - 1] || card.levels[0]).id;
   }
 
+  // 線上通路不一定支援指定支付；電子支付、超商與實體店則是使用者當場就能用
+  const online = (ch) => !["cvs", "pay", "general"].includes(ch.cat) && ch.foreign !== "store";
+
   // 這張卡在指定日期可選的方案
   function plansOn(card, date) {
     return [...new Set(card.offers.filter((o) => o.kind === "main" && o.plan && period(o, date)).map((o) => o.plan))];
@@ -71,7 +74,7 @@
     const excluded = hits(card.base.excludes, channel) || q.amount < (card.base.min_spend || 0);
     const base = excluded ? 0 : card.base.rates[level] || 0;
     const feeRate = q.foreign ? card.foreign_fee.rate : 0;
-    const out = { card, options: [], unknown: [], promos: [], locks: [], gated: [], switches: [], plan, stale };
+    const out = { card, options: [], unknown: [], promos: [], locks: [], gated: [], switches: [], tools: [], plan, stale };
     if (card.checked_channels && !card.checked_channels.includes(channel.id)) return { ...out, unchecked: true };
 
     const option = (offer, rate, room, grade, extra) => {
@@ -99,6 +102,7 @@
         { period: p, cap: p.cap && card.caps[p.cap], steps: (o.pay_step ? 1 : 0), current: o.plan === plan });
       if (o.lock_in && !fixed) out.locks.push(x);
       else if (missing.length) out.gated.push({ ...x, missing });
+      else if (o.pay_step && online(channel) && !q.tool) out.tools.push(x);
       else if (o.plan && plan && o.plan !== plan) out.switches.push(x);
       else out.options.push(x);
     }
@@ -131,6 +135,7 @@
       ranked, results,
       pending: results.map((r) => r.pending).filter((x) => x && x.net - top >= 1).sort(byNet),
       gated: all("gated").filter((x) => x.net - top >= 1).sort(byNet),
+      tools: all("tools").filter((x) => x.net - top >= 1 && x.grade === "A").sort(byNet),
       switches: all("switches").filter((x) => x.net - top >= 1 && x.grade === "A").sort(byNet),
       locks: all("locks").filter((x) => x.net - top >= 1).sort(byNet),
       promos: all("promos").sort((a, b) => b.total - a.total),

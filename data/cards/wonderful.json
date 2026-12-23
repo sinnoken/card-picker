@@ -307,7 +307,7 @@
       ],
       "exclude_channels": [],
       "pay": "以本卡透過 LINE Pay／街口支付付款",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [

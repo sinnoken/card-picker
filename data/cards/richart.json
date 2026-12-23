@@ -370,7 +370,7 @@
         "gemini"
       ],
       "pay": "LINE Pay",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [

@@ -360,7 +360,7 @@
       ],
       "exclude_channels": [],
       "pay": "台灣大哥大電信帳單代付",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-mobile",
@@ -408,7 +408,7 @@
       ],
       "exclude_channels": [],
       "pay": "台灣大哥大電信帳單代付",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-mobile"
@@ -453,7 +453,7 @@
       ],
       "exclude_channels": [],
       "pay": "經台灣大哥大購買或帳單收取",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-store",
@@ -498,7 +498,7 @@
       ],
       "exclude_channels": [],
       "pay": "經台灣大哥大購買或帳單收取",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-store"

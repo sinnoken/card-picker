@@ -285,7 +285,7 @@
       ],
       "exclude_channels": [],
       "pay": "全支付綁定 CUBE 卡",
-      "pay_step": false,
+      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
