@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from fetch import fetch_card
-from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, places, squash, validate_card
+from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squash, validate_card
 
 MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
 MAX_TOKENS, MAX_TRIES = 48000, 3
@@ -63,7 +63,7 @@ class Session:
     def __init__(self, client, cfg, channels, pages, meta, today, old):
         self.client, self.usage = client, {"輸入": 0, "快取寫入": 0, "快取讀取": 0, "輸出": 0, "呼叫": 0}
         known = [{"id": c["id"], "text": c["text"]} for c in (old or {}).get("conditions", [])]
-        catalog = {"通路": [{"id": c["id"], "name": c["name"], "aliases": c["aliases"]} for c in places(channels)],
+        catalog = {"通路": [{"id": c["id"], "name": c["name"], "aliases": c["aliases"]} for c in channels["channels"]],
                    "支付": [{"id": p["id"], "class": p["class"], "name": p["name"], "aliases": p["aliases"]} for p in channels["payments"]], "支付類別": {"class:" + k: v for k, v in channels["classes"].items()},
                    "類別（只用於排除）": ["cat:" + c["id"] for c in channels["categories"]], "萬用": list(channels["wildcards"])}
         body = "\n\n".join(f"<page n=\"{m['n']}\" type=\"{m['type']}\" url=\"{m['url']}\">\n{pages[m['n']]}\n</page>" for m in meta if m["ok"])

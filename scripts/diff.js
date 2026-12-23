@@ -1,11 +1,12 @@
 /* 比較新舊資料對「該刷哪張」的影響，輸出 Markdown。用法：node scripts/diff.js <舊資料夾> <新資料夾> */
 const fs = require("fs"), path = require("path");
 const Calc = require("../site/calc.js");
-const { channels } = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/channels.json"), "utf8"));
+const accepts = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/accepts.json"), "utf8"));
+const channels = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/channels.json"), "utf8")).channels.map((c) => ({ ...c, accepts: accepts[c.id] }));
 const { payments } = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/payments.json"), "utf8"));
-const plans = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "../data/cards.json"), "utf8")).cards.map((c) => [c.id, c.default_plan]));
+const extra = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "../data/cards.json"), "utf8")).cards.map((c) => [c.id, { bank: c.bank, default_plan: c.default_plan }]));
 const load = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => f.endsWith(".json")).sort()
-  .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter((c) => c.schema === 3).map((c) => ({ ...c, default_plan: plans[c.card_id] }));
+  .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter((c) => c.schema === 3).map((c) => ({ ...c, ...extra[c.card_id] }));
 const pct = (x) => (x * 100).toFixed(2).replace(/\.?0+$/, "") + "%";
 
 function table(cards, date, amount, high) {

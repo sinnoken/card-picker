@@ -134,7 +134,7 @@ def check_draft(d, pages, channels):
     errors = [f"{'/'.join(map(str, e.path)) or '根層'}：{e.message[:200]}" for e in Draft202012Validator(DRAFT).iter_errors(d)]
     if errors:
         return errors
-    ids, pays = {c["id"] for c in places(channels)}, pay_ids(channels)
+    ids, pays = {c["id"] for c in channels["channels"]}, pay_ids(channels)
     cats = {"cat:" + c["id"] for c in channels["categories"]}
     wild = set(channels["wildcards"])
     texts = {n: squash(t) for n, t in pages.items()}
@@ -203,11 +203,6 @@ def check_draft(d, pages, channels):
 
 # ---------- 支付方式 ----------
 
-def places(channels):
-    """實際的消費地點；LINE Pay 這類支付捷徑不算。"""
-    return [c for c in channels["channels"] if "pay" not in c]
-
-
 def pay_ids(channels):
     return {p["id"] for p in channels["payments"]} | {"class:" + k for k in channels["classes"]}
 
@@ -251,7 +246,7 @@ def finalize(d, meta, cfg, channels, today):
     page_of = {q["id"]: q["page"] for q in d["quotes"]}
     join = lambda evs: "\n".join(quotes[e] for e in evs)
     link = lambda evs: urls[page_of[evs[0]]] if evs else ""
-    alias = {c["id"]: c["aliases"] for c in places(channels)} | channels["wildcards"]
+    alias = {c["id"]: c["aliases"] for c in channels["channels"]} | channels["wildcards"]
     level_ok = {l["id"] for l in d["levels"] if l["ev"]}
 
     def grade_rate(r, more=()):
@@ -349,7 +344,7 @@ def finalize(d, meta, cfg, channels, today):
     pts = d["points"]
     return {
         "schema": 3, "card_id": cfg["id"], "name": cfg["name"], "last_verified": today, "last_changed": today,
-        "checked_channels": [c["id"] for c in places(channels)],
+        "checked_channels": [c["id"] for c in channels["channels"]],
         "levels": [{k: l[k] for k in ("id", "label", "how")} for l in d["levels"]],
         "conditions": [{"id": c["id"], "text": c["text"]} for c in d["conditions"]],
         "caps": {k: {x: v[x] for x in ("type", "value", "period")} for k, v in caps.items()},
@@ -370,7 +365,7 @@ def validate_card(card, cfg, channels):
     errors = []
     if card.get("schema") != 3:
         return ["schema 不是 3"]
-    ids, pays = {c["id"] for c in places(channels)}, pay_ids(channels)
+    ids, pays = {c["id"] for c in channels["channels"]}, pay_ids(channels)
     cats = {"cat:" + c["id"] for c in channels["categories"]}
     levels = {l["id"] for l in card["levels"]}
     conds = {c["id"] for c in card["conditions"]}
@@ -407,4 +402,39 @@ def validate_card(card, cfg, channels):
                 errors.append(f"{w}：未知上限 {p['cap']}")
         if o["kind"] == "main" and (set(o["rates"]) != levels or set(o["grades"]) != levels):
             errors.append(f"{w}：rates 或 grades 未涵蓋所有等級")
+    return errors
+
+
+def check_accepts(accepts, channels, config):
+    """通路收哪些支付。每筆是「通路 × 支付」的一個事實，發卡銀行限制用 ok／no／rest 表示。"""
+    ids, pays, banks = {c["id"] for c in channels["channels"]}, {p["id"] for p in channels["payments"]}, set(channels["banks"])
+    errors = [f"cards.json {c['id']}：bank 不在 payments.json 的銀行清單" for c in config["cards"] if c.get("bank") not in banks]
+    for cid, v in accepts.items():
+        if cid not in ids:
+            errors.append(f"未知通路 {cid}")
+        for pid, x in v.items():
+            w, b = f"{cid}.{pid}", x.get("banks")
+            if pid not in pays:
+                errors.append(f"{w}：未知支付")
+            if extra := set(x) - {"accept", "banks", "note", "source", "source_url", "checked"}:
+                errors.append(f"{w}：不認得的欄位 {'、'.join(sorted(extra))}")
+            if x.get("accept") not in ("yes", "no", "some"):
+                errors.append(f"{w}：accept 須為 yes、no 或 some")
+            if x.get("accept") == "some" and not x.get("note") and not b:
+                errors.append(f"{w}：部分可用要在 note 寫明限制")
+            if b is not None:
+                if set(b) != {"ok", "no", "rest"} or b["rest"] not in ("yes", "no", "unknown"):
+                    errors.append(f"{w}：banks 須有 ok、no、rest")
+                elif (bad := (set(b["ok"]) | set(b["no"])) - banks) or set(b["ok"]) & set(b["no"]):
+                    errors.append(f"{w}：銀行不認得或同時列在 ok 與 no {'、'.join(sorted(bad))}")
+            if x.get("source") not in ("official", "media", "self", "rule"):
+                errors.append(f"{w}：source 不正確")
+            elif x["source"] == "rule" and x.get("accept") != "no":
+                errors.append(f"{w}：source 為 rule 時只能用來排除")
+            elif x["source"] in ("official", "media") and not x.get("source_url", "").startswith("https://"):
+                errors.append(f"{w}：缺少 https 來源網址")
+            try:
+                date.fromisoformat(x.get("checked", ""))
+            except ValueError:
+                errors.append(f"{w}：checked 須為 YYYY-MM-DD")
     return errors

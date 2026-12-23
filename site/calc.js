@@ -49,28 +49,57 @@
   // 是否一定要用指定的支付工具
   const needsTool = (o) => o.pay.rest !== "yes" && !o.pay.ok.includes("card");
 
-  // 這個地點收不收這種支付：yes／no／ask（未知，由使用者確認）
-  function accepts(place, p, q) {
-    const known = ((q.accepts || {})[place.id] || {})[p.id] ?? (place.accepts || {})[p.id];
-    if (known != null) return known ? "yes" : "no";
-    if (p.class === "card" || place.cat === "cvs") return "yes";
+  // 使用者確認結果的代號。會看發卡銀行的組合，要分銀行記
+  const byBank = (place, p) => place.cat === "cvs" || !!((place.accepts || {})[p.id] || {}).banks;
+  const payKey = (place, p, card) => (byBank(place, p) ? `${p.id}@${card.bank}` : p.id);
+
+  // 通路資料怎麼說：yes／no／ask；沒有資料回傳 undefined
+  function recorded(entry, bank) {
+    if (!entry) return undefined;
+    const { ok, no, rest } = entry.banks || { ok: [], no: [], rest: "yes" };
+    const issuer = ok.includes(bank) ? "yes" : no.includes(bank) ? "no" : rest;
+    if (entry.accept === "no" || issuer === "no") return "no";
+    return entry.accept === "yes" && issuer === "yes" ? "yes" : "ask";
+  }
+
+  // 這個地點能不能用這種支付刷這張卡：yes／no／ask（未確認，由使用者確認）
+  // named：銀行條款直接點名這個通路，可視為能用
+  function accepts(place, p, q, card, named) {
+    const mine = ((q.accepts || {})[place.id] || {})[payKey(place, p, card)];
+    if (mine != null) return mine ? "yes" : "no";
+    const known = recorded((place.accepts || {})[p.id], card.bank);
+    if (known === "yes" || known === "no" || (known && !named)) return known;
+    if (place.cat === "cvs") return named ? "yes" : "ask";
+    if (p.class === "card") return "yes";
     if (place.foreign === "store") return p.class === "nfc" || p.id === "taishinpayplus" ? "yes" : "no";
     if (place.cat !== "general" && p.class === "qr") return "no"; // 線上沒有條碼可掃
     return place.cat === "general" && p.class === "nfc" ? "yes" : "ask";
   }
 
   // 權益 × 支付 × 地點。不適用回傳 null；use：可用的支付，ask：要先確認這裡能不能用，silent：官方沒寫這種付款方式
-  function payable(rule, place, q, payments) {
-    if (q.pay) { // 已指定付款方式
-      const p = payments.find((x) => x.id === q.pay), named = within(rule.ok, p);
-      if (!named && (within(rule.no, p) || rule.rest === "no")) return null;
-      return { use: [p], ask: [], silent: !named && rule.rest === "unknown" };
+  function payable(rule, place, q, payments, card, named) {
+    const can = (p) => accepts(place, p, q, card, named);
+    if (q.pay) { // 已指定付款方式，視為店家有收；超商仍要看發卡銀行
+      const p = payments.find((x) => x.id === q.pay), listed = within(rule.ok, p), ok = can(p);
+      if (ok === "no" || (!listed && (within(rule.no, p) || rule.rest === "no"))) return null;
+      return { use: [p], ask: ok === "ask" && byBank(place, p) ? [p] : [], silent: !listed && rule.rest === "unknown" };
     }
     const list = payments.filter((p) => within(rule.ok, p) || (rule.rest === "yes" && !within(rule.no, p)));
-    const use = list.filter((p) => accepts(place, p, q) === "yes");
+    const use = list.filter((p) => can(p) === "yes");
     if (use.length) return { use, ask: [], silent: false };
-    const ask = list.filter((p) => accepts(place, p, q) === "ask");
+    const ask = list.filter((p) => can(p) === "ask");
     return ask.length ? { use: ask, ask, silent: false } : null;
+  }
+
+  // 這個通路可選的付款方式。ask：沒有任何一張卡確定能用；只有特定權益提到的 App 才列出
+  function payOptions(cards, place, q, payments) {
+    const offers = cards.flatMap((card) => card.offers.filter((o) => period(o, q.date) && matched(card, o, place, q.foreign)).map((o) => ({ card, o })));
+    return payments.map((p) => {
+      const entry = (place.accepts || {})[p.id], niche = p.class === "app" || p.id === "pi" || (p.class === "qr" && p.id !== "taiwanpay");
+      if (niche && !(entry && entry.accept !== "no") && !offers.some(({ o }) => o.pay.ok.includes(p.id))) return null;
+      const state = cards.map((card) => accepts(place, p, q, card, offers.some((x) => x.card === card && x.o.channels.includes(place.id) && within(x.o.pay.ok, p))));
+      return state.includes("yes") ? { ...p, ask: false } : state.includes("ask") ? { ...p, ask: true } : null;
+    }).filter(Boolean);
   }
 
   // 還能享加碼的消費額。spend 累計已刷金額，reward 累計已拿到的加碼回饋
@@ -97,7 +126,7 @@
     const plan = currentPlan(card, s, q.date);
     const fixed = card.offers.some((o) => o.lock_in && o.plan === plan && plan);
     const stale = staleReason(card, q.date);
-    const basePay = payable(card.base.pay, place, q, payments);
+    const basePay = payable(card.base.pay, place, q, payments, card, false);
     const excluded = hits(card.base.excludes, place) || q.amount < (card.base.min_spend || 0) || !basePay;
     const base = excluded ? 0 : card.base.rates[level] || 0;
     const out = { card, options: [], unknown: [], promos: [], locks: [], gated: [], switches: [], tools: [], plan, stale };
@@ -108,8 +137,9 @@
       const reward = boosted * rate + (q.amount - boosted) * base;
       const feeRate = !q.foreign ? 0 : offer && offer.fee != null ? offer.fee : card.foreign_fee.rate;
       const fee = q.amount * feeRate;
-      const silent = pay && pay.silent && rate > 0 ? "官方沒寫用這種方式付款有沒有回饋" : "";
-      return { card, offer, rate, room, reward, fee, feeRate, stale, silent, use: pay ? pay.use : [], grade: (stale || silent) && grade === "A" ? "B" : grade,
+      const silent = pay && pay.silent && rate > 0 ? "官方沒寫用這種方式付款有沒有回饋"
+        : pay && pay.ask.length && !offer && rate > 0 ? `查不到這裡能不能用${card.bank}的卡` : "";
+      return { card, offer, rate, room, reward, fee, feeRate, stale, silent, use: pay ? pay.use : [], ask: pay ? pay.ask : [], grade: (stale || silent) && grade === "A" ? "B" : grade,
         net: reward - fee, netRate: q.amount ? (reward - fee) / q.amount : rate - feeRate, ...extra };
     };
 
@@ -117,7 +147,7 @@
     for (const o of card.offers) {
       const p = period(o, q.date);
       const via = p && matched(card, o, place, q.foreign);
-      const pay = via && payable(o.pay, place, q, payments);
+      const pay = via && payable(o.pay, place, q, payments, card, o.channels.includes(place.id));
       if (!pay) continue;
       if ((o.min_spend && q.amount < o.min_spend) || (o.max_spend && q.amount > o.max_spend)) continue;
       const missing = (o.needs || []).filter((n) => !met[n]).map((n) => (card.conditions.find((c) => c.id === n) || {}).text || n);
@@ -135,7 +165,7 @@
       if (x.silent && (missing.length || (o.lock_in && !fixed))) continue; // 要先滿足條件、又不確定付款方式算不算，不值得提示
       if (o.lock_in && !fixed) out.locks.push(x);
       else if (missing.length) out.gated.push({ ...x, missing });
-      else if (pay.ask.length) out.tools.push({ ...x, ask: pay.ask });
+      else if (pay.ask.length) out.tools.push(x);
       else if (o.plan && plan && o.plan !== plan) out.switches.push(x);
       else out.options.push(x);
     }
@@ -164,10 +194,7 @@
     return out;
   }
 
-  // 選「LINE Pay」這類捷徑，等於在一般店家指定用它付款
-  function pick(cards, channel, q, payments) {
-    const place = channel.pay ? { id: "general", cat: "general" } : channel;
-    if (channel.pay) q = { ...q, pay: channel.pay };
+  function pick(cards, place, q, payments) {
     const results = cards.map((c) => evaluateCard(c, place, q, payments));
     const grade = (x) => (x.reward <= 0 ? 2 : x.grade === "A" ? 0 : 1); // 已確認、待確認、沒有回饋
     const ranked = results.filter((r) => r.best).map((r) => r.best).sort((a, b) => grade(a) - grade(b) || byNet(a, b));
@@ -194,5 +221,5 @@
     };
   }
 
-  return { pick, evaluateCard, staleReason, defaultLevel, plansOn, currentPlan, needsTool };
+  return { pick, evaluateCard, staleReason, defaultLevel, plansOn, currentPlan, needsTool, payOptions, payKey };
 });

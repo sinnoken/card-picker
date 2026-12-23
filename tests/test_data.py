@@ -249,7 +249,7 @@ def test_fee_override_needs_evidence():
     assert "fee" not in final(paid(["linepay"], fee={"rate": 0, "ev": ["w"]}))["offers"][0]
 
 
-def test_shortcuts_are_not_places():
+def test_payments_are_not_places():
     d = draft()
     d["offers"][0]["channels"] = ["linepay"]
     assert any("未知通路" in e for e in check_draft(d, PAGES, CH))
@@ -258,3 +258,13 @@ def test_shortcuts_are_not_places():
 def test_lost_wallet_offer_is_noticed():
     a, b = paid(["linepay"], channels=["domestic"]), paid(["applepay"], channels=["domestic"])
     assert "domestic＋linepay" in C.warnings(final(a), final(b), "2026-12-23")[0]
+
+
+def test_accepts_file():
+    from validate import check_accepts
+    data = json.loads((ROOT / "data/accepts.json").read_text("utf-8"))
+    assert check_accepts(data, CH, CFG) == []
+    x = {"accept": "yes", "source": "self", "checked": "2026-12-23"}
+    assert check_accepts({"momo": {"linepay": x}}, CH, CFG) == []
+    for change in ({"accept": True}, {"source": "media"}, {"accept": "some"}, {"checked": "今天"}, {"banks": {"ok": ["中信"], "no": ["中信"], "rest": "no"}}, {"foo": 1}):
+        assert len(check_accepts({"momo": {"linepay": {**x, **change}}}, CH, CFG)) == 1, change

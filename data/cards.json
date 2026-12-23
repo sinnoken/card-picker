@@ -3,6 +3,7 @@
     {
       "id": "cube",
       "name": "國泰世華 CUBE 卡",
+      "bank": "國泰",
       "focus": "玩數位權益，並涵蓋集精選、全支付、固定回饋等方案",
       "domains": [
         "cathay-cube.com.tw",
@@ -45,6 +46,7 @@
     {
       "id": "richart",
       "name": "台新 Richart 卡",
+      "bank": "台新",
       "focus": "數趣刷方案，並涵蓋 Chill刷、Pay著刷、天天刷、玩旅刷等方案",
       "domains": [
         "taishinbank.com.tw"
@@ -92,6 +94,7 @@
     {
       "id": "allme",
       "name": "中國信託 ALL ME 卡",
+      "bank": "中信",
       "focus": "",
       "domains": [
         "ctbcbank.com"
@@ -124,6 +127,7 @@
     {
       "id": "openpossible",
       "name": "台北富邦 Open Possible 聯名卡",
+      "bank": "富邦",
       "focus": "",
       "domains": [
         "fubon.com"
@@ -144,6 +148,7 @@
     {
       "id": "bt21",
       "name": "兆豐 宇宙明星 BT21 信用卡",
+      "bank": "兆豐",
       "focus": "",
       "domains": [
         "megabank.com.tw"
@@ -174,6 +179,7 @@
     {
       "id": "lihigh",
       "name": "合作金庫 利High卡",
+      "bank": "合庫",
       "focus": "",
       "domains": [
         "tcb-bank.com.tw"
@@ -194,6 +200,7 @@
     {
       "id": "wonderful",
       "name": "第一銀行 Wonderful 星璨卡",
+      "bank": "一銀",
       "focus": "",
       "domains": [
         "firstbank.com.tw"
@@ -224,6 +231,7 @@
     {
       "id": "ipasstitanium",
       "name": "臺灣銀行 一卡通鈦金商旅卡",
+      "bank": "臺銀",
       "focus": "",
       "domains": [
         "bot.com.tw"

@@ -146,11 +146,11 @@ test("線上通路：指定支付逐一確認，確認一種不會放行其他�
   assert.equal(pick([c], shop, q({ accepts: { shop1: { applepay: false, twmbill: false } } })).tools.length, 0);
   near(pick([c], ch("general", "general"), q()).ranked[0].netRate, 0.03); // 實體店可感應付款
 });
-const wallet = (id) => ({ id, cat: "pay", pay: id });
-test("支付捷徑：官方明講才算確認，沒寫是待確認，明講不適用就沒有", () => {
+const store = ch("general", "general");
+test("指定付款方式：官方明講才算確認，沒寫是待確認，明講不適用就沒有", () => {
   const base = (no) => ({ base: { rates: { L1: 0.01 }, grades: { L1: "A" }, excludes: [], pay: { ok: ["card"], no, rest: "unknown" } } });
   const named = card("named", [offer({ plan: "", channels: ["domestic"], pay: only("linepay"), rates: { L1: 0.005 } })]);
-  const r = pick([card("silent", [], base([])), named, card("banned", [], base(["class:third"]))], wallet("linepay"), q());
+  const r = pick([card("silent", [], base([])), named, card("banned", [], base(["class:third"]))], store, q({ pay: "linepay" }));
   assert.deepEqual(r.ranked.map((x) => [x.card.card_id, x.grade, Math.round(x.net)]), [["named", "A", 25], ["silent", "B", 50], ["banned", "A", 0]]);
   assert.match(r.ranked[1].silent, /官方沒寫/);
 });
@@ -170,4 +170,35 @@ test("活動與一般回饋須用同一種付款方式才相加", () => {
   const promo = { ...offer({ id: "p", kind: "promo", plan: "", channels: ["*"], pay: only("linepay") }), reward: { type: "fixed", value: 50 }, grade: "A" };
   const c = card("c", [offer({ plan: "", channels: ["*"], pay: only("applepay"), rates: { L1: 0.03 } }), promo]);
   near(pick([c], ch("general", "general"), q({ accepts: { general: { linepay: true } } })).promos[0].total, 15 + 50);
+});
+test("超商依發卡銀行判斷；查不到的標為待確認，條款點名的可採信", () => {
+  const seven = { ...ch("seven", "cvs"), accepts: { linepay: { accept: "yes", banks: { ok: ["甲"], no: [], rest: "no" } } } };
+  const base = { base: { rates: { L1: 0.01 }, grades: { L1: "A" }, excludes: [] } };
+  const tool = [offer({ plan: "", channels: ["seven"], pay: only("linepay"), rates: { L1: 0.03 } })];
+  const r = pick([card("a", tool, { bank: "甲", ...base }), card("b", tool, { bank: "乙", ...base }), card("n", [offer({ plan: "", channels: ["seven"], rates: { L1: 0.02 } })], { bank: "乙", ...base })], seven, q());
+  assert.deepEqual(r.ranked.map((x) => [x.card.card_id, x.grade]), [["a", "A"], ["n", "A"], ["b", "B"]]);
+  near(r.ranked[2].netRate, 0.01);
+  assert.match(r.ranked[2].silent, /查不到.*乙/);
+  assert.equal(pick([card("b", [], { bank: "乙", ...base })], seven, q({ accepts: { seven: { "card@乙": true } } })).ranked[0].grade, "A");
+});
+test("通路資料寫明可用就直接排名；使用者可改成不能用；未確認的照舊詢問", () => {
+  const c = card("c", [offer({ plan: "", channels: ["*"], pay: only("applepay"), rates: { L1: 0.03 } })]);
+  const at = (accept) => ({ ...shop, accepts: { applepay: { accept } } });
+  near(pick([c], at("yes"), q()).ranked[0].netRate, 0.03);
+  near(pick([c], at("yes"), q({ accepts: { shop1: { applepay: false } } })).ranked[0].netRate, 0.003);
+  assert.equal(pick([c], at("some"), q()).tools.length, 1);
+});
+test("付款方式選單：排除不能用的，標示未確認的", () => {
+  const list = Calc.payOptions([card("c", [], { bank: "甲" })], { ...shop, accepts: { linepay: { accept: "yes" }, jkopay: { accept: "no" }, easywallet: { accept: "yes", banks: { ok: ["乙"], no: [], rest: "no" } } } }, q(), PAY);
+  const by = Object.fromEntries(list.map((p) => [p.id, p.ask]));
+  assert.deepEqual([by.card, by.linepay, by.applepay], [false, false, true]);
+  for (const id of ["jkopay", "easywallet", "twmbill", "taishinpay"]) assert.ok(!(id in by), id);
+});
+test("發卡銀行限制：點名可用、點名不可用、其餘依 rest", () => {
+  const at = { ...shop, accepts: { applepay: { accept: "yes", banks: { ok: ["甲"], no: ["乙"], rest: "unknown" } } } };
+  const run = (bank, x) => pick([card("c", [offer({ plan: "", channels: ["*"], pay: only("applepay"), rates: { L1: 0.03 } })], { bank })], at, q(x));
+  near(run("甲").ranked[0].netRate, 0.03);
+  assert.equal(run("乙").ranked[0].netRate + run("乙").tools.length, 0.003);
+  assert.equal(run("丙").tools.length, 1);
+  near(run("丙", { accepts: { shop1: { "applepay@丙": true } } }).ranked[0].netRate, 0.03);
 });

@@ -1,7 +1,6 @@
 {
   "categories": [
     {"id": "cvs", "name": "超商", "short": "超商"},
-    {"id": "pay", "name": "電子支付（一般店家，不含超商）", "short": "支付"},
     {"id": "shop", "name": "國內網購", "short": "網購"},
     {"id": "ai", "name": "AI 服務", "short": "AI"},
     {"id": "sub", "name": "訂閱服務", "short": "訂閱"},
@@ -13,12 +12,6 @@
     {"id": "family", "name": "全家", "cat": "cvs", "aliases": [ "全家", "超商" ]},
     {"id": "hilife", "name": "萊爾富", "cat": "cvs", "aliases": [ "萊爾富", "超商" ]},
     {"id": "okmart", "name": "OK", "cat": "cvs", "aliases": [ "OK超商", "OK便利", "OKmart", "OK mart", "OK", "超商" ]},
-    {"id": "linepay", "name": "LINE Pay", "cat": "pay", "pay": "linepay"},
-    {"id": "jkopay", "name": "街口", "cat": "pay", "pay": "jkopay"},
-    {"id": "pxpayplus", "name": "全支付", "cat": "pay", "pay": "pxpayplus"},
-    {"id": "easywallet", "name": "悠遊付", "cat": "pay", "pay": "easywallet"},
-    {"id": "icashpay", "name": "icash Pay", "cat": "pay", "pay": "icashpay"},
-    {"id": "taiwanpay", "name": "台灣 Pay", "cat": "pay", "pay": "taiwanpay"},
     {"id": "shopee", "name": "蝦皮", "cat": "shop", "aliases": [ "蝦皮" ]},
     {"id": "momo", "name": "momo", "cat": "shop", "aliases": [ "momo" ]},
     {"id": "pchome", "name": "PChome", "cat": "shop", "aliases": [ "PChome" ]},

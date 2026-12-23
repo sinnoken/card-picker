@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>通路收哪些支付｜這筆刷哪張</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3f5f4;--ink:#17231f;--soft:#5a6863;--line:#cfd7d3;--panel:#fff;--act:#0b6b52;--act-ink:#fff;--yes:#d6eee3;--yes-i:#0a5540;--no:#f6dcd8;--no-i:#8a2417;--some:#fbe6c2;--some-i:#693d00;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#111816;--ink:#e8efec;--soft:#9fb0aa;--line:#33413c;--panel:#1a2421;--act:#58c7a4;--act-ink:#0b1a15;--yes:#17402f;--yes-i:#a5e6cc;--no:#4c211b;--no-i:#f7bfb6;--some:#4d3610;--some-i:#f7d293}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:720px;margin:auto;padding:14px 16px 110px}h1{font-size:20px;margin:0}h2{font-size:17px;margin:18px 0 4px}p{margin:6px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}a{color:var(--act)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.soft{color:var(--soft);font-size:13px}.btn{min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.btn.main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+select,input{height:40px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0;max-width:100%}
+#place{width:100%;font-weight:600}
+.row{border-bottom:1px solid var(--line);padding:7px 0}.top{display:flex;align-items:center;gap:10px}.top>span{flex:1}.top>select{width:128px;flex:none}
+.dot{color:var(--act);font-size:12px;margin-left:6px}
+select.yes{background:var(--yes);color:var(--yes-i)}select.no{background:var(--no);color:var(--no-i)}select.some{background:var(--some);color:var(--some-i)}
+.more{display:grid;gap:8px;padding:8px 0 6px}.more label{display:grid;gap:3px}.pair{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px}
+.banks{display:flex;flex-wrap:wrap;gap:6px}.banks button{min-height:36px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:14px}
+.banks .yes{background:var(--yes);color:var(--yes-i)}.banks .no{background:var(--no);color:var(--no-i)}
+.bar{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom))}.bar>div{max-width:720px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar span{flex:1;min-width:120px}@media(max-width:480px){.bar span{flex-basis:100%}.bar .btn{flex:1;text-align:center;padding:6px 8px}}
+textarea{width:100%;height:120px;font:12px/1.5 ui-monospace,monospace;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>通路收哪些支付</h1><a href="./">回選卡頁</a></header>
+<select id="place" aria-label="通路"></select>
+<p class="soft">只填你確定的；沒把握就留「未確認」，選卡頁會照舊詢問。草稿存在這個瀏覽器。</p>
+<div id="import"></div>
+<div id="rows"></div>
+<details><summary>怎麼送出</summary>
+<p>1. 按「複製全部」。2. 按「開啟 GitHub」，全選原本內容後貼上，按 Commit changes。約 1 分鐘後網站更新。</p>
+<p>也可以把複製的內容直接貼給 Claude 處理。</p><textarea id="json" readonly aria-label="完整 JSON"></textarea></details>
+</main>
+<div class="bar"><div><span id="count" role="status"></span><button type="button" class="btn" id="undo">捨棄草稿</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/sinnoken/card-picker/edit/main/data/accepts.json" style="text-decoration:none">開啟 GitHub</a><button type="button" class="btn main" id="copy">複製全部</button></div></div>
+<script>const DATA=/*__DATA__*/null;</script>
+<script>
+const $=(id)=>document.getElementById(id),KEY="card-picker-edit";
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null&&k!==""));return n};
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+// 草稿只存改過的項目，套在網站最新資料上；null 代表改回未確認
+let draft={};try{draft=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+let place=DATA.channels[0].id;
+const base=(c,p)=>(DATA.accepts[c]||{})[p]||null;
+const get=(c,p)=>{const k=c+"."+p;return k in draft?draft[k]:base(c,p)};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+for(const k in draft)if(same(draft[k],base(...k.split("."))))delete draft[k]; // 已經上線的就不算草稿
+
+// 固定欄位順序、去掉空值，讓每次改動的差異最小
+function clean(x){
+  if(!x)return null;
+  const out={accept:x.accept},b=x.banks;
+  if(b&&(b.ok.length||b.no.length||b.rest!=="yes"))out.banks={ok:b.ok,no:b.no,rest:b.rest};
+  for(const k of ["note","source","source_url","checked"])if(x[k])out[k]=x[k];
+  return out;
+}
+function set(p,x,redraw=true){
+  const k=place+"."+p,v=clean(x);
+  same(v,base(place,p))?delete draft[k]:draft[k]=v;
+  try{localStorage.setItem(KEY,JSON.stringify(draft))}catch{}
+  redraw?render(p):status();
+}
+function build(){
+  const out={};
+  for(const c of DATA.channels)for(const p of DATA.payments){const x=get(c.id,p.id);if(x)(out[c.id]||={})[p.id]=x}
+  const line=(v)=>JSON.stringify(v,null,1).replace(/\n\s*/g," ").replace(/([[{]) /g,"$1").replace(/ ([\]}])/g,"$1");
+  return "{\n"+Object.entries(out).map(([c,v])=>`  "${c}": {\n`+Object.entries(v).map(([p,x])=>`    "${p}": ${line(x)}`).join(",\n")+"\n  }").join(",\n")+"\n}\n";
+}
+// 送出前先擋下網站檢查不會通過的內容
+function problems(){
+  const name=(k)=>{const [c,p]=k.split(".");return DATA.channels.find(x=>x.id===c).name+" "+DATA.payments.find(x=>x.id===p).name},out=[];
+  for(const [k,x] of Object.entries(draft))if(x){
+    if(x.accept==="some"&&!x.note&&!x.banks)out.push(name(k)+"：要寫明限制");
+    if(["official","media"].includes(x.source)&&!/^https:\/\//.test(x.source_url||""))out.push(name(k)+"：缺來源網址");
+  }
+  return out;
+}
+function status(){
+  const n=Object.keys(draft).length,bad=problems();
+  $("count").textContent=bad.length?`請補：${bad[0]}${bad.length>1?`（共 ${bad.length} 項）`:""}`:n?`改了 ${n} 項`:"沒有修改";
+  $("copy").disabled=!n||!!bad.length;$("undo").disabled=!n;$("json").value=build();
+}
+const field=(text,node)=>el("label",{},el("span",{className:"soft",textContent:text}),node);
+const pick=(items,value,on)=>{const s=el("select",{},...items.map(([v,t])=>el("option",{value:v,textContent:t})));s.value=value;s.onchange=()=>on(s.value);return s};
+
+function row(p){
+  const x=get(place,p.id),touched=place+"."+p.id in draft;
+  const st=pick([["","未確認"],["yes","可用"],["some","部分可用"],["no","不可用"]],x?x.accept:"",(v)=>set(p.id,v?{source:"self",...x,accept:v,checked:today,...(x&&x.source==="rule"?{source:"self"}:{})}:null));
+  st.className=x?x.accept:"";st.id="st-"+p.id;st.setAttribute("aria-label",p.name);
+  const box=el("div",{className:"row"},el("div",{className:"top"},el("span",{},p.name,touched?el("b",{className:"dot",textContent:"已改"}):""),st));
+  if(!x)return box;
+  const edit=(o,redraw)=>set(p.id,{...get(place,p.id),...o,checked:today},redraw);
+  const text=(k,ph)=>{const i=el("input",{value:x[k]||"",placeholder:ph,type:k==="source_url"?"url":"text"});i.oninput=()=>edit({[k]:i.value.trim()},false);return i};
+  const more=el("div",{className:"more"});
+  if(x.accept!=="no"){
+    const b=x.banks||{ok:[],no:[],rest:"yes"},put=(o)=>edit({banks:{...b,...o}});
+    const banks=el("div",{className:"banks"},...DATA.banks.map((name,i)=>{
+      const s=b.ok.includes(name)?"yes":b.no.includes(name)?"no":"";
+      if(i>=DATA.mine&&!s&&!open.has(p.id))return "";
+      const n=el("button",{type:"button",className:s,textContent:({yes:"✓ ",no:"✕ "}[s]||"")+name});n.setAttribute("aria-label",`${name}：${{yes:"可用",no:"不可用"}[s]||"未指定"}`);
+      n.onclick=()=>put({ok:b.ok.filter(y=>y!==name).concat(s===""?name:[]),no:b.no.filter(y=>y!==name).concat(s==="yes"?name:[])});return n}),
+      open.has(p.id)?"":el("button",{type:"button",textContent:"其他銀行…",onclick:()=>{open.add(p.id);render(p.id)}}));
+    more.append(field("沒點名的銀行",pick([["yes","可用（不限銀行）"],["no","不可用"],["unknown","未確認"]],b.rest,(v)=>put({rest:v}))),
+      el("div",{},el("span",{className:"soft",textContent:"點名銀行：點一下可用 ✓，再點不可用 ✕，再點取消"}),banks));
+  }
+  more.append(field(x.accept==="some"?"限制（必填）":"備註",text("note","例如：只限 App、只限商城賣家")));
+  more.append(el("div",{className:"pair"},field("依據",pick([["self","親自確認"],["official","官方網頁"],["media","媒體整理"],...(x.source==="rule"?[["rule","推定"]]:[])],x.source,(v)=>edit({source:v}))),field("來源網址",text("source_url","https://"))));
+  more.append(el("span",{className:"soft",textContent:`確認日期 ${x.checked}`}));
+  // 已上線的資料收合，改過的展開
+  const d=el("details",{open:touched||shown.has(p.id)},el("summary",{className:"soft",textContent:[x.banks?"有銀行限制":"",x.note||"",{self:"親自確認",official:"官方",media:"媒體整理",rule:"推定"}[x.source]].filter(Boolean).join("・")}),more);
+  d.ontoggle=()=>d.open?shown.add(p.id):shown.delete(p.id);
+  box.append(d);return box;
+}
+const open=new Set(),shown=new Set();
+function render(focus){
+  $("rows").replaceChildren(...DATA.payments.map(row));status();
+  if(focus&&$("st-"+focus))$("st-"+focus).focus({preventScroll:true});
+}
+// 在選卡頁按過「可用／不能用」的結果，可以一次帶進來
+function fromPicker(){
+  let mine={};try{mine=(JSON.parse(localStorage.getItem("card-picker"))||{}).accepts||{}}catch{}
+  const todo=[];
+  for(const [c,v] of Object.entries(mine))for(const [key,yes] of Object.entries(v)){
+    const [p,bank]=key.split("@"),x=get(c,p);
+    if(!DATA.channels.some(y=>y.id===c)||!DATA.payments.some(y=>y.id===p))continue;
+    const b=(x&&x.banks)||{ok:[],no:[],rest:x&&x.accept==="yes"?"yes":"unknown"};
+    if(bank?(yes?b.ok:b.no).includes(bank):x&&x.accept===(yes?"yes":"no"))continue;
+    todo.push([c,p,bank,yes]);
+  }
+  $("import").replaceChildren(todo.length?el("button",{type:"button",className:"btn",textContent:`帶入你在選卡頁確認過的 ${todo.length} 項`,onclick:()=>{
+    const keep=place;
+    for(const [c,p,bank,yes] of todo){
+      place=c;const x=get(c,p),b=(x&&x.banks)||{ok:[],no:[],rest:x&&x.accept==="yes"?"yes":"unknown"};
+      const banks=bank?{ok:b.ok.filter(y=>y!==bank).concat(yes?bank:[]),no:b.no.filter(y=>y!==bank).concat(yes?[]:bank),rest:b.rest}:x&&x.banks;
+      set(p,{...(x||{}),accept:bank||yes?"yes":"no",banks,source:"self",source_url:"",checked:today},false);
+    }
+    place=keep;$("import").replaceChildren();render()}}):"");
+}
+$("place").append(...DATA.categories.map(k=>el("optgroup",{label:k.name},...DATA.channels.filter(c=>c.cat===k.id).map(c=>el("option",{value:c.id,textContent:c.name})))));
+$("place").onchange=()=>{place=$("place").value;open.clear();shown.clear();render()};
+$("undo").onclick=()=>{if(confirm("捨棄所有還沒送出的修改？")){draft={};try{localStorage.removeItem(KEY)}catch{}render();fromPicker()}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(build());$("count").textContent="已複製，請到 GitHub 全選後貼上"}catch{$("json").closest("details").open=true;$("json").select();$("count").textContent="無法自動複製，請手動複製下方內容"}};
+render();fromPicker();
+</script>
+</body>
+</html>
