@@ -1,0 +1,14 @@
+{
+  "cards": [
+    {"id":"cube","name":"國泰世華 CUBE 卡","focus":"玩數位權益，並涵蓋集精選、全支付、固定回饋等方案","domains":["cathay-cube.com.tw","cathaybk.com.tw"],
+     "seed_urls":["https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube","https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list"]},
+    {"id":"richart","name":"台新 Richart 卡","focus":"數趣刷方案，並涵蓋 Chill刷、Pay著刷、天天刷、玩旅刷等方案","domains":["taishinbank.com.tw"],
+     "seed_urls":["https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/"]},
+    {"id":"allme","name":"中國信託 ALL ME 卡","focus":"","domains":["ctbcbank.com"],"seed_urls":[]},
+    {"id":"openpossible","name":"台北富邦 Open Possible 聯名卡","focus":"","domains":["fubon.com"],"seed_urls":[]},
+    {"id":"bt21","name":"兆豐 宇宙明星 BT21 信用卡","focus":"","domains":["megabank.com.tw"],"seed_urls":[]},
+    {"id":"lihigh","name":"合作金庫 利High卡","focus":"","domains":["tcb-bank.com.tw"],"seed_urls":[]},
+    {"id":"wonderful","name":"第一銀行 Wonderful 星璨卡","focus":"","domains":["firstbank.com.tw"],"seed_urls":[]},
+    {"id":"ipasstitanium","name":"臺灣銀行 一卡通鈦金商旅卡","focus":"","domains":["bot.com.tw"],"seed_urls":[]}
+  ]
+}

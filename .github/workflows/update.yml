@@ -1,0 +1,52 @@
+name: 查證權益
+
+on:
+  schedule:
+    - cron: "17 1 1,20 * *" # 台灣時間每月 1、20 日 09:17
+  workflow_dispatch:
+    inputs:
+      cards:
+        description: "卡片 id，用空格分隔；留空則查全部"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: 查證
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          CARDS: ${{ inputs.cards }}
+        run: |
+          read -ra ids <<< "$CARDS"
+          python scripts/collect.py "${ids[@]}"
+      - run: python scripts/build.py
+      - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 開 PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain data/cards)" ]; then echo "沒有變動"; exit 0; fi
+          branch="update/$(TZ=Asia/Taipei date +%Y-%m-%d)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/cards
+          git commit -m "更新信用卡權益資料"
+          git push -u origin "$branch"
+          gh pr create --title "權益更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" --body-file report.md --base "$GITHUB_REF_NAME" --head "$branch"

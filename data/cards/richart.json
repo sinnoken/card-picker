@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "card_id": "richart",
+  "name": "台新 Richart 卡",
+  "queried_at": "2026-12-23",
+  "levels": [
+    {
+      "id": "L1",
+      "label": "LEVEL 1",
+      "how": "持有卡片"
+    },
+    {
+      "id": "L2",
+      "label": "LEVEL 2",
+      "how": "結帳日 3 個工作天前設定台新帳戶自動扣繳，次期帳單結帳後生效；新卡 60 天內直接適用"
+    }
+  ],
+  "foreign_fee": {
+    "rate": 0.015,
+    "status": "A",
+    "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ea39016a-2cd0-11f1-b50f-0050568c09e3",
+    "note": "選擇以新臺幣結帳（DCC）仍會收取。"
+  },
+  "points": {
+    "name": "台新 Point（信用卡）",
+    "ntd_per_point": 1,
+    "status": "A",
+    "source_url": "https://www.taishinbank.com.tw/TSB/about-taishin/taishin-article/TSBankGridPage-000422/",
+    "note": "效期兩年。"
+  },
+  "base": {
+    "rate": 0.003,
+    "excludes": [
+      "cat:cvs"
+    ],
+    "status": "A",
+    "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/"
+  },
+  "offers": [
+    {
+      "id": "richart-digital",
+      "kind": "main",
+      "plan": "數趣刷",
+      "channels": [
+        "shopee",
+        "momo",
+        "coupang",
+        "pchome",
+        "books",
+        "amazonjp",
+        "steam",
+        "netflix",
+        "disney",
+        "chatgpt",
+        "perplexity",
+        "claude"
+      ],
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.033
+      },
+      "pay": "直接刷卡，或用 Apple Pay／Google Pay／Samsung Pay",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "start": "2026-07-01",
+      "end": "2027-12-31",
+      "exclusions": "黃金等貴金屬、遊戲點數、票券、分期。PChome 購物車若含儲值或電子票券，整筆只有 0.3%。",
+      "note": "",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "status": "A",
+      "evidence": ""
+    },
+    {
+      "id": "richart-chill-5",
+      "kind": "main",
+      "plan": "Chill刷",
+      "channels": [
+        "netflix",
+        "disney"
+      ],
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.05
+      },
+      "pay": "直接刷卡，或用 Apple Pay／Google Pay／Samsung Pay",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "start": "2026-07-01",
+      "end": "2026-12-31",
+      "exclusions": "非官網直接訂閱。",
+      "note": "官方頁對切換期限的寫法不一致，這裡採較早的 2026/12/31。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "status": "A",
+      "evidence": ""
+    },
+    {
+      "id": "richart-chill-3",
+      "kind": "main",
+      "plan": "Chill刷",
+      "channels": [
+        "shopee",
+        "coupang"
+      ],
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.033
+      },
+      "pay": "直接刷卡，或用 Apple Pay／Google Pay／Samsung Pay",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "start": "2026-07-01",
+      "end": "2026-12-31",
+      "exclusions": "",
+      "note": "官方頁對切換期限的寫法不一致，這裡採較早的 2026/12/31。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "status": "A",
+      "evidence": ""
+    },
+    {
+      "id": "richart-travel",
+      "kind": "main",
+      "plan": "玩旅刷",
+      "channels": [
+        "foreign:any"
+      ],
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.033
+      },
+      "pay": "直接刷卡，或用 Apple Pay／Google Pay／Samsung Pay",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "start": "2026-07-01",
+      "end": "2027-12-31",
+      "exclusions": "以新臺幣結帳且商家國別為臺灣者，不算海外消費。",
+      "note": "海外消費指外幣交易，或商家國別非臺灣；含線上。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "status": "A",
+      "evidence": ""
+    },
+    {
+      "id": "richart-pay-tsp",
+      "kind": "main",
+      "plan": "Pay著刷",
+      "channels": [
+        "seven",
+        "family"
+      ],
+      "rates": {
+        "L1": null,
+        "L2": 0.038
+      },
+      "pay": "台新 Pay 綁定 Richart 卡",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "start": "2026-07-01",
+      "end": "2027-12-31",
+      "exclusions": "實體卡、OPEN 錢包、FamiPay 不適用。超商代收代售、禮物卡、儲值、菸品不回饋。單筆限 3,000 元。",
+      "note": "",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "status": "A",
+      "evidence": "",
+      "pay_step": true,
+      "max_spend": 3000
+    },
+    {
+      "id": "richart-daily",
+      "kind": "main",
+      "plan": "天天刷",
+      "channels": [
+        "seven",
+        "family"
+      ],
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.033
+      },
+      "pay": "台新 Pay 綁定 Richart 卡",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "start": "2026-07-01",
+      "end": "2027-12-31",
+      "exclusions": "實體卡、OPEN 錢包、FamiPay 不適用。超商代收代售、禮物卡、儲值、菸品不回饋。單筆限 3,000 元。",
+      "note": "",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "status": "A",
+      "evidence": "",
+      "pay_step": true,
+      "max_spend": 3000
+    },
+    {
+      "id": "richart-pay-line",
+      "kind": "main",
+      "plan": "Pay著刷",
+      "channels": [
+        "linepay"
+      ],
+      "rates": {
+        "L1": null,
+        "L2": 0.023
+      },
+      "pay": "LINE Pay 綁定 Richart 卡",
+      "cap": {
+        "type": "credit_limit_plus",
+        "value": 300000,
+        "period": "每期帳單"
+      },
+      "start": "2026-07-01",
+      "end": "2027-12-31",
+      "exclusions": "境外或非新臺幣交易。超商代收、禮物卡、儲值不回饋。",
+      "note": "",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "status": "A",
+      "evidence": "",
+      "pay_step": true
+    }
+  ],
+  "unconfirmed": [
+    "Pay著刷在 LEVEL 1 的回饋率",
+    "萊爾富、OK 是否適用 Pay著刷",
+    "Chill刷的切換期限（官方頁寫法不一致）",
+    "街口、全支付、悠遊付、icash Pay、台灣 Pay 是否確實享一般消費 0.3%",
+    "假日刷（國定假日 2%）因需對照行事曆，未納入計算"
+  ]
+}
