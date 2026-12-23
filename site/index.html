@@ -84,7 +84,7 @@ function setting(card){return state.settings[card.card_id]||={}}
 for(const card of DATA.cards){
   const s=setting(card),fs=el("fieldset",{},el("legend",{textContent:card.name}));
   const lv=el("select");card.levels.forEach(l=>lv.append(el("option",{value:l.id,textContent:l.label+"："+l.how})));
-  lv.value=s.level||card.levels[0].id;if(!lv.value)lv.value=card.levels[0].id;
+  lv.value=s.level||"";if(!lv.value)lv.value=Calc.defaultLevel(card);
   lv.onchange=()=>{s.level=lv.value;save();render()};
   if(card.levels.length>1)fs.append(el("label",{textContent:"等級"},lv));
   const live=card.offers.filter(o=>o.periods.some(p=>p.end>=today));
@@ -159,7 +159,7 @@ function render(){
   if(more.length)out.append(el("details",{},el("summary",{textContent:`其他活動（${more.length}）`}),el("ul",{},...more.map(p=>el("li",{},...promoText(p))))));
   out.append(el("details",{open:r.unknown.length>0},el("summary",{textContent:"依據"}),src));
 }
-$("cover").textContent=`已收錄 ${DATA.cards.length} 張，共追蹤 ${DATA.tracked.length} 張。只在已收錄的卡中比較。`;
+$("cover").textContent=`已收錄 ${DATA.cards.length} 張，共追蹤 ${DATA.tracked.length} 張。只在已收錄的卡中比較。預設你已設定自動扣繳和電子帳單。`;
 const missing=DATA.tracked.filter(t=>!DATA.cards.some(c=>c.card_id===t.id)).map(t=>t.name);
 if(missing.length)$("foot").append(el("p",{textContent:"尚未收錄："+missing.join("、")}));
 for(const c of DATA.cards){$("foot").append(el("p",{className:Calc.staleReason(c,today)?"warn":"",textContent:`${c.name} 查證日 ${c.last_verified}${Calc.staleReason(c,today)?"："+Calc.staleReason(c,today):""}`}))}

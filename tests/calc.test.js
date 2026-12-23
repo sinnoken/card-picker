@@ -96,3 +96,14 @@ test("活動回饋受上限限制；未佐證的期間降為待確認", () => {
   const c = card("c", [offer({ periods: [{ ...P(), ok: false }] })]);
   assert.equal(pick([c], shop, q()).pending.length, 1);
 });
+test("預設等級為已設定自動扣繳與電子帳單，不含貴賓戶", () => {
+  const fs = require("fs"), dir = __dirname + "/../data/cards/";
+  const { defaultLevel } = require("../site/calc.js");
+  const got = Object.fromEntries(fs.readdirSync(dir).map((f) => JSON.parse(fs.readFileSync(dir + f, "utf8"))).map((c) => {
+    const l = c.levels.find((x) => x.id === defaultLevel(c));
+    return [c.card_id, l.label + l.how];
+  }));
+  for (const id of ["cube", "richart", "openpossible", "bt21", "wonderful", "ipasstitanium"]) assert.match(got[id], /扣繳/, id);
+  assert.match(got.bt21, /電子帳單/);
+  assert.doesNotMatch(got.cube, /貴賓/);
+});

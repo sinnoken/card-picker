@@ -7,6 +7,12 @@
   const hits = (list, ch) => (list || []).some((x) => x === ch.id || x === "cat:" + ch.cat);
   const period = (o, date) => o.periods.find((p) => p.start <= date && date <= p.end);
 
+  // 預設等級：假設已設定自動扣繳與電子帳單，但不假設是貴賓戶
+  function defaultLevel(card) {
+    const ok = card.levels.filter((l) => /扣繳|自扣|電子帳單/.test(l.label + l.how) && !/未|貴賓/.test(l.label + l.how));
+    return (ok[ok.length - 1] || card.levels[0]).id;
+  }
+
   // 逾期未查證，或一般條款已過期：整張卡降為待確認
   function staleReason(card, date) {
     const days = (Date.parse(date) - Date.parse(card.last_verified)) / 864e5;
@@ -47,7 +53,7 @@
 
   function evaluateCard(card, channel, q) {
     const s = (q.settings || {})[card.card_id] || {};
-    const level = card.levels.some((l) => l.id === s.level) ? s.level : card.levels[0].id;
+    const level = card.levels.some((l) => l.id === s.level) ? s.level : defaultLevel(card);
     const met = s.met || {};
     const stale = staleReason(card, q.date);
     const excluded = hits(card.base.excludes, channel) || q.amount < (card.base.min_spend || 0);
@@ -117,5 +123,5 @@
     };
   }
 
-  return { pick, evaluateCard, staleReason };
+  return { pick, evaluateCard, staleReason, defaultLevel };
 });

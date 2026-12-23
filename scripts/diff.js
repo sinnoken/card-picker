@@ -7,7 +7,7 @@ const load = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f)
 const pct = (x) => (x * 100).toFixed(2).replace(/\.?0+$/, "") + "%";
 
 function table(cards, date, amount, high) {
-  const settings = Object.fromEntries(cards.map((c) => [c.card_id, { level: c.levels[high ? c.levels.length - 1 : 0].id }]));
+  const settings = Object.fromEntries(cards.map((c) => [c.card_id, { level: high ? c.levels[c.levels.length - 1].id : Calc.defaultLevel(c) }]));
   return Object.fromEntries(channels.map((c) => {
     const r = Calc.pick(cards, c, { amount, date, foreign: !!c.foreign, settings });
     const t = r.ranked[0];
@@ -16,7 +16,7 @@ function table(cards, date, amount, high) {
 }
 function report(oldCards, newCards, today) {
   const later = new Date(Date.parse(today) + 14 * 864e5).toISOString().slice(0, 10);
-  const out = ["## 首選的改變", "", "「最低／最高等級」指所有卡片都在該等級，且未勾選任何條件。", ""], rows = [], seen = new Map();
+  const out = ["## 首選的改變", "", "「預設等級」指已設定自動扣繳與電子帳單；「最高等級」另含貴賓戶。兩者都未勾選任何條件。", ""], rows = [], seen = new Map();
   for (const [date, label] of [[today, "今天"], [later, later]])
     for (const amount of [1000, 10000])
       for (const high of [false, true]) {
@@ -27,7 +27,7 @@ function report(oldCards, newCards, today) {
           seen.get(key).when.add(`${label}、${amount.toLocaleString()} 元`);
         }
       }
-  for (const x of seen.values()) rows.push(`| ${x.k} | ${x.high ? "最高" : "最低"}等級${x.when.size === 4 ? "" : "，" + [...x.when].join("；")} | ${x.a} | ${x.b} |`);
+  for (const x of seen.values()) rows.push(`| ${x.k} | ${x.high ? "最高" : "預設"}等級${x.when.size === 4 ? "" : "，" + [...x.when].join("；")} | ${x.a} | ${x.b} |`);
   if (!rows.length) return out.concat("沒有改變。").join("\n");
   return out.concat("| 消費 | 情境 | 原本 | 現在 |", "|---|---|---|---|", rows.slice(0, 150)).join("\n");
 }
