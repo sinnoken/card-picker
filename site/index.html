@@ -27,6 +27,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .tabs button[aria-pressed=true]{color:var(--ink);font-weight:500;border-color:var(--act)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chips .btn[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:500}
 .payrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px}.payrow label{display:flex;align-items:center;gap:7px;font-size:var(--s)}
+.payrow label[hidden]{display:none}
 .payrow select{height:36px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:210px}.payrow select.on{background:var(--py);color:var(--py-i);border-color:var(--py-i);font-weight:500}
 .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:7px;margin-top:12px}
 @media(max-width:350px){.fields{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}#foreign{grid-column:1/-1}}
@@ -98,13 +99,16 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.settings)state={...sta
 for(const s of Object.values(state.settings))if("lockedPlan" in s){if(s.lockedPlan)s.plan=s.lockedPlan;delete s.lockedPlan} // 舊版設定
 delete state.tool; // 舊版設定：不分支付工具，無法沿用
 let pay=""; // 選定的付款方式；空字串為不限，不保存
-if(DATA.payments.some(p=>p.id===state.channel)){pay=state.channel;state.channel="general"} // 舊版把支付當成通路
+// 第一層的「支付」是捷徑：等於在一般店家指定用它付款。state.quick 記住選了哪一種
+const QUICK=DATA.payments.filter(p=>p.quick);
+if(QUICK.some(p=>p.id===state.channel))state.quick=state.channel; // 舊版把支付當成通路
+if(QUICK.some(p=>p.id===state.quick)){pay=state.quick;state.channel="general"}else delete state.quick;
 if(!DATA.channels.some(c=>c.id===state.channel))state.channel=DATA.channels[0].id;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const chan=()=>DATA.channels.find(c=>c.id===state.channel);
 const setting=(card)=>state.settings[card.card_id]||={};
 const level=(card)=>card.levels.find(l=>l.id===setting(card).level)||card.levels.find(l=>l.id===Calc.defaultLevel(card));
-let tab=chan().cat,foreign=!!chan().foreign;
+let tab=state.quick?"pay":chan().cat,foreign=!!chan().foreign;
 
 const payName=(key)=>{const [id,bank]=key.split("@"),p=DATA.payments.find(p=>p.id===id);return (p?p.name:id)+(bank?`（${bank}）`:"")};
 const query=()=>({amount:Math.max(0,+$("amount").value||0),date:$("date").value||today,foreign,pay,settings:Object.fromEntries(DATA.cards.map(c=>[c.card_id,setting(c)])),accepts:state.accepts});
@@ -112,21 +116,25 @@ const query=()=>({amount:Math.max(0,+$("amount").value||0),date:$("date").value|
 function accept(x,ids,yes){for(const id of ids.map(p=>Calc.payKey(chan(),p,x.card)))((state.accepts||={})[state.channel]||={})[id]=yes;save();ask();render()}
 
 /* ---- 選通路 ---- */
-function choose(c){if(c.id!==state.channel)opened.clear();state.channel=c.id;foreign=!!c.foreign;save();ask();render()}
+function choose(c){if(c.id!==state.channel||state.quick)opened.clear();if(state.quick){pay="";delete state.quick}state.channel=c.id;foreign=!!c.foreign;save();ask();render()}
+function quick(p){opened.clear();pay=state.quick=p.id;state.channel="general";foreign=false;save();ask();render()}
+const TABS=[{id:"pay",short:"支付"},...DATA.categories];
+const here=()=>state.quick?"pay":chan().cat; // 目前結果屬於哪個分頁
 function ask(){
-  $("tabs").replaceChildren(...DATA.categories.map(k=>{
+  $("tabs").replaceChildren(...TABS.map(k=>{
     const b=el("button",{type:"button",textContent:k.short});b.setAttribute("aria-pressed",k.id===tab);
-    b.onclick=()=>{tab=k.id;const only=DATA.channels.filter(c=>c.cat===tab);only.length===1?choose(only[0]):ask();$("tabs").children[DATA.categories.indexOf(k)].focus()};return b}));
-  $("chips").replaceChildren(...DATA.channels.filter(c=>c.cat===tab).map(c=>{
-    const b=el("button",{type:"button",className:"btn",textContent:c.name});b.setAttribute("aria-pressed",c.id===state.channel);
-    b.onclick=()=>{choose(c);[...$("chips").children].find(x=>x.textContent===c.name).focus()};return b}));
-  const known=chan().cat===tab?Object.entries((state.accepts||{})[state.channel]||{}):[];
+    b.onclick=()=>{tab=k.id;const only=DATA.channels.filter(c=>c.cat===tab);only.length===1?choose(only[0]):ask();$("tabs").children[TABS.indexOf(k)].focus()};return b}));
+  $("chips").replaceChildren(...(tab==="pay"?QUICK:DATA.channels.filter(c=>c.cat===tab)).map(c=>{
+    const b=el("button",{type:"button",className:"btn",textContent:c.name});b.setAttribute("aria-pressed",tab==="pay"?c.id===state.quick:!state.quick&&c.id===state.channel);
+    b.onclick=()=>{tab==="pay"?quick(c):choose(c);[...$("chips").children].find(x=>x.textContent===c.name).focus()};return b}));
+  const known=here()===tab&&tab!=="pay"?Object.entries((state.accepts||{})[state.channel]||{}):[];
   const said=(v)=>known.filter(([,x])=>x===v).map(([id])=>payName(id)).join("、");
   const list=Calc.payOptions(DATA.cards,chan(),query(),DATA.payments),lost=pay&&!list.some(p=>p.id===pay)?payName(pay):"";
   if(lost)pay="";
   $("pay").replaceChildren(el("option",{value:"",textContent:"不限"}),...list.map(p=>el("option",{value:p.id,textContent:p.name+(p.ask&&chan().cat!=="general"?"（未確認）":"")})));
+  $("pay").parentNode.hidden=tab==="pay"||!!state.quick;
   $("pay").value=pay;$("pay").className=pay?"on":"";
-  $("hint").textContent=lost?`${chan().name}不能用 ${lost}，已改回不限。`:known.length?[said(true)&&`可用 ${said(true)}`,said(false)&&`不能用 ${said(false)}`].filter(Boolean).join("；")+"。":chan().cat!==tab?`目前顯示的是「${chan().name}」的結果。`:"";
+  $("hint").textContent=lost?`${chan().name}不能用 ${lost}，已改回不限。`:known.length?[said(true)&&`可用 ${said(true)}`,said(false)&&`不能用 ${said(false)}`].filter(Boolean).join("；")+"。":here()!==tab?`目前顯示的是「${state.quick?payName(state.quick):chan().name}」的結果。`:tab==="pay"?"在一般店家付款時選這裡；網購或超商請選該通路，再指定付款方式。":"";
   if(known.length&&!lost)$("hint").append(el("button",{type:"button",className:"link",textContent:"重設",onclick:()=>{delete state.accepts[state.channel];save();ask();render()}}));
 }
 $("date").value=today;
