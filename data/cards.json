@@ -28,7 +28,7 @@
           "render": true
         },
         {
-          "url": "https://www.cathaybk.com.tw/cathaybk/personal/credit-card/service/foreign-nationals/",
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/rights/foreign-nationals",
           "type": "fee",
           "must": "國外交易手續費",
           "render": true
@@ -103,6 +103,12 @@
           "url": "https://service.ctbcbank.com/FAQ/Page01?kmid=4724",
           "type": "fee",
           "must": "手續費"
+        },
+        {
+          "url": "https://www.ctbcbank.com/content/twrbo/zh_tw/cc_index/cc_feedback/cc_nofeedback.html",
+          "type": "exclusions",
+          "must": "不回饋",
+          "render": false
         }
       ]
     },
@@ -118,6 +124,11 @@
           "url": "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm",
           "type": "benefits",
           "must": "加碼回饋"
+        },
+        {
+          "url": "https://www.fubon.com/banking/document/personal/credit_card/TW/card_rights_02.pdf",
+          "type": "exclusions",
+          "must": "信用卡"
         }
       ]
     },
@@ -143,6 +154,11 @@
           "url": "https://www.megabank.com.tw/personal/credit-card/event/twponepointfive",
           "type": "promo",
           "must": "台灣Pay"
+        },
+        {
+          "url": "https://www.megabank.com.tw/personal/credit-card/rights/general-consumption",
+          "type": "exclusions",
+          "must": "一般消費"
         }
       ]
     },
@@ -157,6 +173,11 @@
         {
           "url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
           "type": "benefits",
+          "must": "現金回饋"
+        },
+        {
+          "url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/cashback",
+          "type": "exclusions",
           "must": "現金回饋"
         }
       ]
@@ -183,6 +204,11 @@
           "url": "https://card.firstbank.com.tw/sites/Satellite?c=CreditCard&cid=1565705350045&d=Touch&pagename=FirstBankCard%2FCreditCard%2Fzh%2FCardActivityDetailView",
           "type": "benefits",
           "must": "指定通路"
+        },
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/files/1565691134462",
+          "type": "fee",
+          "must": "手續費"
         }
       ]
     },
@@ -196,6 +222,16 @@
       "pages": [
         {
           "url": "https://www.bot.com.tw/Images/File/GetFileId/9b62ad8e-5162-434c-b2ba-45c326bec7c9",
+          "type": "benefits",
+          "must": "一卡通鈦金商旅卡"
+        },
+        {
+          "url": "https://www.bot.com.tw/tw/other-pages/more-offers/detail/e83877e8-d516-f111-a70a-98f2b3145f40",
+          "type": "promo",
+          "must": "一卡通鈦金商旅卡"
+        },
+        {
+          "url": "https://www.bot.com.tw/Images/File/GetFileId/137d1080-cc32-455a-9ff8-388f2d572518",
           "type": "benefits",
           "must": "一卡通鈦金商旅卡"
         }
