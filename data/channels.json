@@ -1,12 +1,12 @@
 {
   "categories": [
-    {"id": "cvs", "name": "超商"},
-    {"id": "pay", "name": "電子支付（一般店家，不含超商）"},
-    {"id": "shop", "name": "國內網購"},
-    {"id": "ai", "name": "AI 服務"},
-    {"id": "sub", "name": "訂閱服務"},
-    {"id": "cross", "name": "海外／跨境"},
-    {"id": "general", "name": "其他"}
+    {"id": "cvs", "name": "超商", "short": "超商"},
+    {"id": "pay", "name": "電子支付（一般店家，不含超商）", "short": "支付"},
+    {"id": "shop", "name": "國內網購", "short": "網購"},
+    {"id": "ai", "name": "AI 服務", "short": "AI"},
+    {"id": "sub", "name": "訂閱服務", "short": "訂閱"},
+    {"id": "cross", "name": "海外／跨境", "short": "海外"},
+    {"id": "general", "name": "其他", "short": "一般"}
   ],
   "channels": [
     {"id": "seven", "name": "7-ELEVEN", "cat": "cvs", "aliases": [ "7-ELEVEN", "7-11", "統一超商", "超商" ]},

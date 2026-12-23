@@ -5,56 +5,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>這筆刷哪張</title>
+<link rel="icon" href="data:,">
 <style>
-:root{--bg:#f3f5f4;--ink:#17231f;--soft:#5a6863;--line:#cfd7d3;--panel:#fff;--act:#0b6b52;--act-ink:#fff;--warn:#8a4b00;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#111816;--ink:#e8efec;--soft:#9fb0aa;--line:#33413c;--panel:#1a2421;--act:#58c7a4;--act-ink:#0b1a15;--warn:#f0b56b}}
+:root{--bg:#f3f5f4;--ink:#17231f;--soft:#5a6863;--line:#cfd7d3;--panel:#fff;--act:#0b6b52;--act-ink:#fff;--tint:#e2eeea;--warn:#8a4b00;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#111816;--ink:#e8efec;--soft:#9fb0aa;--line:#33413c;--panel:#1a2421;--act:#58c7a4;--act-ink:#0b1a15;--tint:#1d332c;--warn:#f0b56b}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-main{max-width:1040px;margin:auto;padding:24px 16px 64px;display:grid;gap:28px}
-h1{font-size:28px;line-height:1.25;margin:0;letter-spacing:.02em}
-h2{font-size:17px;margin:0 0 10px}
-p{margin:0}.soft{color:var(--soft);font-size:14px}
-@media(min-width:860px){main{grid-template-columns:1fr 1fr;column-gap:48px;align-items:start}header,footer{grid-column:1/-1}}
-.cat{margin:0 0 14px}.cat h3{font-size:13px;font-weight:500;color:var(--soft);margin:0 0 6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{font:inherit;font-size:15px;min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:980px;margin:auto;padding:14px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;line-height:1.3;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.soft{color:var(--soft);font-size:13px}.warn{color:var(--warn)}a{color:var(--act)}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
-label{display:block;font-size:14px}
-input:not([type=checkbox]),select{display:block;width:100%;font:inherit;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}
-.set .check{margin:0}.check{display:flex;gap:9px;align-items:flex-start;margin:0 0 20px}.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--act)}
-.pick{color:#fff;border-radius:16px;padding:22px;min-height:218px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
-.pick .name{font-size:25px;font-weight:700;line-height:1.3}.pick .how{font-size:16px}
-.pick .nums{display:flex;justify-content:space-between;align-items:end;gap:12px;font-variant-numeric:tabular-nums}
-.pick .big{font-size:38px;font-weight:700;line-height:1}
-.promo{font-size:14px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.promo.better{border:2px solid var(--act)}.promo p{margin-top:6px}
-.note{margin-top:12px;font-size:14px}.warn{color:var(--warn)}
-.alts{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
-.alts li{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
-.alts b{font-variant-numeric:tabular-nums;white-space:nowrap}
-details{margin-top:14px;border-bottom:1px solid var(--line);padding-bottom:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
-details ul{margin:8px 0 0;padding-left:20px;font-size:14px}a{color:var(--act)}
-.set{display:grid;gap:12px;margin-top:12px}.set fieldset{border:1px solid var(--line);border-radius:8px;padding:12px;margin:0;display:grid;gap:10px}
+@media(min-width:820px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:36px;align-items:start;padding-top:28px}header,footer{grid-column:1/-1}.ask{position:sticky;top:20px}}
+.btn{min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.link{border:0;background:none;padding:4px 0;color:var(--act);text-decoration:underline;text-underline-offset:3px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:10px}
+.tabs button{flex:1;border:0;background:none;padding:8px 0;min-height:42px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--act)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips .btn[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:600}
+.hint{margin-top:6px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:7px;margin-top:12px}
+.fields label{position:relative;display:block}
+.fields input,.set input[type=number],.set select{width:100%;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0}
+#amount{padding:0 4px 0 42px;font-weight:600;appearance:textfield}#date{padding:0 6px;font-size:14px}#foreign{padding:6px 9px;font-size:14px}.pre{position:absolute;left:10px;top:10px;color:var(--soft);pointer-events:none}
+#foreign[aria-pressed=true]{background:var(--tint);border-color:var(--act);font-weight:600}
+.pick{color:#fff;border-radius:12px;padding:14px 16px}
+.pick .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.pick .name{font-size:19px;font-weight:700;line-height:1.3}.pick .rate{font-size:30px;font-weight:700;line-height:1.1;white-space:nowrap}
+.pick .how{margin-top:4px}.pick .net{white-space:nowrap}.pick .row+.row{margin-top:10px;font-size:14px}
+.pick button{color:#fff;border:0;background:none;padding:2px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px;text-align:left}
+.pick :focus-visible{outline-color:#fff}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+.terms{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.terms summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.terms[open] summary{display:block}.terms>p{margin-top:6px}
+.line{border-bottom:1px solid var(--line);font-size:14px}
+.line>summary{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px}
+.line>summary>span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line>summary b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.line>summary::after,.more>summary::after{content:"";flex:none;width:6px;height:6px;margin-left:2px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.line[open]>summary::after,.more[open]>summary::after{transform:rotate(225deg)}
+.line>div{padding:0 0 12px;display:grid;gap:4px}
+.up{background:var(--tint);border-radius:8px;border:0;margin-top:8px;padding:0 12px}.up>div{padding-bottom:10px}
+.more>summary{gap:6px;color:var(--soft);min-height:42px;display:flex;align-items:center;font-size:14px}
+.more ul{margin:0 0 10px;padding-left:18px;font-size:14px;display:grid;gap:6px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:none;max-height:88dvh;margin:auto 0 0;border-radius:14px 14px 0 0}
+dialog::backdrop{background:#0008}
+@media(min-width:820px){dialog{width:420px;height:100dvh;max-height:none;margin:0 0 0 auto;border-radius:0}}
+.set{padding:0 16px 24px}.set .head{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;z-index:1}
+.set h2{font-size:17px;margin:0}.set .line>summary b{font-weight:400;font-size:13px;color:var(--soft);max-width:52%;overflow:hidden;text-overflow:ellipsis}
+.set label{display:block}.opt{display:flex!important;gap:9px;align-items:flex-start;padding:7px 0}.opt input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--act);flex:none}
 </style>
 </head>
 <body>
 <main>
-<header><h1>這筆刷哪張</h1><p class="soft" id="cover"></p></header>
-<section aria-label="這筆消費">
-  <h2>在哪裡消費？</h2><div id="channels"></div>
-</section>
-<section class="answer">
+<header><h1>這筆刷哪張</h1><button type="button" class="btn" id="open">我的卡片</button></header>
+<section class="ask" aria-label="這筆消費">
+  <div class="tabs" id="tabs"></div>
+  <div class="chips" id="chips"></div>
+  <p class="soft hint" id="hint"></p>
   <div class="fields">
-    <label>金額（NT$）<input id="amount" type="number" inputmode="numeric" min="1" value="1000"></label>
-    <label>消費日期<input id="date" type="date"></label>
+    <label><span class="pre">NT$</span><input id="amount" type="number" inputmode="numeric" min="1" value="1000" aria-label="金額，新臺幣"></label>
+    <input id="date" type="date" aria-label="消費日期">
+    <button type="button" class="btn" id="foreign" title="外幣計價，或商家在境外請款">海外手續費</button>
   </div>
-  <label class="check"><input id="foreign" type="checkbox"><span>會收海外手續費<br><span class="soft">外幣計價，或商家在境外請款。預設值是推估，請以帳單為準。</span></span></label>
-  <div id="result" aria-live="polite"></div>
-  <details id="setbox"><summary>我的卡片設定</summary><div class="set" id="settings"></div></details>
 </section>
+<section id="result" aria-live="polite"></section>
 <footer class="soft" id="foot"></footer>
 </main>
+<dialog id="dlg" aria-labelledby="dlgt"><div class="set"><div class="head"><h2 id="dlgt">我的卡片</h2><button type="button" class="btn" id="close">完成</button></div><p class="soft">預設已設定自動扣繳和電子帳單。設定只存在這個瀏覽器。</p><div id="settings"></div></div></dialog>
 <script>/*__CALC__*/</script>
 <script>const DATA=/*__DATA__*/null;</script>
 <script>
@@ -62,8 +82,9 @@ const $=(id)=>document.getElementById(id);
 const COLORS={cube:"#1d5c46",richart:"#9c2f3f",allme:"#2b5b84",openpossible:"#6b4a8c",bt21:"#8a4a6f",lihigh:"#7a5a16",wonderful:"#225f6b",ipasstitanium:"#4b5661"};
 const KEY="card-picker";
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null&&k!==""));return n};
-const pct=(x)=>(x*100).toFixed(2).replace(/\.?0+$/,"")+"%";
-const money=(x)=>(x<0?"−":"")+"NT$"+Math.abs(Math.round(x)).toLocaleString("zh-TW");
+const pct=(x)=>(x*100).toFixed(2).replace(/\.?0+$/,"").replace("-","−")+"%";
+const num=(x)=>Math.round(x).toLocaleString("zh-TW");
+const money=(x)=>(x<0?"−":"")+"NT$"+num(Math.abs(x));
 const link=(url,text)=>el("a",{href:url,textContent:text,target:"_blank",rel:"noopener noreferrer"});
 const now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let state={channel:"shopee",settings:{}};
@@ -71,102 +92,127 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.settings)state={...sta
 if(!DATA.channels.some(c=>c.id===state.channel))state.channel=DATA.channels[0].id;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const chan=()=>DATA.channels.find(c=>c.id===state.channel);
+const setting=(card)=>state.settings[card.card_id]||={};
+const level=(card)=>card.levels.find(l=>l.id===setting(card).level)||card.levels.find(l=>l.id===Calc.defaultLevel(card));
+let tab=chan().cat,foreign=!!chan().foreign;
 
-for(const cat of DATA.categories){
-  const box=el("div",{className:"chips"});
-  for(const c of DATA.channels.filter(c=>c.cat===cat.id)){
-    const b=el("button",{type:"button",textContent:c.name});b.dataset.id=c.id;
-    b.onclick=()=>{state.channel=c.id;$("foreign").checked=!!c.foreign;save();render();if(innerWidth<860)document.querySelector(".answer").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};box.append(b);
-  }
-  $("channels").append(el("div",{className:"cat"},el("h3",{textContent:cat.name}),box));
+/* ---- 選通路 ---- */
+function choose(c){state.channel=c.id;foreign=!!c.foreign;save();ask();render()}
+function ask(){
+  $("tabs").replaceChildren(...DATA.categories.map(k=>{
+    const b=el("button",{type:"button",textContent:k.short});b.setAttribute("aria-pressed",k.id===tab);
+    b.onclick=()=>{tab=k.id;const only=DATA.channels.filter(c=>c.cat===tab);only.length===1?choose(only[0]):ask();$("tabs").children[DATA.categories.indexOf(k)].focus()};return b}));
+  $("chips").replaceChildren(...DATA.channels.filter(c=>c.cat===tab).map(c=>{
+    const b=el("button",{type:"button",className:"btn",textContent:c.name});b.setAttribute("aria-pressed",c.id===state.channel);
+    b.onclick=()=>{choose(c);[...$("chips").children].find(x=>x.textContent===c.name).focus()};return b}));
+  $("hint").textContent=tab==="pay"?"在一般店家付款時選這裡；超商請選「超商」。":chan().cat!==tab?`目前顯示的是「${chan().name}」的結果。`:"";
 }
-function setting(card){return state.settings[card.card_id]||={}}
-for(const card of DATA.cards){
-  const s=setting(card),fs=el("fieldset",{},el("legend",{textContent:card.name}));
-  const lv=el("select");card.levels.forEach(l=>lv.append(el("option",{value:l.id,textContent:l.label+"："+l.how})));
-  lv.value=s.level||"";if(!lv.value)lv.value=Calc.defaultLevel(card);
-  lv.onchange=()=>{s.level=lv.value;save();render()};
-  if(card.levels.length>1)fs.append(el("label",{textContent:"等級"},lv));
-  const live=card.offers.filter(o=>o.periods.some(p=>p.end>=today));
-  const lockPlans=[...new Set(live.filter(o=>o.kind==="main"&&o.lock_in).map(o=>o.plan))];
-  if(lockPlans.length){
-    const lk=el("select",{},el("option",{value:"",textContent:"可切換方案"}),...lockPlans.map(p=>el("option",{value:p,textContent:"已切到「"+p+"」，不能換回"})));
-    lk.value=s.lockedPlan||"";lk.onchange=()=>{s.lockedPlan=lk.value;save();render()};
-    fs.append(el("label",{textContent:"方案狀態"},lk));
-  }
-  const capIds=new Set(live.flatMap(o=>o.kind==="main"?o.periods.filter(p=>p.end>=today&&p.cap).map(p=>p.cap):[]));
-  if([...capIds].some(id=>card.caps[id].type==="credit_limit_plus")){
-    const li=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"可不填，只影響大額消費",value:s.limit||""});
-    li.oninput=()=>{s.limit=+li.value||0;save();render()};fs.append(el("label",{textContent:"信用額度（NT$）"},li));
-  }
-  for(const id of capIds){
-    const c=card.caps[id];if(c.type==="credit_limit_plus")continue;
-    s.used||={};const names=[...new Set(live.filter(o=>o.periods.some(p=>p.cap===id)).map(o=>o.plan||"加碼"))].join("、");
-    const u=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"0",value:s.used[id]||""});
-    u.oninput=()=>{s.used[id]=+u.value||0;save();render()};
-    fs.append(el("label",{textContent:`${names}：${c.period}上限 ${c.value.toLocaleString("zh-TW")} ${c.type==="spend"?"元消費，已刷金額":"元加碼，已拿到的加碼金額"}`},u));
-  }
-  const needed=new Set(live.flatMap(o=>o.kind==="main"?o.needs:[]));
-  for(const c of card.conditions.filter(c=>needed.has(c.id))){
-    s.met||={};const box=el("input",{type:"checkbox",checked:!!s.met[c.id]});
-    box.onchange=()=>{s.met[c.id]=box.checked;save();render()};
-    fs.append(el("label",{className:"check"},box,el("span",{textContent:"我符合："+c.text})));
-  }
-  $("settings").append(fs);
-}
-$("date").value=today;$("foreign").checked=!!chan().foreign;
-["amount","date","foreign"].forEach(i=>$(i).addEventListener("input",()=>render()));
+$("date").value=today;
+$("amount").oninput=$("date").oninput=()=>render();
+$("foreign").onclick=()=>{foreign=!foreign;render()};
 
-const how=(r)=>r.offer?(r.offer.plan?(r.offer.lock_in?`維持「${r.offer.plan}」方案，`:`先切到「${r.offer.plan}」，`):"")+r.offer.pay:r.rate===0?"這裡沒有回饋":chan().cat==="pay"?`${chan().name}綁定這張卡，一般消費回饋`:"直接刷卡，一般消費回饋";
+/* ---- 我的卡片 ---- */
+const live=(card)=>card.offers.filter(o=>o.kind==="main"&&o.periods.some(p=>p.end>=today));
+const capIds=(card)=>[...new Set(live(card).flatMap(o=>o.periods.filter(p=>p.end>=today&&p.cap).map(p=>p.cap)))];
+function brief(card){
+  const s=setting(card),out=[];
+  if(card.levels.length>1)out.push(level(card).label);
+  if(s.lockedPlan)out.push(s.lockedPlan);
+  for(const id of capIds(card)){const c=card.caps[id],u=(s.used||{})[id];if(u&&c.type!=="credit_limit_plus")out.push(`已用 ${num(u)}/${num(c.value)}`)}
+  const met=card.conditions.filter(c=>(s.met||{})[c.id]).length;if(met)out.push(`符合 ${met} 項條件`);
+  return out.join("・")||"未設定";
+}
+function cardSettings(card){
+  const s=setting(card),box=el("div"),tag=el("b",{textContent:brief(card)});
+  const done=()=>{save();tag.textContent=brief(card);render()};
+  const opt=(type,name,checked,text,sub,on)=>{const i=el("input",{type,name,checked});i.onchange=()=>{on(i.checked);done()};return el("label",{className:"opt"},i,el("span",{},text,sub?el("span",{className:"soft",textContent:" "+sub}):""))};
+  const field=(text,value,on,id)=>{const i=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"0",value:value||"",id});i.oninput=()=>{on(+i.value||0);done()};return el("label",{},el("span",{className:"soft",textContent:text}),i)};
+  if(card.levels.length>1)for(const l of card.levels)box.append(opt("radio","lv-"+card.card_id,l===level(card),l.label,l.how,()=>{s.level=l.id}));
+  const plans=[...new Set(live(card).filter(o=>o.lock_in).map(o=>o.plan))];
+  for(const p of plans)box.append(opt("checkbox","",s.lockedPlan===p,`已切到「${p}」`,"期間內不能換回其他方案",(on)=>{s.lockedPlan=on?p:""}));
+  const need=new Set(live(card).flatMap(o=>o.needs));
+  for(const c of card.conditions.filter(c=>need.has(c.id)))box.append(opt("checkbox","",!!(s.met||{})[c.id],"符合：",c.text,(on)=>{(s.met||={})[c.id]=on}));
+  let limit=false;
+  for(const id of capIds(card)){
+    const c=card.caps[id];if(c.type==="credit_limit_plus"){limit=true;continue}
+    box.append(field(`已${c.type==="spend"?"刷金額":"拿到的加碼"}（${c.period.replace(/（.*/,"")}上限 ${num(c.value)} 元）`,(s.used||{})[id],(v)=>{(s.used||={})[id]=v},"cap-"+card.card_id+"-"+id));
+  }
+  if(limit)box.append(field("信用額度（可不填，只影響大額消費）",s.limit,(v)=>{s.limit=v}));
+  if(!box.children.length)return null;
+  const d=el("details",{className:"line"},el("summary",{},el("span",{textContent:card.name}),tag),box);d.dataset.id=card.card_id;d.name="cards";return d;
+}
+function openSettings(cardId,focusId){
+  $("settings").replaceChildren(...DATA.cards.map(cardSettings).filter(Boolean));
+  $("dlg").showModal();
+  const d=cardId&&[...$("settings").children].find(x=>x.dataset.id===cardId);
+  if(d){d.open=true;const f=focusId&&$(focusId);(f||d.querySelector("summary")).focus();d.scrollIntoView({block:"nearest"})}
+}
+$("open").onclick=()=>openSettings();
+$("close").onclick=()=>$("dlg").close();
+$("dlg").onclick=(e)=>{if(e.target===$("dlg"))$("dlg").close()};
+
+/* ---- 結果 ---- */
+const how=(r)=>r.offer?(r.offer.plan?(r.offer.lock_in?`維持「${r.offer.plan}」方案・`:`先切到「${r.offer.plan}」・`):"")+r.offer.pay:r.rate===0?"這裡沒有回饋":chan().cat==="pay"?`${chan().name}綁定這張卡`:"直接刷卡";
+const unsure=(x)=>x.grade==="A"?"":"（待確認）";
+const doubt=(x)=>x.grade==="A"?null:el("p",{className:"warn",textContent:`待確認：${x.stale||(x.offer&&x.offer.why.join("；"))||"官方頁沒有足夠的佐證"}。`});
+function source(x){
+  const u=x.offer?x.offer.source_url:x.card.base.source_url,f=x.card.foreign_fee;
+  return el("p",{className:"soft"},x.offer?`${x.period.start.replaceAll("-","/")}～${x.period.end.replaceAll("-","/")}　`:"一般消費　",u?link(u,"官方頁"):"",foreign?`　手續費 ${pct(f.rate)}${f.grade==="A"?"":"（假設值）"}`:"");
+}
+function line(x,cls=""){
+  return el("details",{className:"line "+cls},el("summary",{},el("span",{textContent:x.card.name+unsure(x)}),el("b",{textContent:pct(x.netRate)})),
+    el("div",{},el("p",{textContent:how(x)}),x.offer&&x.offer.exclusions?el("p",{className:"soft",textContent:"不適用："+x.offer.exclusions}):null,x.offer&&x.offer.note?el("p",{className:"soft",textContent:x.offer.note}):null,doubt(x),source(x)));
+}
+const upsell=(title,total,...body)=>el("details",{className:"line up"},el("summary",{},el("span",{textContent:title}),el("b",{textContent:total})),el("div",{},...body));
+
 function render(){
-  document.querySelectorAll(".chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===state.channel));
-  const amount=Math.max(0,+$("amount").value||0),date=$("date").value||today,foreign=$("foreign").checked,settings={};
-  for(const c of DATA.cards){const s=setting(c);const on=s.lockedPlan&&c.offers.some(o=>o.kind==="main"&&o.lock_in&&o.plan===s.lockedPlan&&o.periods.some(p=>p.start<=date&&date<=p.end));settings[c.card_id]={...s,locked:on?s.lockedPlan:undefined}}
+  $("foreign").setAttribute("aria-pressed",foreign);
+  const amount=Math.max(0,+$("amount").value||0),date=$("date").value||today,settings={};
+  for(const c of DATA.cards){const s=setting(c),on=s.lockedPlan&&c.offers.some(o=>o.kind==="main"&&o.lock_in&&o.plan===s.lockedPlan&&o.periods.some(p=>p.start<=date&&date<=p.end));settings[c.card_id]={...s,locked:on?s.lockedPlan:undefined}}
   const out=$("result");out.replaceChildren();
   if(!amount){out.append(el("p",{textContent:"請輸入金額。"}));return}
-  const r=Calc.pick(DATA.cards,chan(),{amount,date,foreign,settings});
-  const [top,...rest]=r.ranked;
-  // 每張卡只取最好的一個活動；比首選更划算的才放在答案上方
-  const best=r.promos.filter((p,i)=>r.promos.findIndex(x=>x.card===p.card)===i&&top&&p.total-top.net>=1).slice(0,2);
-  const promoText=({card,offer,total,missing})=>[el("b",{textContent:`${card.name}：共實拿 ${money(total)}${offer.grade==="A"?"":"（待確認）"}。`}),offer.note+(missing.length?`需要：${missing.join("；")}。`:""),link(offer.source_url,"活動頁")];
-  if(best.length)out.append(el("div",{className:"promo better"},el("div",{textContent:"參加活動可以更高"}),...best.map(p=>el("p",{},...promoText(p)))));
-  if(!top||top.reward<=0){out.append(el("p",{textContent:"目前收錄的卡在這裡都沒有已確認的回饋。"}))}
+  const r=Calc.pick(DATA.cards,chan(),{amount,date,foreign,settings}),[top,...rest]=r.ranked;
+  if(!top||top.reward<=0)out.append(el("p",{textContent:`在${chan().name}，收錄的卡都沒有已確認的回饋。`}));
   else{
+    const cap=top.cap&&top.cap.type!=="credit_limit_plus"?top.cap:null;
     const p=el("div",{className:"pick"},
-      el("div",{},el("div",{className:"name",textContent:top.card.name}),el("div",{className:"how",textContent:how(top)})),
-      el("div",{className:"nums"},el("div",{},el("div",{textContent:foreign?"扣手續費後":"回饋率"}),el("div",{className:"big",textContent:pct(top.netRate)})),el("div",{textContent:(top.net<0?"倒貼 ":"實拿 ")+money(Math.abs(top.net))})));
+      el("div",{className:"row"},el("div",{className:"name",textContent:top.card.name}),el("div",{className:"rate",textContent:pct(top.netRate)})),
+      el("div",{className:"how",textContent:how(top)}),
+      el("div",{className:"row"},cap?el("button",{type:"button",textContent:`加碼還能刷 ${money(top.room)}・更新已用`,onclick:()=>openSettings(top.card.card_id,"cap-"+top.card.card_id+"-"+top.period.cap)}):el("span",{textContent:foreign?`回饋 ${num(top.reward)} − 手續費 ${num(top.fee)}`:""}),
+        el("div",{className:"net",textContent:(top.net<0?"倒貼 ":"實拿 ")+money(Math.abs(top.net))})));
     p.style.background=COLORS[top.card.card_id]||"#33443e";out.append(p);
-    if(top.net<0)out.append(el("p",{className:"note warn",textContent:"回饋抵不過海外手續費。這是收錄卡片中損失最少的。"}));
-    if(foreign)out.append(el("p",{className:"note",textContent:`回饋 ${money(top.reward)}，手續費約 ${money(top.fee)}。結帳若可選幣別，請避免選台幣（DCC）。`}));
-    if(top.offer&&top.offer.exclusions)out.append(el("p",{className:"note",textContent:"不適用："+top.offer.exclusions}));
-    if(Number.isFinite(top.room))out.append(el("p",{className:"note",textContent:`加碼只算到 ${money(top.room)}，超過後改刷${rest[0]?" "+rest[0].card.name:"其他卡"}。`}));
-    if(top.offer&&top.offer.note)out.append(el("p",{className:"note soft",textContent:top.offer.note}));
-    if(top.grade!=="A")out.append(el("p",{className:"note warn",textContent:`待確認：${top.stale||(top.offer&&top.offer.why.join("；"))||"官方頁沒有足夠的佐證"}。刷之前請先看官方頁。`}));
-    if(rest.length)out.append(el("ul",{className:"alts"},...rest.map(x=>el("li",{},el("div",{},el("div",{textContent:x.card.name+(x.grade==="A"?"":"（待確認）")}),el("div",{className:"soft",textContent:how(x)})),el("b",{textContent:pct(x.netRate)})))));
+    if(top.net<0)out.append(el("p",{className:"warn",textContent:"回饋抵不過海外手續費，這是損失最少的一張。"}));
+    if(cap&&amount>top.room)out.append(el("p",{className:"warn",textContent:`這筆會超過加碼上限，刷滿 ${money(top.room)} 後改刷${rest[0]?rest[0].card.name:"其他卡"}。`}));
+    const d=doubt(top);if(d)out.append(d);
+    const ex=top.offer?top.offer.exclusions:"";
+    out.append(el("details",{className:"terms"},el("summary",{textContent:ex?"不適用："+ex:"查看期間與來源"}),top.offer&&top.offer.note?el("p",{textContent:top.offer.note}):null,foreign?el("p",{textContent:"結帳若可選幣別，請避免選台幣（DCC）。"}):null,source(top)));
   }
-  for(const x of r.pending)out.append(el("p",{className:"note soft",textContent:`可能更高但待確認：${x.card.name}，${how(x)}，實拿 ${money(x.net)}。`}));
-  for(const x of r.gated)out.append(el("p",{className:"note soft",textContent:`符合條件可更高：${x.card.name}，${how(x)}，實拿 ${money(x.net)}${x.grade==="A"?"":"（待確認）"}。需要：${x.missing.join("；")}。符合的話，請到「我的卡片設定」勾選。`}));
-  for(const x of r.locks)out.append(el("p",{className:"note soft",textContent:`${x.card.name}切到「${x.offer.plan}」可實拿 ${money(x.net)}，但${x.offer.note||"切換後不能換回其他方案。"}`}));
-  if(r.unchecked.length)out.append(el("p",{className:"note soft",textContent:"尚未查證這個通路："+r.unchecked.map(c=>c.name).join("、")}));
-  const src=el("ul");
-  for(const x of r.ranked){
-    const u=x.offer?x.offer.source_url:x.card.base.source_url,f=x.card.foreign_fee;
-    src.append(el("li",{},`${x.card.name}${x.offer?`${x.offer.plan?`「${x.offer.plan}」`:" "}${x.period.start}～${x.period.end}`:" 一般消費"}（${x.grade==="A"?"官方確認":"待確認"}）：`,u?link(u,"官方頁"):"無連結"));
-    if(foreign)src.append(el("li",{},`${x.card.name} 海外手續費 ${pct(f.rate)}${f.grade==="A"?"":"（假設值）"}。`,f.source_url?link(f.source_url,"來源"):""));
-  }
-  for(const {card,offer} of r.unknown)src.append(el("li",{textContent:`未能確認：${card.name}「${offer.plan||"權益"}」在這個等級的回饋率，未列入比較。`}));
-  const more=r.promos.filter(p=>!best.includes(p));
-  if(more.length)out.append(el("details",{},el("summary",{textContent:`其他活動（${more.length}）`}),el("ul",{},...more.map(p=>el("li",{},...promoText(p))))));
-  out.append(el("details",{open:r.unknown.length>0},el("summary",{textContent:"依據"}),src));
+  // 可以更高的選項：活動、條件、鎖定方案、待確認，各自一行
+  const ups=[],seen=new Set();
+  for(const x of r.promos)if(top&&x.total-top.net>=1&&!seen.has(x.card)&&seen.size<2){seen.add(x.card);
+    ups.push(upsell(`參加活動：${x.card.name}${x.offer.grade==="A"?"":"（待確認）"}`,`實拿 ${money(x.total)}`,el("p",{textContent:x.offer.note}),x.missing.length?el("p",{textContent:"需要："+x.missing.join("；")}):null,el("p",{},link(x.offer.source_url,"活動頁"))))}
+  for(const x of r.gated.slice(0,2))ups.push(upsell(`符合條件：${x.card.name}${unsure(x)}`,`實拿 ${money(x.net)}`,el("p",{textContent:how(x)}),el("p",{textContent:"需要："+x.missing.join("；")}),
+    el("button",{type:"button",className:"btn",textContent:"我符合，套用",onclick:()=>{const s=setting(x.card);for(const n of x.offer.needs)(s.met||={})[n]=true;save();render()}})));
+  for(const x of r.locks.slice(0,1))ups.push(upsell(`改用固定方案：${x.card.name}`,`實拿 ${money(x.net)}`,el("p",{textContent:`切到「${x.offer.plan}」。${x.offer.note||"切換後期間內不能換回。"}`})));
+  for(const x of r.pending.slice(0,1))ups.push(upsell(`待確認：${x.card.name}`,`實拿 ${money(x.net)}`,el("p",{textContent:how(x)}),doubt(x),source(x)));
+  out.append(...ups);
+  const good=rest.filter(x=>x.reward>0),show=good.slice(0,3),hide=[...good.slice(3),...rest.filter(x=>x.reward<=0)];
+  out.append(...show.map(x=>line(x)));
+  const others=r.promos.filter(x=>!(top&&x.total-top.net>=1&&seen.has(x.card)));
+  const notes=[...others.map(x=>el("li",{},`${x.card.name}活動，合計實拿 ${money(x.total)}：${x.offer.note}`,link(x.offer.source_url,"活動頁"))),
+    ...r.unknown.map(x=>el("li",{textContent:`${x.card.name}「${x.offer.plan||"權益"}」在你的等級沒有公布回饋率，未列入比較。`})),
+    ...r.unchecked.map(c=>el("li",{textContent:`${c.name}尚未查證這個通路。`}))];
+  if(hide.length||notes.length)out.append(el("details",{className:"more"},el("summary",{textContent:[hide.length?`其餘 ${hide.length} 張`:"",notes.length?`${notes.length} 則其他資訊`:""].filter(Boolean).join("、")}),...hide.map(x=>line(x)),notes.length?el("ul",{},...notes):null));
 }
-$("cover").textContent=`已收錄 ${DATA.cards.length} 張，共追蹤 ${DATA.tracked.length} 張。只在已收錄的卡中比較。預設你已設定自動扣繳和電子帳單。`;
+
+/* ---- 頁尾 ---- */
+const stale=DATA.cards.filter(c=>Calc.staleReason(c,today)),oldest=DATA.cards.map(c=>c.last_verified).sort()[0];
 const missing=DATA.tracked.filter(t=>!DATA.cards.some(c=>c.card_id===t.id)).map(t=>t.name);
-if(missing.length)$("foot").append(el("p",{textContent:"尚未收錄："+missing.join("、")}));
-for(const c of DATA.cards){$("foot").append(el("p",{className:Calc.staleReason(c,today)?"warn":"",textContent:`${c.name} 查證日 ${c.last_verified}${Calc.staleReason(c,today)?"："+Calc.staleReason(c,today):""}`}))}
 const un=DATA.cards.flatMap(c=>c.unconfirmed.map(t=>el("li",{textContent:`${c.name}：${t}`})));
-if(un.length)$("foot").append(el("details",{},el("summary",{textContent:"未能確認的項目"}),el("ul",{},...un)));
-$("foot").append(el("p",{textContent:"設定只存在這個瀏覽器。回饋以銀行公告與帳單為準，本頁非銀行官方網站。"}));
-render();
+$("foot").append(el("details",{className:"more"},el("summary",{className:stale.length?"warn":"",textContent:`${DATA.cards.length} 張卡，${oldest.replaceAll("-","/")} 起查證${stale.length?`，${stale.length} 張待更新`:""}`}),
+  el("ul",{},...stale.map(c=>el("li",{className:"warn",textContent:`${c.name}：${Calc.staleReason(c,today)}`})),missing.length?el("li",{textContent:"尚未收錄："+missing.join("、")}):null,
+    el("li",{textContent:"海外手續費是否收取為推估，請以帳單為準。"}),el("li",{textContent:"回饋以銀行公告與帳單為準，本頁非銀行官方網站。"}),...un)));
+ask();render();
 </script>
 </body>
 </html>
