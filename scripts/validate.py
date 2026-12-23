@@ -259,7 +259,7 @@ def finalize(d, meta, cfg, channels, today):
         why += [f"{n} 沒有引文佐證" for k, n in (("min_spend", "單筆低消"), ("max_spend", "單筆上限")) if o.get(k) and not has_amount(lim, o[k])]
         out = {
             "id": "", "kind": o["kind"], "plan": o["plan"], "channels": o["channels"], "exclude_channels": o.get("exclude_channels", []),
-            "pay": o["pay"] or "直接刷卡", "pay_step": o.get("pay_step", False), "lock_in": o.get("lock_in", False), "needs": o["needs"],
+            "pay": o["pay"] or "直接刷卡", "pay_step": o.get("pay_step", False), "lock_in": o["kind"] == "main" and o.get("lock_in", False),  # 登錄活動不是切換方案 "needs": o["needs"],
             "periods": [{**p, "cap": cap_ids.get(p["cap"]), "ok": ok} for p, ok in zip(o["periods"], proven)],
             "exclusions": o["exclusions"], "note": o["note"], "source_url": link(own),
         }

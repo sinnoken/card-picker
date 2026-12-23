@@ -203,3 +203,10 @@ def test_regrouping_channels_is_not_a_warning():
     a, d = final(draft()), draft()
     d["offers"].append({**copy.deepcopy(d["offers"][0]), "channels": ["momo"]})
     assert C.warnings(a, final(d), "2026-12-23") == []
+
+
+def test_promo_is_never_a_locked_plan():
+    d = draft()
+    d["offers"].append({**copy.deepcopy(d["offers"][0]), "kind": "promo", "plan": "旅遊假期", "rates": [], "lock_in": True,
+                        "reward": {"type": "rate", "value": 0.013, "ev": ["r"]}})
+    assert [o["lock_in"] for o in final(d)["offers"]] == [False, False]

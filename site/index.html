@@ -88,7 +88,7 @@ for(const card of DATA.cards){
   lv.onchange=()=>{s.level=lv.value;save();render()};
   if(card.levels.length>1)fs.append(el("label",{textContent:"等級"},lv));
   const live=card.offers.filter(o=>o.periods.some(p=>p.end>=today));
-  const lockPlans=[...new Set(live.filter(o=>o.lock_in).map(o=>o.plan))];
+  const lockPlans=[...new Set(live.filter(o=>o.kind==="main"&&o.lock_in).map(o=>o.plan))];
   if(lockPlans.length){
     const lk=el("select",{},el("option",{value:"",textContent:"可切換方案"}),...lockPlans.map(p=>el("option",{value:p,textContent:"已切到「"+p+"」，不能換回"})));
     lk.value=s.lockedPlan||"";lk.onchange=()=>{s.lockedPlan=lk.value;save();render()};
@@ -121,7 +121,7 @@ const how=(r)=>r.offer?(r.offer.plan?(r.offer.lock_in?`維持「${r.offer.plan}�
 function render(){
   document.querySelectorAll(".chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===state.channel));
   const amount=Math.max(0,+$("amount").value||0),date=$("date").value||today,foreign=$("foreign").checked,settings={};
-  for(const c of DATA.cards){const s=setting(c);const on=s.lockedPlan&&c.offers.some(o=>o.lock_in&&o.plan===s.lockedPlan&&o.periods.some(p=>p.start<=date&&date<=p.end));settings[c.card_id]={...s,locked:on?s.lockedPlan:undefined}}
+  for(const c of DATA.cards){const s=setting(c);const on=s.lockedPlan&&c.offers.some(o=>o.kind==="main"&&o.lock_in&&o.plan===s.lockedPlan&&o.periods.some(p=>p.start<=date&&date<=p.end));settings[c.card_id]={...s,locked:on?s.lockedPlan:undefined}}
   const out=$("result");out.replaceChildren();
   if(!amount){out.append(el("p",{textContent:"請輸入金額。"}));return}
   const r=Calc.pick(DATA.cards,chan(),{amount,date,foreign,settings});

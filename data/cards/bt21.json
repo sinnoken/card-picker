@@ -320,7 +320,7 @@
       "exclude_channels": [],
       "pay": "不限",
       "pay_step": false,
-      "lock_in": true,
+      "lock_in": false,
       "needs": [
         "register-freechoice",
         "monthly-3-txn"
@@ -364,7 +364,7 @@
       "exclude_channels": [],
       "pay": "不限",
       "pay_step": false,
-      "lock_in": true,
+      "lock_in": false,
       "needs": [
         "register-freechoice",
         "monthly-3-txn"
@@ -412,7 +412,7 @@
       ],
       "pay": "LINE Pay、街口支付、台灣Pay、悠遊付、iPASS MONEY（綁本卡）",
       "pay_step": false,
-      "lock_in": true,
+      "lock_in": false,
       "needs": [
         "register-freechoice",
         "monthly-3-txn"
