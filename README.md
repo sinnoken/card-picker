@@ -29,7 +29,7 @@ GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金
 
 ## 每次更新
 - 排程在台灣時間每月 1、20 日 09:17 執行，也可到 **Actions → 查證權益 → Run workflow** 手動執行。
-- 第一次請在 `cards` 填 `cube` 試跑一張，確認用量後再跑全部。卡片 id 見 `data/cards.json`。
+- `cards` 填卡片 id，例如 `cube richart`；填 `all` 才會查全部。卡片 id 見 `data/cards.json`。
 - 完成後會開一個 PR，列出新增、移除與未能確認的項目。抽查來源連結後合併，網站會自動更新。
 - 某張卡查證失敗時，會保留舊資料並在 PR 註明。
 - 公開 repo 連續 60 天沒有活動時，GitHub 會停用排程，需到 Actions 頁重新啟用。

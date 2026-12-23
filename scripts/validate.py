@@ -31,7 +31,9 @@ SCHEMA = obj({
         "pay": {"type": "string", "description": "怎麼付"},
         "pay_step": {"type": "boolean", "description": "是否必須另外綁定支付工具"},
         "lock_in": {"type": "boolean", "description": "切換後是否在期間內不能換回"},
-        "cap": obj({"type": {"enum": ["none", "spend", "reward", "credit_limit_plus"]}, "value": {"type": "number", "minimum": 0}, "period": STR}, ["type"]),
+        "cap": obj({"type": {"enum": ["none", "spend", "reward", "credit_limit_plus"]}, "value": {"type": "number", "minimum": 0}, "period": STR,
+                    "group": {"type": "string", "description": "多筆 offer 共用同一個上限時，填相同名稱；各自獨立則省略"}}, ["type"]),
+        "requires": {"type": "string", "description": "並非所有持卡人都能用時，寫明資格（例如需子女開戶）；人人可用則省略。不含等級條件"},
         "min_spend": {"type": "number", "minimum": 0}, "max_spend": {"type": "number", "minimum": 0},
         "start": STR, "end": STR,
         "reward": {**obj({"type": {"enum": ["fixed", "rate"]}, "value": {"type": "number", "minimum": 0}, "max": {"type": "number", "minimum": 0}}, ["type", "value"]),
@@ -68,7 +70,7 @@ def validate_card(card, config, channels):
     ids = {c["id"] for c in channels["channels"]}
     cats = {"cat:" + c["id"] for c in channels["categories"]}
     levels = {l["id"] for l in card["levels"]}
-    seen = set()
+    seen, groups = set(), {}
 
     def source(where, item):
         url = item["source_url"]
@@ -115,4 +117,8 @@ def validate_card(card, config, channels):
                 errors.append(f"{w}：缺少 cap")
             elif cap["type"] != "none" and "value" not in cap:
                 errors.append(f"{w}：cap 缺少 value")
+            elif cap.get("group"):
+                same = (cap["type"], cap.get("value"))
+                if groups.setdefault(cap["group"], same) != same:
+                    errors.append(f"{w}：同一 cap.group 的 type 與 value 必須相同")
     return errors

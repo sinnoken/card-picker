@@ -54,7 +54,8 @@
       "cap": {
         "type": "reward",
         "value": 300,
-        "period": "month"
+        "period": "每月",
+        "group": "allme-bonus"
       },
       "start": "2026-07-01",
       "end": "2026-12-31",
@@ -79,7 +80,8 @@
       "cap": {
         "type": "reward",
         "value": 300,
-        "period": "month"
+        "period": "每月",
+        "group": "allme-bonus"
       },
       "start": "2026-07-01",
       "end": "2026-12-31",

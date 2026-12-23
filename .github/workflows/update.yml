@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       cards:
-        description: "卡片 id，用空格分隔；留空則查全部"
-        required: false
-        default: ""
+        description: "卡片 id，用空格分隔（例如 cube richart）；填 all 查全部 8 張，費用較高"
+        required: true
 
 permissions:
   contents: write

@@ -484,16 +484,13 @@
         "value": 500000,
         "period": "month"
       },
-      "register": {
-        "required": true,
-        "quota": "限本人與未成年子女均持有本行帳戶者解鎖"
-      },
       "pay": "直接刷 CUBE 卡，或 Apple/Google/Samsung/Garmin Pay",
       "exclusions": "一歲以下奶粉及藥品；第三方/電子支付；分期僅 0.3%",
       "note": "僅限符合親子資格者；每月 20 日前符合條件，次月起可切換（解鎖期間 2027/1/1–5/20）。限博客來電商平台。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
       "status": "A",
-      "evidence": "育兒選物 5%"
+      "evidence": "育兒選物 5%",
+      "requires": "本人與未成年子女都有國泰世華帳戶，並已解鎖童樂匯"
     },
     {
       "id": "kids-books-2027b",
@@ -514,16 +511,38 @@
         "value": 200000,
         "period": "month"
       },
-      "register": {
-        "required": true,
-        "quota": "限本人與未成年子女均持有本行帳戶者解鎖"
-      },
       "pay": "直接刷 CUBE 卡，或 Apple/Google/Samsung/Garmin Pay",
       "exclusions": "一歲以下奶粉及藥品；第三方/電子支付；分期僅 0.3%",
       "note": "僅限符合親子資格者；3/1 起上限為信用額度加 20 萬。",
       "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
       "status": "A",
-      "evidence": "育兒選物 5%"
+      "evidence": "育兒選物 5%",
+      "requires": "本人與未成年子女都有國泰世華帳戶，並已解鎖童樂匯"
+    },
+    {
+      "id": "cube-coupang-202612",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "coupang"
+      ],
+      "reward": {
+        "type": "fixed",
+        "value": 150
+      },
+      "min_spend": 5000,
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "register": {
+        "required": true,
+        "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+        "quota": "未能確認"
+      },
+      "exclusions": "限一次付清。",
+      "note": "單筆滿 5,000 元贈 150 點，可與玩數位疊加。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+      "status": "A",
+      "evidence": ""
     }
   ],
   "unconfirmed": [

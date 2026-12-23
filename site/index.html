@@ -23,7 +23,7 @@ p{margin:0}.soft{color:var(--soft);font-size:14px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
 label{display:block;font-size:14px}
 input:not([type=checkbox]),select{display:block;width:100%;font:inherit;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}
-.check{display:flex;gap:9px;align-items:flex-start;margin:0 0 20px}.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--act)}
+.set .check{margin:0}.check{display:flex;gap:9px;align-items:flex-start;margin:0 0 20px}.check input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--act)}
 .pick{color:#fff;border-radius:16px;padding:22px;min-height:218px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
 .pick .name{font-size:25px;font-weight:700;line-height:1.3}.pick .how{font-size:16px}
 .pick .nums{display:flex;justify-content:space-between;align-items:end;gap:12px;font-variant-numeric:tabular-nums}
@@ -97,10 +97,20 @@ for(const card of DATA.cards){
     const li=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"可不填，只影響大額消費",value:s.limit||""});
     li.oninput=()=>{s.limit=+li.value||0;save();render()};fs.append(el("label",{textContent:"信用額度（NT$）"},li));
   }
-  for(const o of card.offers.filter(o=>o.kind==="main"&&o.cap&&["spend","reward"].includes(o.cap.type))){
-    s.used||={};const u=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"0",value:s.used[o.id]||""});
-    u.oninput=()=>{s.used[o.id]=+u.value||0;save();render()};
-    fs.append(el("label",{textContent:`「${o.plan||"加碼"}」${o.cap.period||"本期"}已刷金額（NT$）`},u));
+  const caps=new Map();
+  for(const o of card.offers)if(o.kind==="main"&&o.end>=today&&o.cap&&["spend","reward"].includes(o.cap.type)){
+    const k=Calc.capKey(o);caps.set(k,[...(caps.get(k)||[]),o]);
+  }
+  for(const [k,os] of caps){
+    s.used||={};const c=os[0].cap,spend=c.type==="spend";
+    const u=el("input",{type:"number",min:0,inputMode:"numeric",placeholder:"0",value:s.used[k]||""});
+    u.oninput=()=>{s.used[k]=+u.value||0;save();render()};
+    fs.append(el("label",{textContent:`${c.period||"本期"}上限 ${c.value.toLocaleString("zh-TW")} ${spend?"元消費，已刷金額":"點加碼，已拿到的加碼點數"}`},u));
+  }
+  for(const req of new Set(card.offers.filter(o=>o.requires&&o.end>=today).map(o=>o.requires))){
+    s.eligible||={};const box=el("input",{type:"checkbox",checked:!!s.eligible[req]});
+    box.onchange=()=>{s.eligible[req]=box.checked;save();render()};
+    fs.append(el("label",{className:"check"},box,el("span",{textContent:"我符合資格："+req})));
   }
   $("settings").append(fs);
 }
@@ -133,6 +143,7 @@ function render(){
     if(top.offer&&top.offer.note)out.append(el("p",{className:"note soft",textContent:top.offer.note}));
     if(rest.length)out.append(el("ul",{className:"alts"},...rest.map(x=>el("li",{},el("div",{},el("div",{textContent:x.card.name+(x.status==="B"?"（待官方確認）":"")}),el("div",{className:"soft",textContent:how(x)})),el("b",{textContent:pct(x.netRate)})))));
   }
+  for(const {card,offer} of r.gated)out.append(el("p",{className:"note soft",textContent:`${card.name}「${offer.plan||"活動"}」${Object.values(offer.rates||{})[0]?pct(Math.max(...Object.values(offer.rates))):""}需符合：${offer.requires}。符合的話，請到「我的卡片等級」勾選。`}));
   for(const x of r.locks)out.append(el("p",{className:"note",textContent:`${x.card.name}切到「${x.offer.plan}」可實拿 ${money(x.net)}，但${x.offer.note}`}));
   const src=el("ul");
   for(const x of r.ranked){const u=x.offer?x.offer.source_url:x.card.base.source_url;src.append(el("li",{},`${x.card.name}${x.offer?`「${x.offer.plan}」${x.offer.start}～${x.offer.end}`:" 一般消費"}：`,link(u,"官方頁")));if(foreign)src.append(el("li",{},`${x.card.name} 手續費 ${pct(x.card.foreign_fee.rate)}${x.card.foreign_fee.status==="A"?"":"（假設值）"}。${x.card.foreign_fee.note||""}`,x.card.foreign_fee.source_url?link(x.card.foreign_fee.source_url,"來源"):""))}

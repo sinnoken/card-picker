@@ -62,6 +62,7 @@ class Client:
         self.turns, self.sent, self.messages = list(turns), [], self
 
     def stream(self, **kw):
+        self.kw = kw
         self.sent.append(copy.copy(kw["messages"]))
         stop, blocks = self.turns.pop(0)
         usage = NS(input_tokens=10, output_tokens=5, cache_read_input_tokens=None, cache_creation_input_tokens=None, server_tool_use=None)
@@ -85,7 +86,7 @@ def test_pause_then_fix_bad_evidence():
     bad["offers"][0]["evidence"] = "指定消費享 9% 回饋"
     client = Client([("pause_turn", [FETCH]), ("tool_use", [submit(bad)]), ("tool_use", [submit(sample())])])
     card, usage = C.collect(client, CUBE_CFG, CH, "2026-12-23")
-    assert card["card_id"] == "cube" and usage["in"] == 30
+    assert card["card_id"] == "cube" and usage["in"] == 30 and client.kw["cache_control"]
     reply = client.sent[2][-1]["content"][0]
     assert reply["is_error"] and "evidence" in reply["content"]
 
@@ -94,3 +95,14 @@ def test_unfetched_source_never_accepted():
     client = Client([("tool_use", [submit(sample())])] * 3)
     with pytest.raises(RuntimeError, match="沒有實際讀取"):
         C.collect(client, CUBE_CFG, CH, "2026-12-23")
+
+
+def test_report_flags_unexpired_removal():
+    new = {**sample(), "queried_at": "2026-12-23", "offers": []}
+    assert "尚未到期" in C.describe(sample(), new)[0]
+
+
+def test_previous_offers_are_rechecked():
+    client = Client([("tool_use", [FETCH, submit(sample())])])
+    C.collect(client, CUBE_CFG, CH, "2026-12-23", sample())
+    assert "上次資料" in client.sent[0][0]["content"] and URL in client.sent[0][0]["content"]
