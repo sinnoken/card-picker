@@ -186,8 +186,6 @@ def check_draft(d, pages, channels):
                 errors.append(f"{w}：日期須為 YYYY-MM-DD")
         if o["kind"] == "main":
             rates(w, o["rates"])
-            if not o["pay"]:
-                errors.append(f"{w}：缺少 pay")
         elif "reward" not in o:
             errors.append(f"{w}：promo 缺少 reward")
         else:
@@ -211,10 +209,10 @@ def finalize(d, meta, cfg, channels, today):
     alias = {c["id"]: c["aliases"] for c in channels["channels"]} | channels["wildcards"]
     level_ok = {l["id"] for l in d["levels"] if l["ev"]}
 
-    def grade_rate(r):
+    def grade_rate(r, more=()):
         if r["rate"] is None:
             return "C", "官方未寫明回饋率"
-        text = join(r["ev"])
+        text = join(dict.fromkeys(r["ev"] + list(more)))  # 同一筆權益引用的其他原文也算
         hits = [has_rate(text, x) for x in (r.get("parts") or [r["rate"]])]
         if r["rate"] == 0 and r["ev"]:
             return "A", ""
@@ -261,7 +259,7 @@ def finalize(d, meta, cfg, channels, today):
         why += [f"{n} 沒有引文佐證" for k, n in (("min_spend", "單筆低消"), ("max_spend", "單筆上限")) if o.get(k) and not has_amount(lim, o[k])]
         out = {
             "id": "", "kind": o["kind"], "plan": o["plan"], "channels": o["channels"], "exclude_channels": o.get("exclude_channels", []),
-            "pay": o["pay"], "pay_step": o.get("pay_step", False), "lock_in": o.get("lock_in", False), "needs": o["needs"],
+            "pay": o["pay"] or "直接刷卡", "pay_step": o.get("pay_step", False), "lock_in": o.get("lock_in", False), "needs": o["needs"],
             "periods": [{**p, "cap": cap_ids.get(p["cap"]), "ok": ok} for p, ok in zip(o["periods"], proven)],
             "exclusions": o["exclusions"], "note": o["note"], "source_url": link(own),
         }
@@ -271,7 +269,7 @@ def finalize(d, meta, cfg, channels, today):
         if o["kind"] == "main":
             out["rates"], out["grades"], shared = {}, {}, bool(why)
             for r in o["rates"]:  # 某等級的回饋率缺證據，不影響其他等級
-                g, reason = grade_rate(r)
+                g, reason = grade_rate(r, own + o["limits_ev"])
                 out["rates"][r["level"]] = r["rate"]
                 out["grades"][r["level"]] = "B" if g == "A" and shared else g
                 if reason:
