@@ -12,27 +12,32 @@
         {
           "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube",
           "type": "card",
-          "must": "CUBE"
+          "must": "CUBE",
+          "render": true
         },
         {
           "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube-list",
           "type": "benefits",
-          "must": "玩數位"
+          "must": "玩數位",
+          "render": true
         },
         {
           "url": "https://www.cathay-cube.com.tw/cathaybk/personal/about/news/announcement/announcement/2026/1215",
           "type": "notice",
-          "must": "CUBE"
+          "must": "CUBE",
+          "render": true
         },
         {
           "url": "https://www.cathaybk.com.tw/cathaybk/personal/credit-card/service/foreign-nationals/",
           "type": "fee",
-          "must": "國外交易手續費"
+          "must": "國外交易手續費",
+          "render": true
         },
         {
           "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
           "type": "promo",
-          "must": "酷澎"
+          "must": "酷澎",
+          "render": true
         }
       ]
     },
@@ -190,14 +195,9 @@
       ],
       "pages": [
         {
-          "url": "https://ecard.bot.com.tw/Pages/Cards/P10.html",
-          "type": "card",
-          "must": "一卡通"
-        },
-        {
-          "url": "https://ecard.bot.com.tw/Pages/Service/P1.html",
+          "url": "https://www.bot.com.tw/Images/File/GetFileId/9b62ad8e-5162-434c-b2ba-45c326bec7c9",
           "type": "benefits",
-          "must": "回饋"
+          "must": "一卡通鈦金商旅卡"
         }
       ]
     }

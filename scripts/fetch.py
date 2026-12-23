@@ -31,6 +31,24 @@ def get(url):
         return r.geturl(), r.headers.get("content-type", ""), r.read(15_000_000)
 
 
+def render(url):
+    """用一般的無頭瀏覽器開啟，取得 JavaScript 載入後的內容。"""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            tab = browser.new_page(locale="zh-TW", viewport={"width": 1280, "height": 1600})
+            tab.goto(url, wait_until="domcontentloaded", timeout=60_000)
+            try:
+                tab.wait_for_load_state("networkidle", timeout=20_000)
+            except Exception:
+                pass  # 有些頁面會持續連線，內容仍可能已載入
+            tab.wait_for_timeout(2000)
+            return tab.url, "text/html; charset=utf-8", tab.content().encode()
+        finally:
+            browser.close()
+
+
 def allowed(url):
     p = urlparse(url)
     host = f"{p.scheme}://{p.netloc}"
@@ -77,7 +95,7 @@ def table_rows(table):
 
 
 def to_text(html, url):
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(html, "lxml")
     for t in soup(["script", "style", "noscript", "svg", "template"]):
         t.decompose()
     title = soup.title.get_text(strip=True) if soup.title else ""
@@ -104,7 +122,7 @@ def fetch_page(page, domains):
     try:
         if not allowed(url):
             return {**out, "error": "robots.txt 不允許"}, ""
-        final, ctype, body = get(url)
+        final, ctype, body = render(url) if page.get("render") else get(url)
     except urllib.error.HTTPError as e:
         return {**out, "error": f"HTTP {e.code}"}, ""
     except Exception as e:

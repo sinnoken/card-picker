@@ -15,10 +15,6 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -q -r requirements.txt
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium-headless-shell > /dev/null
       - run: python scripts/fetch.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pages
-          path: pages
-          retention-days: 1
+      - run: python scripts/_look.py
