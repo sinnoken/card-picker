@@ -128,6 +128,9 @@ def warnings(old, new, today):
             if max(p["end"] for p in o["periods"]) >= today:
                 out.append(f"尚未到期卻消失：{name}")
             continue
+        now = lambda x: any(p["start"] <= today <= p["end"] for p in x["periods"])
+        if now(o) and not now(n):
+            out.append(f"現行期間消失：{name}")
         if set(o["needs"]) - set(n["needs"]):
             out.append(f"條件減少：{name}")
         if any(p["cap"] for p in o["periods"]) and not all(p["cap"] for p in n["periods"]):
@@ -143,18 +146,50 @@ def warnings(old, new, today):
     return out
 
 
+def add_defaults(card, cfg, today):
+    """官方頁讀不到的項目，用 data/defaults/<id>.json 補上，一律標為待確認；官方頁有寫就不採用。"""
+    path = ROOT / "data/defaults" / f"{cfg['id']}.json"
+    if not path.exists():
+        return []
+    data, added = json.loads(path.read_text("utf-8")), []
+    card["conditions"] += [c for c in data.get("conditions", []) if c["id"] not in {x["id"] for x in card["conditions"]}]
+    for o in data["offers"]:
+        p = o["periods"][0]
+        hit = {c for x in card["offers"] if x["kind"] == o["kind"] and x["plan"] == o["plan"] for q in x["periods"]
+               if q["start"] <= p["end"] and p["start"] <= q["end"] for c in x["channels"]}
+        left = [c for c in o["channels"] if c not in hit]
+        if p["end"] < today or not left:
+            continue
+        cap = o.pop("cap", None)
+        if cap:
+            cid = f"default-{cap['type']}-{cap['value']}-{cap['period']}"
+            card["caps"][cid] = cap
+            p["cap"] = cid
+        base = {"exclude_channels": [], "pay_step": False, "lock_in": False, "needs": [], "weak_channels": [], "evidence": []}
+        new = {**base, **o, "channels": left, "id": f"default-{o['plan'] or o['kind']}-{left[0]}", "why": [data["why"]]}
+        if o["kind"] == "main":
+            new["rates"] = {l["id"]: o["rates"].get(l["id"], o["rates"].get("*")) for l in card["levels"]}
+            new["grades"] = {k: "C" if v is None else "B" for k, v in new["rates"].items()}
+        else:
+            new["grade"] = "B"
+        card["offers"].append(new)
+        added.append(f"{o['plan'] or '權益'}（{'、'.join(left)}）")
+    return added
+
+
 def run_card(client, cfg, channels, today):
     path = ROOT / "data/cards" / f"{cfg['id']}.json"
     state = ROOT / "data/state" / f"{cfg['id']}.json"
     old = json.loads(path.read_text("utf-8")) if path.exists() else None
     meta = fetch_card(cfg)
-    bad = [m for m in meta if not m["ok"]]
+    bad = [m for m in meta if not m["ok"] and not m.get("optional")]
     if bad:
         raise RuntimeError("必讀頁不完整，未查證：" + "；".join(f"{m['url']}（{m['error']}）" for m in bad))
-    pages = {m["n"]: (ROOT / "pages" / cfg["id"] / f"{m['n']}.txt").read_text("utf-8") for m in meta}
+    pages = {m["n"]: (ROOT / "pages" / cfg["id"] / f"{m['n']}.txt").read_text("utf-8") for m in meta if m["ok"]}
     links = sorted({u for m in meta for u in m["links"] if re.match(r"https://", u)})
     seen = json.loads(state.read_text("utf-8"))["links"] if state.exists() else links
     new, issues, usage = collect(client, cfg, channels, pages, meta, today, old)
+    added = add_defaults(new, cfg, today)
     if errors := validate_card(new, cfg, channels):
         raise RuntimeError("定稿檢查失敗：" + "；".join(errors[:5]))
     if old and old.get("schema") == 2 and content_hash(old) == content_hash(new):
@@ -166,6 +201,8 @@ def run_card(client, cfg, channels, today):
     grades = [g for o in new["offers"] for g in (list(o["grades"].values()) if "grades" in o else [o["grade"]])]
     lines = [f"權益 {len(new['offers'])} 筆，已確認 {grades.count('A')}／待確認 {grades.count('B')}／未知 {grades.count('C')}（依等級計）"]
     lines += [f"- **請確認**：{x}" for x in notes]
+    lines += [f"- 選讀頁讀不到，已略過：{m['url']}（{m['error']}）" for m in meta if not m["ok"]]
+    lines += [f"- 官方頁讀不到現行條款，改用預設資料（待確認）：{x}" for x in added]
     lines += [f"- 頁面出現新連結：{u}" for u in links if u not in seen][:10]
     lines += [f"- 待確認：{o['plan'] or '權益'}（{'、'.join(o['channels'])}）：{'；'.join(o['why'] + (['通路無引文：' + '、'.join(o['weak_channels'])] if o['weak_channels'] else []))}"
               for o in new["offers"] if o["why"] or o["weak_channels"]]

@@ -1,0 +1,34 @@
+{
+  "why": "資料來自 2026-12 的工作報告；官方頁目前讀不到這一期條款",
+  "offers": [
+    {
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "books",
+        "spotify",
+        "youtube",
+        "apple"
+      ],
+      "rates": {
+        "*": 0.015
+      },
+      "pay": "單筆一次付清",
+      "cap": {
+        "type": "reward",
+        "value": 500,
+        "period": "每期帳單"
+      },
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "分期。",
+      "note": "含基本 0.5%。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302"
+    }
+  ]
+}

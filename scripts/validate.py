@@ -3,7 +3,7 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -37,7 +37,7 @@ DRAFT = obj({
              "description": "回饋上限；共用同一上限的項目引用同一個 id"},
     "base": obj({"rates": {"type": "array", "items": RATE}, "excludes": {"type": "array", "items": STR}, "excludes_ev": EV,
                  "min_spend": NUM, "valid_until": {"type": ["string", "null"]}, "valid_ev": EV}, ["rates", "excludes", "excludes_ev", "valid_until", "valid_ev"]),
-    "foreign_fee": obj({"rate": {"type": ["number", "null"], "minimum": 0, "maximum": 0.05}, "note": STR, "ev": EV}),
+    "foreign_fee": obj({"rate": {"type": ["number", "null"], "minimum": 0, "maximum": 0.05}, "parts": {"type": "array", "items": NUM}, "note": STR, "ev": EV}, ["rate", "note", "ev"]),
     "points": obj({"name": STR, "ntd_per_point": {"type": ["number", "null"]}, "note": STR, "ev": EV}),
     "offers": {"type": "array", "items": obj({
         "kind": {"enum": ["main", "promo"]},
@@ -81,6 +81,9 @@ def squash(text):
 def has_rate(text, rate):
     """回傳 'exact'、'upto'（僅寫「最高」）或 None。2% 不會誤中 2.2%。"""
     n = f"{rate * 100:.4f}".rstrip("0").rstrip(".")
+    word = {"0.5": "零點五|0點5|○[.．]五", "1": "一", "1.5": "一點五", "2": "二"}.get(n, "$^")
+    if re.search(rf"百分之\s*(?:{re.escape(n)}(?![\d.])|{word})", text):
+        return "exact"
     pat = re.compile(rf"(?<![\d.]){re.escape(n)}(?:\.0+|(?<=\.\d)0+)?(?=\s*%)")
     found = None
     for m in pat.finditer(text):
@@ -235,9 +238,16 @@ def finalize(d, meta, cfg, channels, today):
     for o in d["offers"]:
         why, weak = [], []
         dates = find_dates(join(o["periods_ev"]))
+        # 期間中途改上限時，官方只寫「3/1 起」，前一段的訖日由此推得，兩者有其一即可
+        day = lambda iso, n: (date.fromisoformat(iso) + timedelta(n)).isoformat()
+        starts, ends = {p["start"] for p in o["periods"]}, {p["end"] for p in o["periods"]}
+        proven, undated = [], []
         for p in o["periods"]:
-            if not (has_date(dates, p["start"]) and has_date(dates, p["end"])):
-                why.append(f"引文沒有完整期間 {p['start']}～{p['end']}")
+            s_ok = has_date(dates, p["start"]) or (day(p["start"], -1) in ends and has_date(dates, day(p["start"], -1)))
+            e_ok = has_date(dates, p["end"]) or (day(p["end"], 1) in starts and has_date(dates, day(p["end"], 1)))
+            proven.append(s_ok and e_ok)
+            if not proven[-1]:
+                undated.append(f"引文沒有完整期間 {p['start']}～{p['end']}")
         own = o["channels_ev"] + [e for r in o["rates"] for e in r["ev"]] + (o["reward"]["ev"] if "reward" in o else [])
         text = squash(join(own)).lower()
         for ch in o["channels"]:
@@ -252,7 +262,7 @@ def finalize(d, meta, cfg, channels, today):
         out = {
             "id": "", "kind": o["kind"], "plan": o["plan"], "channels": o["channels"], "exclude_channels": o.get("exclude_channels", []),
             "pay": o["pay"], "pay_step": o.get("pay_step", False), "lock_in": o.get("lock_in", False), "needs": o["needs"],
-            "periods": [{**p, "cap": cap_ids.get(p["cap"])} for p in o["periods"]],
+            "periods": [{**p, "cap": cap_ids.get(p["cap"]), "ok": ok} for p, ok in zip(o["periods"], proven)],
             "exclusions": o["exclusions"], "note": o["note"], "source_url": link(own),
         }
         for k in ("min_spend", "max_spend"):
@@ -273,7 +283,7 @@ def finalize(d, meta, cfg, channels, today):
             if not ok:
                 why.append("回饋金額沒有引文佐證")
             out["grade"] = "B" if why or weak else "A"
-        out["weak_channels"], out["why"] = weak, list(dict.fromkeys(why))
+        out["weak_channels"], out["why"] = weak, list(dict.fromkeys(why + undated))
         out["evidence"] = list(dict.fromkeys(quotes[e] for e in own + o["periods_ev"] + o["limits_ev"]))
         key = hashlib.sha1(json.dumps([o["kind"], o["plan"], sorted(o["channels"])], ensure_ascii=False).encode()).hexdigest()[:6]
         used[key] = used.get(key, 0) + 1
@@ -288,7 +298,7 @@ def finalize(d, meta, cfg, channels, today):
     if until and not has_date(find_dates(join(b["valid_ev"])), until):
         until = None
     fee = d["foreign_fee"]
-    fee_ok = fee["rate"] is not None and bool(has_rate(join(fee["ev"]), fee["rate"]))
+    fee_ok = fee["rate"] is not None and all(has_rate(join(fee["ev"]), x) for x in (fee.get("parts") or [fee["rate"]])) and abs(sum(fee.get("parts") or [fee["rate"]]) - fee["rate"]) < 1e-9
     pts = d["points"]
     return {
         "schema": 2, "card_id": cfg["id"], "name": cfg["name"], "last_verified": today, "last_changed": today,

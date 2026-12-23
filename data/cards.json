@@ -78,6 +78,12 @@
           "url": "https://www.taishinbank.com.tw/TSB/about-taishin/taishin-article/TSBankGridPage-000422/",
           "type": "points",
           "must": "1元"
+        },
+        {
+          "url": "https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260708095300794/index.html",
+          "type": "benefits",
+          "must": "Chill刷",
+          "optional": true
         }
       ]
     },
@@ -108,7 +114,8 @@
           "url": "https://www.ctbcbank.com/content/twrbo/zh_tw/cc_index/cc_feedback/cc_nofeedback.html",
           "type": "exclusions",
           "must": "不回饋",
-          "render": true
+          "render": true,
+          "optional": true
         }
       ]
     },

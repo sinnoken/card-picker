@@ -16,13 +16,18 @@ function table(cards, date, amount, high) {
 }
 function report(oldCards, newCards, today) {
   const later = new Date(Date.parse(today) + 14 * 864e5).toISOString().slice(0, 10);
-  const out = ["## 首選的改變", ""], rows = [];
+  const out = ["## 首選的改變", "", "「最低／最高等級」指所有卡片都在該等級，且未勾選任何條件。", ""], rows = [], seen = new Map();
   for (const [date, label] of [[today, "今天"], [later, later]])
     for (const amount of [1000, 10000])
       for (const high of [false, true]) {
         const a = table(oldCards, date, amount, high), b = table(newCards, date, amount, high);
-        for (const k in b) if (a[k] !== b[k]) rows.push(`| ${k} | ${label}、${amount.toLocaleString()} 元、${high ? "最高" : "最低"}等級 | ${a[k]} | ${b[k]} |`);
+        for (const k in b) if (a[k] !== b[k]) {
+          const key = `${k}|${high}|${a[k]}|${b[k]}`;
+          if (!seen.has(key)) seen.set(key, { k, high, a: a[k], b: b[k], when: new Set() });
+          seen.get(key).when.add(`${label}、${amount.toLocaleString()} 元`);
+        }
       }
+  for (const x of seen.values()) rows.push(`| ${x.k} | ${x.high ? "最高" : "最低"}等級${x.when.size === 4 ? "" : "，" + [...x.when].join("；")} | ${x.a} | ${x.b} |`);
   if (!rows.length) return out.concat("沒有改變。").join("\n");
   return out.concat("| 消費 | 情境 | 原本 | 現在 |", "|---|---|---|---|", rows.slice(0, 150)).join("\n");
 }
