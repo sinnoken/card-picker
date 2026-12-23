@@ -60,8 +60,6 @@ def test_missing_rate_only_downgrades_that_level():
 
 
 @pytest.mark.parametrize("change", [
-    lambda d: d["offers"][0].update(periods_ev=[]),
-    lambda d: d["offers"][0]["periods"][0].update(end="2027-03-31"),
     lambda d: d["caps"][0].update(value=500),
     lambda d: d["conditions"][0].update(ev=[]),
     lambda d: d["offers"][0].update(min_spend=999),
@@ -159,3 +157,33 @@ def test_no_issue_skips_fix_and_truncation_is_reported():
     assert run([("tool_use", "submit_card", draft()), ("tool_use", "report_issues", {"issues": []})])[1][2]["呼叫"] == 2
     with pytest.raises(RuntimeError, match="max_tokens"):
         run([("max_tokens", None, None)])
+
+
+def test_period_evidence_is_judged_per_period():
+    d = draft()
+    d["offers"][0]["periods"].append({"start": "2027-01-01", "end": "2027-06-30", "cap": "x"})
+    o = final(d)["offers"][0]
+    assert [p["ok"] for p in o["periods"]] == [True, False] and o["grades"]["L2"] == "A"
+
+
+def test_mid_period_change_needs_only_one_boundary():
+    pages = {1: PAGES[1] + "\n適用期間:2027/1/1~2027/6/30\n自2027年3月1日起調整"}
+    d = draft()
+    d["quotes"] += [{"id": "d2", "page": 1, "text": "適用期間:2027/1/1~2027/6/30\n自2027年3月1日起"}]
+    d["offers"][0].update(periods_ev=["d2"], periods=[{"start": "2027-01-01", "end": "2027-02-28", "cap": "x"}, {"start": "2027-03-01", "end": "2027-06-30", "cap": None}])
+    assert check_draft(d, pages, CH) == []
+    assert all(p["ok"] for p in final(d)["offers"][0]["periods"])
+
+
+def test_defaults_fill_only_gaps():
+    richart = next(c for c in CFG["cards"] if c["id"] == "richart")
+    card = {"conditions": [], "caps": {}, "levels": [{"id": "L1"}, {"id": "L2"}], "offers": []}
+    assert len(C.add_defaults(card, richart, "2026-12-23")) == 2
+    assert all(o.get("grade", "B") == "B" and set(o.get("grades", {"x": "B"}).values()) == {"B"} for o in card["offers"])
+    assert C.add_defaults({**card, "offers": []}, richart, "2027-01-01") == []
+    have = {"kind": "main", "plan": "Chill刷", "channels": ["netflix", "disney"], "periods": [{"start": "2026-07-01", "end": "2026-12-31"}]}
+    assert len(C.add_defaults({**card, "offers": [have]}, richart, "2026-12-23")) == 1
+
+
+def test_fee_in_words():
+    assert has_rate("以交易金額百分之0.5計算", 0.005) and has_rate("交易金額百分之零點五", 0.005) and not has_rate("百分之0.5", 0.015)

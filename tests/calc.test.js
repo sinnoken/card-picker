@@ -89,3 +89,9 @@ test("差異報告列出首選改變", () => {
   assert.match(report(c(0.02), c(0.05), "2026-12-23"), /蝦皮.*2%.*5%/);
   assert.match(report(c(0.02), c(0.02), "2026-12-23"), /沒有改變/);
 });
+test("活動回饋受上限限制；未佐證的期間降為待確認", () => {
+  const promo = { ...offer({ id: "p", kind: "promo", plan: "", periods: [P("g")] }), reward: { type: "rate", value: 0.1 }, grade: "A" };
+  near(pick([card("c", [promo], { caps: reward(500) })], shop, q({ amount: 30000 })).promos[0].total, 90 + 500);
+  const c = card("c", [offer({ periods: [{ ...P(), ok: false }] })]);
+  assert.equal(pick([c], shop, q()).pending.length, 1);
+});

@@ -1,0 +1,64 @@
+{
+  "why": "資料來自 2026-12 的工作報告；官方頁目前讀不到這一期條款",
+  "conditions": [
+    {
+      "id": "linepay-coupon",
+      "text": "已領取 LINE Pay 加碼券，並設定台新帳戶扣繳"
+    }
+  ],
+  "offers": [
+    {
+      "kind": "main",
+      "plan": "Chill刷",
+      "channels": [
+        "netflix",
+        "disney"
+      ],
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.05
+      },
+      "pay": "直接刷卡訂閱",
+      "periods": [
+        {
+          "start": "2026-07-08",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "限官網直接訂閱。",
+      "note": "2026 年這一期到 12/31。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3"
+    },
+    {
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "linepay"
+      ],
+      "reward": {
+        "type": "rate",
+        "value": 0.015
+      },
+      "pay": "LINE Pay 綁定本卡",
+      "needs": [
+        "linepay-coupon"
+      ],
+      "cap": {
+        "type": "reward",
+        "value": 500,
+        "period": "每月"
+      },
+      "periods": [
+        {
+          "start": "2026-10-01",
+          "end": "2026-12-31",
+          "cap": null
+        }
+      ],
+      "exclusions": "",
+      "note": "領券後加碼 1.5%，每月上限 500 點。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3"
+    }
+  ]
+}

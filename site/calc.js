@@ -72,7 +72,8 @@
       const missing = (o.needs || []).filter((n) => !met[n]).map((n) => (card.conditions.find((c) => c.id === n) || {}).text || n);
       if (o.kind === "promo") { promos.push({ offer: o, period: p, missing }); continue; }
       const rate = o.rates[level];
-      const grade = o.grades[level] === "A" && o.weak_channels.includes(via) ? "B" : o.grades[level];
+      let grade = o.grades[level] === "A" && o.weak_channels.includes(via) ? "B" : o.grades[level];
+      if (grade === "A" && p.ok === false) grade = "B";
       if (s.locked ? !(o.lock_in && o.plan === s.locked) : false) continue;
       if (rate == null || grade === "C") { out.unknown.push(o); continue; }
       const x = option(o, rate, roomFor(p.cap && card.caps[p.cap], p.cap, rate, base, s), grade,
@@ -89,8 +90,12 @@
     out.best = sure[0] || out.options[0];
     out.pending = out.options.find((x) => x.grade !== "A" && x !== out.best && x.net - out.best.net >= 1);
     out.gated = out.gated.filter((x) => x.net - out.best.net >= 1);
-    const value = ({ reward: r }) => (r.type === "fixed" ? r.value : Math.min(q.amount * r.value, r.max || Infinity));
-    out.promos = promos.map((p) => ({ card, ...p, total: out.best.net + value(p.offer) }));
+    const value = ({ offer: { reward: r }, period: p }) => {
+      const cap = p.cap && card.caps[p.cap];
+      const left = cap && cap.type === "reward" ? Math.max(0, cap.value - ((s.used || {})[p.cap] || 0)) : Infinity;
+      return Math.min(r.type === "fixed" ? r.value : q.amount * r.value, r.max || Infinity, left);
+    };
+    out.promos = promos.map((p) => ({ card, ...p, total: out.best.net + value(p) }));
     return out;
   }
 

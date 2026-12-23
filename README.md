@@ -45,6 +45,7 @@ GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金
 |---|---|
 | `data/cards/*.json` | 各卡權益與原文證據 |
 | `data/cards.json` | 追蹤的卡片與必讀官方頁。`render` 表示要用瀏覽器開啟，`manual` 表示需人工維護 |
+| `data/defaults/*.json` | 官方頁讀不到時的預設資料，一律標為待確認；官方頁有寫就不採用 |
 | `data/channels.json` | 通路清單與別名。id 不要改，只改名稱；新增通路後要重新查證 |
 | `prompts/` | 抽取與複查的提示詞 |
 | `site/calc.js` | 計算與排序規則 |

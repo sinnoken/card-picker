@@ -44,7 +44,8 @@ def render(url):
             except Exception:
                 pass  # 有些頁面會持續連線，內容仍可能已載入
             tab.wait_for_timeout(2000)
-            return tab.url, "text/html; charset=utf-8", tab.content().encode()
+            frames = [f.content() for f in tab.frames[1:] if urlparse(f.url).netloc == urlparse(tab.url).netloc]
+            return tab.url, "text/html; charset=utf-8", (tab.content() + "\n".join(frames)).encode()
         finally:
             browser.close()
 
