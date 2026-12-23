@@ -16,12 +16,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 .btn.main{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:500}.btn:disabled{opacity:.5;cursor:default}
 select,input{height:40px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0;max-width:100%}
 #place{width:100%;font-weight:500}
-.row{border-bottom:1px solid var(--line);padding:7px 0}.top{display:flex;align-items:center;gap:10px}.top>span{flex:1}.top>select{width:128px;flex:none}
+.row{border-bottom:1px solid var(--line);padding:7px 0}.link{border:0;background:none;padding:4px;color:var(--act);text-decoration:underline;text-underline-offset:3px}
+.top{display:flex;align-items:center;gap:10px}.top>span{flex:1}
 .dot{color:var(--act);font-size:var(--s);margin-left:6px}
-select.yes{background:var(--yes);color:var(--yes-i)}select.no{background:var(--no);color:var(--no-i)}select.some{background:var(--some);color:var(--some-i)}
-.more{display:grid;gap:8px;padding:8px 0 6px}.more label{display:grid;gap:3px}.pair{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px}
-.banks{display:flex;flex-wrap:wrap;gap:6px}.banks button{min-height:36px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:var(--s)}
-.banks .yes{background:var(--yes);color:var(--yes-i)}.banks .no{background:var(--no);color:var(--no-i)}
+.btn.yes.on{background:var(--yes);color:var(--yes-i);border-color:currentColor;font-weight:700}.btn.no.on{background:var(--no);color:var(--no-i);border-color:currentColor;font-weight:700}
+.row{display:grid;gap:8px;padding:9px 0}.row input:not([type]){width:100%}.row p{margin:0}.sub{display:grid;gap:8px}
+.banks{display:flex;flex-wrap:wrap;gap:6px}.banks .on{background:var(--yes);color:var(--yes-i);border-color:currentColor}.check{display:flex;gap:8px;align-items:center}.check input{width:18px;height:18px;accent-color:var(--act)}
 .bar{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom))}.bar>div{max-width:720px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar span{flex:1;min-width:120px}@media(max-width:480px){.bar span{flex-basis:100%}.bar .btn{flex:1;text-align:center;padding:6px 8px}}
 textarea{width:100%;height:120px;font:var(--s)/1.5 ui-monospace,monospace;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
 </style>
@@ -30,7 +30,7 @@ textarea{width:100%;height:120px;font:var(--s)/1.5 ui-monospace,monospace;color:
 <main>
 <header><h1>通路收哪些支付</h1><a href="./">回選卡頁</a></header>
 <select id="place" aria-label="通路"></select>
-<p class="soft">只填你確定的；沒把握就留「未確認」，選卡頁會照舊詢問。草稿存在這個瀏覽器。</p>
+<p class="soft">只按你確定的，再按一次可取消。沒按的，選卡頁會照舊詢問。</p>
 <div id="import"></div>
 <div id="rows"></div>
 <details><summary>怎麼送出</summary>
@@ -55,6 +55,7 @@ for(const k in draft)if(same(draft[k],base(...k.split("."))))delete draft[k]; //
 function clean(x){
   if(!x)return null;
   const out={accept:x.accept},b=x.banks;
+  if(x.accept==="some"&&!x.note&&!b)return null; // 沒有備註的未確認，等於沒填
   if(b&&(b.ok.length||b.no.length||b.rest!=="yes"))out.banks={ok:b.ok,no:b.no,rest:b.rest};
   for(const k of ["note","source","source_url","checked"])if(x[k])out[k]=x[k];
   return out;
@@ -71,55 +72,58 @@ function build(){
   const line=(v)=>JSON.stringify(v,null,1).replace(/\n\s*/g," ").replace(/([[{]) /g,"$1").replace(/ ([\]}])/g,"$1");
   return "{\n"+Object.entries(out).map(([c,v])=>`  "${c}": {\n`+Object.entries(v).map(([p,x])=>`    "${p}": ${line(x)}`).join(",\n")+"\n  }").join(",\n")+"\n}\n";
 }
-// 送出前先擋下網站檢查不會通過的內容
-function problems(){
-  const name=(k)=>{const [c,p]=k.split(".");return DATA.channels.find(x=>x.id===c).name+" "+DATA.payments.find(x=>x.id===p).name},out=[];
-  for(const [k,x] of Object.entries(draft))if(x){
-    if(x.accept==="some"&&!x.note&&!x.banks)out.push(name(k)+"：要寫明限制");
-    if(["official","media"].includes(x.source)&&!/^https:\/\//.test(x.source_url||""))out.push(name(k)+"：缺來源網址");
-  }
-  return out;
-}
 function status(){
-  const n=Object.keys(draft).length,bad=problems();
-  $("count").textContent=bad.length?`請補：${bad[0]}${bad.length>1?`（共 ${bad.length} 項）`:""}`:n?`改了 ${n} 項`:"沒有修改";
-  $("copy").disabled=!n||!!bad.length;$("undo").disabled=!n;$("json").value=build();
+  const n=Object.keys(draft).length;
+  $("count").textContent=n?`改了 ${n} 項`:"沒有修改";$("copy").disabled=$("undo").disabled=!n;$("json").value=build();
 }
-const field=(text,node)=>el("label",{},el("span",{className:"soft",textContent:text}),node);
-const pick=(items,value,on)=>{const s=el("select",{},...items.map(([v,t])=>el("option",{value:v,textContent:t})));s.value=value;s.onchange=()=>on(s.value);return s};
+const btn=(text,on,onclick,cls="btn")=>{const b=el("button",{type:"button",className:cls+(on?" on":""),textContent:text,onclick});b.setAttribute("aria-pressed",on);return b};
+const COMMON=["card","applepay","googlepay","linepay","jkopay","pxpayplus","easywallet"];
 
-function row(p){
-  const x=get(place,p.id),touched=place+"."+p.id in draft;
-  const st=pick([["","未確認"],["yes","可用"],["some","部分可用"],["no","不可用"]],x?x.accept:"",(v)=>set(p.id,v?{source:"self",...x,accept:v,checked:today,...(x&&x.source==="rule"?{source:"self"}:{})}:null));
-  st.className=x?x.accept:"";st.id="st-"+p.id;st.setAttribute("aria-label",p.name);
-  const box=el("div",{className:"row"},el("div",{className:"top"},el("span",{},p.name,touched?el("b",{className:"dot",textContent:"已改"}):""),st));
-  if(!x)return box;
-  const edit=(o,redraw)=>set(p.id,{...get(place,p.id),...o,checked:today},redraw);
-  const text=(k,ph)=>{const i=el("input",{value:x[k]||"",placeholder:ph,type:k==="source_url"?"url":"text"});i.oninput=()=>edit({[k]:i.value.trim()},false);return i};
-  const more=el("div",{className:"more"});
-  if(x.accept!=="no"){
-    const b=x.banks||{ok:[],no:[],rest:"yes"},put=(o)=>edit({banks:{...b,...o}});
-    const banks=el("div",{className:"banks"},...DATA.banks.map((name,i)=>{
-      const s=b.ok.includes(name)?"yes":b.no.includes(name)?"no":"";
-      if(i>=DATA.mine&&!s&&!open.has(p.id))return "";
-      const n=el("button",{type:"button",className:s,textContent:({yes:"✓ ",no:"✕ "}[s]||"")+name});n.setAttribute("aria-label",`${name}：${{yes:"可用",no:"不可用"}[s]||"未指定"}`);
-      n.onclick=()=>put({ok:b.ok.filter(y=>y!==name).concat(s===""?name:[]),no:b.no.filter(y=>y!==name).concat(s==="yes"?name:[])});return n}),
-      open.has(p.id)?"":el("button",{type:"button",textContent:"其他銀行…",onclick:()=>{open.add(p.id);render(p.id)}}));
-    more.append(field("沒點名的銀行",pick([["yes","可用（不限銀行）"],["no","不可用"],["unknown","未確認"]],b.rest,(v)=>put({rest:v}))),
-      el("div",{},el("span",{className:"soft",textContent:"點名銀行：點一下可用 ✓，再點不可用 ✕，再點取消"}),banks));
-  }
-  more.append(field(x.accept==="some"?"限制（必填）":"備註",text("note","例如：只限 App、只限商城賣家")));
-  more.append(el("div",{className:"pair"},field("依據",pick([["self","親自確認"],["official","官方網頁"],["media","媒體整理"],...(x.source==="rule"?[["rule","推定"]]:[])],x.source,(v)=>edit({source:v}))),field("來源網址",text("source_url","https://"))));
-  more.append(el("span",{className:"soft",textContent:`確認日期 ${x.checked}`}));
-  // 已上線的資料收合，改過的展開
-  const d=el("details",{open:touched||shown.has(p.id)},el("summary",{className:"soft",textContent:[x.banks?"有銀行限制":"",x.note||"",{self:"親自確認",official:"官方",media:"媒體整理",rule:"推定"}[x.source]].filter(Boolean).join("・")}),more);
-  d.ontoggle=()=>d.open?shown.add(p.id):shown.delete(p.id);
-  box.append(d);return box;
+// 按「可用」或「不可用」；再按一次取消，回到未確認。狀態改變代表你親自確認，不沿用舊來源
+function mark(p,v){
+  const x=get(place,p),note=x&&x.note;
+  if(x&&x.accept===v)return set(p,note?{accept:"some",note,source:"self",checked:today}:null);
+  set(p,{accept:v,note,source:"self",checked:today});
 }
-const open=new Set(),shown=new Set();
+// 銀行：只有超商會分；勾選的能用，沒勾的預設再問一次
+function bankBox(p,x,edit){
+  const b=x.banks,cvs=DATA.channels.find(c=>c.id===place).cat==="cvs";
+  if(x.accept==="no"||(!cvs&&!b))return null;
+  const mine=DATA.banks.slice(0,DATA.mine),can=(n)=>b.ok.includes(n)||(b.rest==="yes"&&!b.no.includes(n));
+  const toggle=(n)=>{const ok=can(n)?b.ok.filter(y=>y!==n):b.ok.concat(n);edit({banks:{ok,no:can(n)&&b.rest==="yes"?b.no.concat(n):b.no.filter(y=>y!==n),rest:b.rest}})};
+  const box=el("div",{className:"banks"},btn("所有銀行",!b,()=>edit({banks:null})),btn("只有部分銀行",!!b,()=>b||edit({banks:{ok:[],no:[],rest:"unknown"}})));
+  if(!b)return box;
+  const all=el("input",{type:"checkbox",checked:b.rest==="no"});all.onchange=()=>edit({banks:{...b,rest:all.checked?"no":"unknown"}});
+  return el("div",{className:"sub"},box,el("div",{className:"banks"},...mine.map(n=>btn((can(n)?"✓ ":"")+n,can(n),()=>toggle(n)))),b.rest==="yes"?null:el("label",{className:"check"},all,"沒勾的都不能用"));
+}
+function row(p){
+  const x=get(place,p.id),touched=place+"."+p.id in draft,edit=(o,redraw)=>set(p.id,{...get(place,p.id),...o,checked:today},redraw);
+  const box=el("div",{className:"row"},el("div",{className:"top"},el("span",{},p.name,touched?el("b",{className:"dot",textContent:"已改"}):""),
+    btn("可用",!!x&&x.accept==="yes",()=>mark(p.id,"yes"),"btn yes"),btn("不可用",!!x&&x.accept==="no",()=>mark(p.id,"no"),"btn no")));
+  box.id="row-"+p.id;box.setAttribute("role","group");box.setAttribute("aria-label",p.name);
+  if(!x)return box;
+  // 已上線的資料平常只顯示一行摘要，按「修改」或改過才展開
+  const src=x.source_url?el("a",{href:x.source_url,target:"_blank",rel:"noopener noreferrer",textContent:({official:"官方",media:"媒體整理"}[x.source]||"")+"來源"}):"";
+  if(!touched&&!opened.has(place+p.id)){
+    const b=x.banks,mine=DATA.banks.slice(0,DATA.mine);
+    const text=[b&&x.accept!=="no"?`只有 ${mine.filter(n=>b.ok.includes(n)).join("、")||"其他銀行"} 可用`:"",x.accept==="some"?"未確認":"",x.note].filter(Boolean).join("；");
+    box.append(el("p",{className:"soft"},text?text+"　":"",src," ",el("button",{type:"button",className:"link",textContent:"修改",onclick:()=>{opened.add(place+p.id);render()}})));
+    return box;
+  }
+  const banks=bankBox(p.id,x,edit);if(banks)box.append(banks);
+  const note=el("input",{value:x.note||"",placeholder:"有限制可以寫，例如只限 App（選填）","aria-label":"備註"});note.setAttribute("aria-label",p.name+" 備註");
+  note.oninput=()=>edit({note:note.value.trim()},false);
+  box.append(note);
+  if(x.accept==="some")box.append(el("p",{className:"soft",textContent:"未確認，選卡頁會附上這句備註再問你。"}));
+  if(src)box.append(el("p",{className:"soft"},src,"　"+x.checked));
+  return box;
+}
+const opened=new Set();let more=false; // 是否展開少用的支付
 function render(focus){
-  $("rows").replaceChildren(...DATA.payments.map(row));status();
-  if(focus&&$("st-"+focus))$("st-"+focus).focus({preventScroll:true});
+  const main=DATA.payments.filter(p=>COMMON.includes(p.id)||get(place,p.id)),rest=DATA.payments.filter(p=>!main.includes(p));
+  const at=focus&&document.activeElement&&document.activeElement.textContent.replace("✓ ","");
+  $("rows").replaceChildren(...main.map(row),...(more?rest.map(row):rest.length?[btn(`其他 ${rest.length} 種支付`,false,()=>{more=true;render()})]:[]));status();
+  if(focus){const b=[...$("row-"+focus).querySelectorAll("button")].find(y=>y.textContent.replace("✓ ","")===at);if(b)b.focus({preventScroll:true})}
 }
 // 在選卡頁按過「可用／不能用」的結果，可以一次帶進來
 function fromPicker(){
@@ -142,7 +146,7 @@ function fromPicker(){
     place=keep;$("import").replaceChildren();render()}}):"");
 }
 $("place").append(...DATA.categories.map(k=>el("optgroup",{label:k.name},...DATA.channels.filter(c=>c.cat===k.id).map(c=>el("option",{value:c.id,textContent:c.name})))));
-$("place").onchange=()=>{place=$("place").value;open.clear();shown.clear();render()};
+$("place").onchange=()=>{place=$("place").value;render()};
 $("undo").onclick=()=>{if(confirm("捨棄所有還沒送出的修改？")){draft={};try{localStorage.removeItem(KEY)}catch{}render();fromPicker()}};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(build());$("count").textContent="已複製，請到 GitHub 全選後貼上"}catch{$("json").closest("details").open=true;$("json").select();$("count").textContent="無法自動複製，請手動複製下方內容"}};
 render();fromPicker();

@@ -61,7 +61,7 @@ GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金
   "linepay": {"accept": "yes", "banks": {"ok": ["中信", "台新"], "no": [], "rest": "no"}, "note": "", "source": "official", "source_url": "https://…", "checked": "2026-12-23"}
 }
 ```
-- `accept`：`yes` 可用、`no` 不可用、`some` 部分可用（只限 App、部分賣家等，限制寫在 `note`，網站會先詢問）。沒確認過就不要列。
+- `accept`：`yes` 可用、`no` 不可用、`some` 還沒確認但有線索（寫在 `note`，網站會附上並詢問）。完全不知道就不要列。
 - `banks`：發卡銀行限制，省略代表不限。`ok`、`no` 是點名的銀行，`rest` 是其餘銀行：`yes`、`no` 或 `unknown`。
 - `source`：`official` 官方、`media` 媒體整理、`self` 親自確認、`rule` 只用於排除。
 - 同一通路的不同賣場若付款規則經常不同，另立一個通路，不要塞進 `note`。
