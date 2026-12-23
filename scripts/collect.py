@@ -160,7 +160,7 @@ def main(argv):
     import anthropic
     client = make_client()
     today = datetime.now(TAIPEI).date().isoformat()
-    report, ok = [f"# 權益更新 {today}", "", "合併前請抽查來源連結。查證失敗的卡片保留舊資料。"], 0
+    report, ok = [f"# 權益更新 {today}", "", f"模型：{MODEL}。合併前請抽查來源連結。查證失敗的卡片保留舊資料。"], 0
     for cfg in config["cards"]:
         if argv and cfg["id"] not in argv:
             continue

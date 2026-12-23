@@ -8,6 +8,11 @@ on:
       cards:
         description: "卡片 id，用空格分隔（例如 cube richart）；填 all 查全部 8 張，費用較高"
         required: true
+      model:
+        description: "模型；選 haiku 時視為測試，會開成草稿 PR"
+        type: choice
+        options: [預設, claude-haiku-5-5]
+        default: 預設
 
 permissions:
   contents: write
@@ -35,7 +40,7 @@ jobs:
           ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
-          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          CLAUDE_MODEL: ${{ inputs.model != '預設' && inputs.model || vars.CLAUDE_MODEL }}
           CARDS: ${{ inputs.cards }}
         run: |
           read -ra ids <<< "$CARDS"
@@ -45,6 +50,7 @@ jobs:
       - name: 開 PR
         env:
           GH_TOKEN: ${{ github.token }}
+          TEST_MODEL: ${{ inputs.model != '預設' && inputs.model || '' }}
         run: |
           if [ -z "$(git status --porcelain data/cards)" ]; then echo "沒有變動"; exit 0; fi
           branch="update/$(TZ=Asia/Taipei date +%Y-%m-%d)-${GITHUB_RUN_ID}"
@@ -54,4 +60,7 @@ jobs:
           git add data/cards
           git commit -m "更新信用卡權益資料"
           git push -u origin "$branch"
-          gh pr create --title "權益更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" --body-file report.md --base "$GITHUB_REF_NAME" --head "$branch"
+          extra=()
+          title="權益更新 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+          if [ -n "$TEST_MODEL" ]; then extra=(--draft); title="[測試，勿合併] $TEST_MODEL"; fi
+          gh pr create "${extra[@]}" --title "$title" --body-file report.md --base "$GITHUB_REF_NAME" --head "$branch"
