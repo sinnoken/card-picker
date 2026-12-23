@@ -7,11 +7,25 @@
 ## 設定（約五個步驟）
 1. 建立 GitHub repo，把這個資料夾的內容推到 `main`。免費方案的 Pages 需要公開 repo，網站任何人都看得到。
 2. **Settings → Pages → Source** 選 **GitHub Actions**。
-3. **Settings → Secrets and variables → Actions** 新增 secret `ANTHROPIC_API_KEY`。金鑰不要寫進任何檔案。
+3. 設定免金鑰登入（見下節）。
 4. **Settings → Actions → General** 勾選 **Allow GitHub Actions to create and approve pull requests**。
 5. **Actions → 發布網頁 → Run workflow**，網站就會上線。
 
-建議在 Claude Console 為這把金鑰設定每月花費上限。
+## 免金鑰登入 Claude API
+GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金鑰。用量仍由 Claude Console 的 API 帳戶付費，建議設定每月花費上限。
+
+1. 在 Claude Console 開啟 **連接至 Claude API → CI 管線 → GitHub Actions**。
+2. 規則的 subject 填 `repo:sinnoken@12607544/card-picker@1507976432:ref:refs/heads/main`。2026/7/15 後建立的 repo 會帶數字 ID，少了就會被拒絕。audience 填 `https://api.anthropic.com`。
+3. 在 **Settings → Secrets and variables → Actions → Variables** 新增以下變數（不是密鑰，可用一般變數）：
+
+| 變數 | 值 |
+|---|---|
+| `ANTHROPIC_FEDERATION_RULE_ID` | `fdrl_` 開頭 |
+| `ANTHROPIC_ORGANIZATION_ID` | 組織 ID（UUID） |
+| `ANTHROPIC_SERVICE_ACCOUNT_ID` | `svac_` 開頭 |
+| `ANTHROPIC_WORKSPACE_ID` | `wrkspc_` 開頭；規則涵蓋多個工作區時才需要 |
+
+本機執行 `scripts/collect.py` 時，改用環境變數 `ANTHROPIC_API_KEY`。
 
 ## 每次更新
 - 排程在台灣時間每月 1、20 日 09:17 執行，也可到 **Actions → 查證權益 → Run workflow** 手動執行。
