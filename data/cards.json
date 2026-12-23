@@ -35,7 +35,7 @@
           "render": true
         },
         {
-          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12", "optional": true,
           "type": "promo",
           "must": "酷澎",
           "render": true
@@ -160,7 +160,7 @@
           "must": "BT21"
         },
         {
-          "url": "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc",
+          "url": "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc", "optional": true,
           "type": "promo",
           "must": "優惠自由選"
         },

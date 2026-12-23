@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install -q -r requirements.txt playwright
+      - run: pip install -q -r requirements.txt playwright pytest
       - run: python -m playwright install --with-deps chromium-headless-shell > /dev/null
       - run: cp -r data/cards /tmp/old-cards
       - name: 查證
@@ -48,15 +48,32 @@ jobs:
           read -ra ids <<< "$CARDS"
           python scripts/collect.py "${ids[@]}"
       - run: python scripts/build.py
+      - name: 測試新資料能否發布
+        run: |
+          ok=1
+          python -m pytest -q > test.log 2>&1 || ok=0
+          node --test --test-reporter=tap tests/calc.test.js >> test.log 2>&1 || ok=0
+          OK=$ok python - <<'PY'
+          import os, re
+          from pathlib import Path
+          log = Path("test.log").read_text("utf-8", "replace").replace("@", "＠").replace("`", "'")
+          bad = [x.strip()[:200] for x in log.splitlines() if re.match(r"FAILED|ERROR|E  |not ok|\s+error:", x)][:20]
+          text = "發布前測試：全部通過。" if os.environ["OK"] == "1" else "\n".join(
+              ["**⚠️ 先不要合併：新資料沒有通過發布前測試，合併後網站不會更新。**", "", "```", *bad, "```"])
+          Path("test.md").write_text(text + "\n", "utf-8")
+          print(text)
+          PY
       - name: 比較首選
         run: |
           node scripts/diff.js /tmp/old-cards data/cards > diff.md
           python - <<'PY'
           from pathlib import Path
           r = Path("report.md")
-          r.write_text(r.read_text("utf-8").replace("<!--DIFF-->", Path("diff.md").read_text("utf-8"))[:60000], "utf-8")
+          r.write_text(r.read_text("utf-8").replace("<!--DIFF-->", Path("test.md").read_text("utf-8") + "\n" + Path("diff.md").read_text("utf-8"))[:60000], "utf-8")
           PY
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 顯示報告
+        if: always() # 全部查證失敗時也看得到原因
+        run: if [ -f report.md ]; then cat report.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: 開 PR
         env:
           GH_TOKEN: ${{ github.token }}

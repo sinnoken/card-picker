@@ -5,3 +5,5 @@ __pycache__/
 .env
 pages/
 diff.md
+test.log
+test.md

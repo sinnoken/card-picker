@@ -1,0 +1,17 @@
+# 給 AI 的維護說明
+專案目的、資料流程、排名規則與檔案格式見 README.md；這裡只列容易漏掉的約定。
+
+1. 使用者非工程背景，用繁體中文回覆。不導入框架、打包工具、資料庫或 TypeScript；不改 `data/cards` 的結構；條件與方案不做到期管理。
+2. 動手前先 `git pull`：使用者會直接在 GitHub 更新 `data/accepts.json`。
+3. 改完必跑 `python -m pytest -q && node --test tests/calc.test.js`，確認通過才推送。任何測試失敗時網站不會更新。
+4. 不要自行執行 `scripts/collect.py` 或「查證權益」workflow，會花使用者的 API 費用；`fetch.py`、`build.py` 免費。
+5. 模型草稿格式是 `validate.py` 的 `DRAFT`；定稿格式由 `finalize` 產生。`data/defaults/` 與 `ipasstitanium.json` 是手寫的定稿，格式變動時要一起改。
+6. 最終評級＝存檔評級，再由 `calc.js` 依 `weak_channels`、`periods[].ok`、逾期、付款方式未寫明降級，兩邊都要看。改評級或提示詞不影響已存檔的卡，重新查證才生效。
+7. `calc.js` 由網頁、測試與 `diff.js` 共用，不放畫面邏輯。
+8. 預設等級由 `defaultLevel` 比對等級文字（扣繳、自扣、電子帳單）；`cards.json` 的 `default_plan` 要與方案名完全相同。銀行改用詞時會由測試擋下。
+9. 新增卡片：`cards.json`（`bank` 要在 `payments.json` 的 `banks`；有期限的活動頁加 `optional`），顏色在 `index.html` 的 `COLORS`。
+10. 新增支付：`payments.json`。別名若出現在現有卡的 `pay_text` 或 `exclusions`，要補該筆的 `pay.ok` 或 `pay.no`，否則建置失敗。`class` 的行為在 `calc.js` 的 `accepts`、`payOptions`；編輯頁常用清單在 `edit.html` 的 `COMMON`。
+11. 新增通路：`channels.json`，`id` 定了就不改。重新查證前，各卡會顯示「尚未查證這個通路」。
+12. 頁面文字一律用 `textContent`，不用 `innerHTML`。
+13. `tests/test_ui.py` 會比對文案、選擇器（`.card`、`.nm`、`.rate`）、最小字級 15px 與 320px 寬不橫捲。改顯示時同步改測試，操作測試用檔內的假資料。
+14. `build.py` 靠 `/*__CALC__*/` 與 `/*__DATA__*/null` 嵌入內容；`const DATA=…;</script>` 要留在同一行。

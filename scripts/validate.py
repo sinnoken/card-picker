@@ -324,7 +324,7 @@ def finalize(d, meta, cfg, channels, today):
             out["reward"] = {k: v for k, v in rw.items() if k != "ev"}
             if not ok:
                 why.append("回饋金額沒有引文佐證")
-            out["grade"] = "B" if why or weak else "A"
+            out["grade"] = "B" if why or weak or undated else "A"
         out["weak_channels"], out["why"] = weak, list(dict.fromkeys(why + undated))
         out["evidence"] = list(dict.fromkeys(quotes[e] for e in own + o["periods_ev"] + o["limits_ev"] + o["pay_ev"] + (o["fee"]["ev"] if "fee" in o else [])))
         key = hashlib.sha1(json.dumps([o["kind"], o["plan"], sorted(o["channels"])] + ([] if "card" in pay["ok"] else [sorted(pay["ok"])]), ensure_ascii=False).encode()).hexdigest()[:6]
@@ -336,9 +336,6 @@ def finalize(d, meta, cfg, channels, today):
     base_grades = {r["level"]: grade_rate(r)[0] for r in b["rates"]}
     if b["excludes"] and not b["excludes_ev"]:
         base_grades = {k: "B" if v == "A" else v for k, v in base_grades.items()}
-    until = b["valid_until"]
-    if until and not has_date(find_dates(join(b["valid_ev"])), until):
-        until = None
     fee = d["foreign_fee"]
     fee_ok = fee["rate"] is not None and all(has_rate(join(fee["ev"]), x) for x in (fee.get("parts") or [fee["rate"]])) and abs(sum(fee.get("parts") or [fee["rate"]]) - fee["rate"]) < 1e-9
     pts = d["points"]
@@ -350,7 +347,7 @@ def finalize(d, meta, cfg, channels, today):
         "caps": {k: {x: v[x] for x in ("type", "value", "period")} for k, v in caps.items()},
         "base": {"rates": {r["level"]: r["rate"] or 0 for r in b["rates"]}, "grades": base_grades, "excludes": b["excludes"],
                  "pay": {"ok": ["card"], "no": b.get("pay_no", []), "rest": "unknown"},
-                 "min_spend": b.get("min_spend", 0), "valid_until": until, "source_url": link([e for r in b["rates"] for e in r["ev"]]),
+                 "min_spend": b.get("min_spend", 0), "valid_until": b["valid_until"], "source_url": link([e for r in b["rates"] for e in r["ev"]]),
                  "evidence": [quotes[e] for e in dict.fromkeys([e for r in b["rates"] for e in r["ev"]] + b["excludes_ev"])]},
         "foreign_fee": {"rate": fee["rate"] if fee_ok else max(fee["rate"] or 0, 0.015), "grade": "A" if fee_ok else "C",
                         "note": fee["note"] if fee_ok else "假設值", "source_url": link(fee["ev"]) or cfg["pages"][0]["url"]},

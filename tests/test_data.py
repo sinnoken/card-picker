@@ -268,3 +268,18 @@ def test_accepts_file():
     assert check_accepts({"momo": {"linepay": x}}, CH, CFG) == []
     for change in ({"accept": True}, {"source": "media"}, {"accept": "some"}, {"checked": "今天"}, {"banks": {"ok": ["中信"], "no": ["中信"], "rest": "no"}}, {"foo": 1}):
         assert len(check_accepts({"momo": {"linepay": {**x, **change}}}, CH, CFG)) == 1, change
+
+
+def test_unproven_expiry_is_kept():
+    """訖日查不到引文時仍要保留，否則會變成永不過期。"""
+    d = draft()
+    d["base"]["valid_until"], d["base"]["valid_ev"] = "2026-12-31", []
+    assert final(d)["base"]["valid_until"] == "2026-12-31"
+
+
+def test_promo_without_dated_evidence_is_unconfirmed():
+    d = draft()
+    o = d["offers"][0]
+    o.update(rates=[], kind="promo", plan="", reward={"type": "rate", "value": 0.03, "ev": o["channels_ev"]}, periods_ev=[])
+    p = final(d)["offers"][0]
+    assert p["periods"][0]["ok"] is False and p["grade"] == "B"
