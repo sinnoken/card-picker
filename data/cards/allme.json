@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "card_id": "allme",
+  "name": "中國信託 ALL ME 卡",
+  "queried_at": "2026-12-23",
+  "levels": [
+    {
+      "id": "L1",
+      "label": "不分級",
+      "how": "持卡即適用"
+    }
+  ],
+  "foreign_fee": {
+    "rate": 0.015,
+    "status": "A",
+    "source_url": "https://service.ctbcbank.com/FAQ/Page01?kmid=4724",
+    "note": "國際組織手續費 1% 加中信 0.5%。國外實體面對面消費回饋 2.2%（含基本 1%），國外網路交易僅 1%。"
+  },
+  "points": {
+    "name": "ALL ME點",
+    "ntd_per_point": 1,
+    "status": "A",
+    "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/notice.html",
+    "note": "1 點價值 1 元；給點日起加 6 個月並計至月底失效。可透過 Hami Pay 或 Pi 拍錢包兌換為 Hami Point／P 幣折抵。"
+  },
+  "base": {
+    "rate": 0.01,
+    "excludes": [
+      "seven",
+      "family",
+      "hilife",
+      "okmart",
+      "pxpayplus"
+    ],
+    "status": "A",
+    "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html"
+  },
+  "offers": [
+    {
+      "id": "cvs-pi-hami-2026h2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "seven",
+        "family",
+        "hilife",
+        "okmart"
+      ],
+      "rates": {
+        "L1": 0.03
+      },
+      "pay": "以 Pi 拍錢包或 Hami Pay 掃碼支付（綁 ALL ME 卡）",
+      "pay_step": true,
+      "cap": {
+        "type": "reward",
+        "value": 300,
+        "period": "month"
+      },
+      "start": "2026-07-01",
+      "end": "2026-12-31",
+      "exclusions": "直接刷實體卡或用其他支付方式不回饋。含菸品（或商店無法排除菸品金額）的整筆不回饋。代收、服務型代售、遊戲點數卡、儲值卡、會員卡費、預購商品依商店公告。分期、儲值、繳費不回饋。",
+      "note": "超商無基本回饋，3% 全為加碼。每戶每月加碼上限 300 點，與電信／電商加碼共用，正附卡合併，依入帳日計算。請款入帳日須在 2027-01-15 前。",
+      "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html",
+      "status": "A",
+      "evidence": "四大超商為本行不回饋項目，點數回饋為加碼回饋3%。"
+    },
+    {
+      "id": "pchome-2026h2",
+      "kind": "main",
+      "plan": "",
+      "channels": [
+        "pchome"
+      ],
+      "rates": {
+        "L1": 0.03
+      },
+      "pay": "直接刷卡，或綁定 Pi 拍錢包、Hami Pay、Apple Pay、Google Pay、Samsung Pay",
+      "pay_step": false,
+      "cap": {
+        "type": "reward",
+        "value": 300,
+        "period": "month"
+      },
+      "start": "2026-07-01",
+      "end": "2026-12-31",
+      "exclusions": "分期消費不適用加碼；儲值、儲值金、繳費、電信費不回饋。",
+      "note": "官方指定為 PChome 24h 購物（另含露天市集、PChome 旅遊）。含基本 1%，加碼 2%；每戶每月加碼上限 300 點，與其他通路加碼共用。請款入帳日須在 2027-01-15 前。",
+      "source_url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/ALLME/promotions.html",
+      "status": "A",
+      "evidence": "電信/電商刷卡消費享3%，限於下表指定合作商店刷卡消費"
+    }
+  ],
+  "unconfirmed": [
+    "下一期（2027/1/1 起）的基本回饋、加碼通路、上限與不回饋項目：查證時未找到官方公告。現行權益與 115 年不回饋清單皆到 2026/12/31 止。",
+    "國外實體商店 2.2%（含基本 1%，無上限，至 2026/12/31）：可用通路沒有「國外實體」代號，未建立 offer；不可套用到海外網購或訂閱。",
+    "部分歐洲國家（含英國、挪威、冰島等）實體商店消費不回饋。",
+    "全支付：不回饋清單寫在全聯通路項下，在非全聯店家以全支付付款是否回饋未載明，本卡保守列為不回饋。",
+    "LINE Pay、街口、悠遊付、icash Pay、台灣 Pay、TWQR、乘車碼綁本卡是否計 1% 回饋：官方未載明。",
+    "保費是否回饋：ALL ME 頁面與不回饋清單均未載明。",
+    "不回饋：學費、稅款、政府規費、公用事業代扣繳、電信費、醫療費、健保費、分期、儲值、eTag、繳費平台繳費。例外：停車費限以 Pi 拍錢包 APP 內繳費享加碼回饋，但不回饋清單列有縣市路邊停車費，兩處說法不一。",
+    "通路加碼的其他指定商店（美廉社、屈臣氏、寶雅、中華電信、神腦等）不在可用通路清單，未列入。",
+    "官網首頁橫幅仍顯示 114/4/1~6/30 舊日期；本資料以注意事項所載 115/7/1～12/31 為準。"
+  ]
+}
