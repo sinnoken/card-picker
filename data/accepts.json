@@ -72,6 +72,15 @@
     "applepay": {"accept": "some", "source": "media", "source_url": "https://roo.cash/blog/coupang-article/", "checked": "2026-12-23", "note": "媒體整理有列，官方付款說明沒列"},
     "linepay": {"accept": "some", "note": "據媒體整理只限 App", "source": "media", "source_url": "https://roo.cash/blog/?p=80810", "checked": "2026-12-23"}
   },
+  "claude": {
+    "card": {"accept": "yes", "source": "self", "checked": "2026-12-23"},
+    "applepay": {"accept": "no", "source": "self", "checked": "2026-12-23"},
+    "googlepay": {"accept": "no", "source": "self", "checked": "2026-12-23"},
+    "linepay": {"accept": "no", "source": "self", "checked": "2026-12-23"},
+    "jkopay": {"accept": "no", "source": "self", "checked": "2026-12-23"},
+    "pxpayplus": {"accept": "no", "source": "self", "checked": "2026-12-23"},
+    "easywallet": {"accept": "no", "source": "self", "checked": "2026-12-23"}
+  },
   "apple": {
     "applepay": {"accept": "yes", "source": "official", "source_url": "https://support.apple.com/zh-tw/111741", "checked": "2026-12-23"},
     "jkopay": {"accept": "yes", "source": "official", "source_url": "https://support.apple.com/zh-tw/111741", "checked": "2026-12-23"},
