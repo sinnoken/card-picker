@@ -1,12 +1,14 @@
 """用 Claude API 查證各卡權益，寫入 data/cards/*.json，並產生 report.md。
 
 用法：python scripts/collect.py [卡片 id ...]    不帶參數則查全部
-環境變數：ANTHROPIC_API_KEY（必要）、CLAUDE_MODEL（選用）
+登入：GitHub Actions 用工作負載身分聯合（免金鑰）；本機用 ANTHROPIC_API_KEY。
+環境變數 CLAUDE_MODEL 可更換模型。
 """
 import json
 import os
 import re
 import sys
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from validate import ROOT, SCHEMA, load_catalog, validate_card
@@ -14,6 +16,34 @@ from validate import ROOT, SCHEMA, load_catalog, validate_card
 MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
 MAX_SEARCH, MAX_FETCH, MAX_TURNS, MAX_REJECTS = 8, 8, 14, 3
 TAIPEI = timezone(timedelta(hours=8))
+
+
+def github_token():
+    """向 GitHub 取得新的身分憑證。憑證約 5 分鐘過期且只能用一次，所以每次換發都重新取得。"""
+    req = urllib.request.Request(
+        os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=https://api.anthropic.com",
+        headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)["value"]
+
+
+def make_client():
+    import anthropic
+    env = os.environ.get
+    if not env("ANTHROPIC_FEDERATION_RULE_ID"):
+        if env("GITHUB_ACTIONS"):
+            raise SystemExit("尚未設定免金鑰登入，請依 README 在 repo 變數填入 ANTHROPIC_FEDERATION_RULE_ID 等值")
+        return anthropic.Anthropic(max_retries=4)
+    if not env("ACTIONS_ID_TOKEN_REQUEST_URL"):
+        raise SystemExit("取不到 GitHub 身分憑證，請確認 workflow 有 id-token: write 權限")
+    return anthropic.Anthropic(max_retries=4, credentials=anthropic.WorkloadIdentityCredentials(
+        identity_token_provider=github_token,
+        federation_rule_id=env("ANTHROPIC_FEDERATION_RULE_ID"),
+        organization_id=env("ANTHROPIC_ORGANIZATION_ID"),
+        service_account_id=env("ANTHROPIC_SERVICE_ACCOUNT_ID") or None,
+        workspace_id=env("ANTHROPIC_WORKSPACE_ID") or None,
+    ))
 
 
 def squash(text):
@@ -119,7 +149,7 @@ def main(argv):
     if bad := set(argv) - known:
         raise SystemExit(f"未知卡片：{', '.join(sorted(bad))}")
     import anthropic
-    client = anthropic.Anthropic(max_retries=4)
+    client = make_client()
     today = datetime.now(TAIPEI).date().isoformat()
     report, ok = [f"# 權益更新 {today}", "", "合併前請抽查來源連結。查證失敗的卡片保留舊資料。"], 0
     for cfg in config["cards"]:
@@ -130,7 +160,7 @@ def main(argv):
         report += ["", f"## {cfg['name']}"]
         try:
             card, u = collect(client, cfg, channels, today)
-        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.WorkloadIdentityError):
             raise
         except Exception as e:
             print(f"{cfg['id']} 失敗：{e}", file=sys.stderr)
