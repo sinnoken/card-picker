@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "openpossible",
   "name": "台北富邦 Open Possible 聯名卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -105,7 +99,14 @@
       "便利商店消費(含綁定該便利商店各行動支付,如 icash Pay、全盈+Pay及LINE PAY等)",
       "指定網路平台交易:包含YouTube、Spotify、TikTok、Apple媒體服務",
       "Google產品或服務(即消費明細含「Google」者"
-    ]
+    ],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -129,8 +130,6 @@
         "family"
       ],
       "exclude_channels": [],
-      "pay": "實體卡、LINE Pay、OPEN錢包、icash Pay、全家FamiPay、全盈支付、Apple Pay、Samsung Pay、Google Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "monthly-5000"
@@ -162,7 +161,23 @@
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
         "「店內消費」\n+\n「指定通路」每期帳單加碼回饋上限\nNT$600",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "openwallet",
+          "icashpay",
+          "famipay",
+          "pluspay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [],
+        "rest": "no"
+      },
+      "pay_text": "實體卡、LINE Pay、OPEN錢包、icash Pay、全家FamiPay、全盈支付、Apple Pay、Samsung Pay、Google Pay"
     },
     {
       "id": "main-dee54b-2",
@@ -173,8 +188,6 @@
         "family"
       ],
       "exclude_channels": [],
-      "pay": "實體卡、LINE Pay、OPEN錢包、icash Pay、全家FamiPay、全盈支付、Apple Pay、Samsung Pay、Google Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -203,7 +216,23 @@
         "於全台7-11及全家超商消費最高2%(1%回饋無上限+1%加碼回饋)不適用繳納代收/代售項目",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "openwallet",
+          "icashpay",
+          "famipay",
+          "pluspay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [],
+        "rest": "no"
+      },
+      "pay_text": "實體卡、LINE Pay、OPEN錢包、icash Pay、全家FamiPay、全盈支付、Apple Pay、Samsung Pay、Google Pay"
     },
     {
       "id": "main-fac70a",
@@ -215,8 +244,6 @@
         "gemini"
       ],
       "exclude_channels": [],
-      "pay": "信用卡刷卡",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "monthly-5000"
@@ -248,7 +275,15 @@
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
         "「店內消費」\n+\n「指定通路」每期帳單加碼回饋上限\nNT$600",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡刷卡"
     },
     {
       "id": "main-0fd3f5",
@@ -264,8 +299,6 @@
         "apple",
         "googleone"
       ],
-      "pay": "信用卡刷卡",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "monthly-5000"
@@ -297,7 +330,15 @@
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
         "「店內消費」\n+\n「指定通路」每期帳單加碼回饋上限\nNT$600",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡刷卡"
     },
     {
       "id": "main-08bc2a",
@@ -316,8 +357,6 @@
         "apple",
         "googleone"
       ],
-      "pay": "信用卡刷卡",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -347,7 +386,15 @@
         "指定通路 最高 2% (1%回饋無上限+ 1%加碼回饋 )",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡刷卡"
     },
     {
       "id": "main-2c4fd7",
@@ -359,8 +406,6 @@
         "apple"
       ],
       "exclude_channels": [],
-      "pay": "台灣大哥大電信帳單代付",
-      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-mobile",
@@ -395,7 +440,17 @@
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
         "「店內消費」\n+\n「指定通路」每期帳單加碼回饋上限\nNT$600",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "twmbill"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台灣大哥大電信帳單代付"
     },
     {
       "id": "main-2c4fd7-2",
@@ -407,8 +462,6 @@
         "apple"
       ],
       "exclude_channels": [],
-      "pay": "台灣大哥大電信帳單代付",
-      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-mobile"
@@ -441,7 +494,17 @@
         "店內消費 最高 2 % (1%回饋無上限+ 1%加碼回饋 )",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "twmbill"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台灣大哥大電信帳單代付"
     },
     {
       "id": "main-ef0453",
@@ -452,8 +515,6 @@
         "disney"
       ],
       "exclude_channels": [],
-      "pay": "經台灣大哥大購買或帳單收取",
-      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-store",
@@ -486,7 +547,17 @@
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)",
         "「店內消費」\n+\n「指定通路」每期帳單加碼回饋上限\nNT$600",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "twmbill"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "經台灣大哥大購買或帳單收取"
     },
     {
       "id": "main-ef0453-2",
@@ -497,8 +568,6 @@
         "disney"
       ],
       "exclude_channels": [],
-      "pay": "經台灣大哥大購買或帳單收取",
-      "pay_step": true,
       "lock_in": false,
       "needs": [
         "twm-store"
@@ -529,7 +598,17 @@
         "店內消費 最高 2 % (1%回饋無上限+ 1%加碼回饋 )",
         "當月帳單Open Possible卡新增消費,滿NT$5,000始享加碼回饋(若無則僅享1%無上限回饋)",
         "活動期間:2026/7/1~\n2026\n/12/31 (\n2026\n/8/1~2027/1/31結帳帳單適用)"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "twmbill"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "經台灣大哥大購買或帳單收取"
     },
     {
       "id": "promo-89419e",
@@ -539,8 +618,6 @@
         "apple"
       ],
       "exclude_channels": [],
-      "pay": "台灣大哥大電信帳單代收",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "dcb-register",
@@ -572,7 +649,17 @@
         "※DCB電信帳單代收適用項目: Google Play\n、\nApp Store",
         "每期台灣大哥大電信帳單新增\n代收費用達NT$250贈NT$50,最多贈10期",
         "活動二、\nDCB電信帳單代付折抵\nNT$500\n活動期間:2026/7/1~2026/12/31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "twmbill"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台灣大哥大電信帳單代收"
     }
   ],
   "unconfirmed": [

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "bt21",
   "name": "兆豐 宇宙明星 BT21 信用卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -101,8 +95,7 @@
       "L3": "A"
     },
     "excludes": [
-      "cat:cvs",
-      "pxpayplus"
+      "cat:cvs"
     ],
     "min_spend": 0,
     "valid_until": null,
@@ -110,7 +103,16 @@
     "evidence": [
       "國內消費1%回饋包含基本回饋0.3%及電子帳單加碼0.7%回饋。",
       "、便利商店(如 7-11、全家、萊爾富、OK 超商等)各型態付款(如第三方支付、電子支付等)、大全聯及全聯福利中心之消費(含PX Pay、全支付等支付工具綁定消費)。"
-    ]
+    ],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [
+        "pxpayplus"
+      ],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -134,8 +136,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "實體卡或任一付款方式",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -164,7 +164,15 @@
       "evidence": [
         "國外消費2%回饋包含基本回饋0.3%+電子帳單加碼0.7%回饋+國外消費加碼1%。",
         "指定行動支付國內最高3%國外最高4%\n活動期間:115/7/1~12/31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "yes"
+      },
+      "pay_text": "實體卡或任一付款方式"
     },
     {
       "id": "main-9739d8",
@@ -177,11 +185,8 @@
         "seven",
         "family",
         "hilife",
-        "okmart",
-        "pxpayplus"
+        "okmart"
       ],
-      "pay": "Apple Pay、Google Pay、Samsung Pay",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -213,26 +218,34 @@
         "完成所有「指定任務」之次期起,以宇宙明星BT21信用卡綁定「指定支付」新增一般消費,享加碼\n2%\n回饋(每期回饋上限NT$200)。",
         "指定行動支付國內最高3%國外最高4%\n活動期間:115/7/1~12/31",
         "活動期間正、附卡消費合併計算,每期回饋上限NT$200"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "card",
+          "pxpayplus"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "Apple Pay、Google Pay、Samsung Pay"
     },
     {
       "id": "main-350ded",
       "kind": "main",
       "plan": "",
       "channels": [
-        "linepay",
-        "jkopay",
-        "taiwanpay"
+        "domestic"
       ],
       "exclude_channels": [
         "seven",
         "family",
         "hilife",
-        "okmart",
-        "pxpayplus"
+        "okmart"
       ],
-      "pay": "LINE Pay、街口支付、台灣Pay（綁本卡）",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -264,7 +277,20 @@
         "完成所有「指定任務」之次期起,以宇宙明星BT21信用卡綁定「指定支付」新增一般消費,享加碼\n2%\n回饋(每期回饋上限NT$200)。",
         "指定行動支付國內最高3%國外最高4%\n活動期間:115/7/1~12/31",
         "活動期間正、附卡消費合併計算,每期回饋上限NT$200"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "linepay",
+          "jkopay",
+          "taiwanpay"
+        ],
+        "no": [
+          "card",
+          "pxpayplus"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "LINE Pay、街口支付、台灣Pay（綁本卡）"
     },
     {
       "id": "main-0fd3f5-2",
@@ -275,8 +301,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "Apple Pay、Google Pay、Samsung Pay、LINE Pay、街口支付、台灣Pay",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -307,7 +331,22 @@
         "國外消費2%回饋包含基本回饋0.3%+電子帳單加碼0.7%回饋+國外消費加碼1%。",
         "完成所有「指定任務」之次期起,以宇宙明星BT21信用卡綁定「指定支付」新增一般消費,享加碼\n2%\n回饋(每期回饋上限NT$200)。",
         "活動期間正、附卡消費合併計算,每期回饋上限NT$200"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "linepay",
+          "jkopay",
+          "taiwanpay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "Apple Pay、Google Pay、Samsung Pay、LINE Pay、街口支付、台灣Pay"
     },
     {
       "id": "旅遊假期-ea69d7",
@@ -318,8 +357,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "不限",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "register-freechoice",
@@ -347,7 +384,15 @@
         "『旅遊假期』係指係指交易地點於國外或交易幣別為非新臺幣之消費",
         "享指定通路之新增一般消費加碼\n1%\n現金回饋。(每月每戶回饋上限NT$200)",
         "活動期間:115/10/1-12/31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "yes"
+      },
+      "pay_text": "不限"
     },
     {
       "id": "網購消費-2a8153",
@@ -362,8 +407,6 @@
         "amazonjp"
       ],
       "exclude_channels": [],
-      "pay": "不限",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "register-freechoice",
@@ -391,27 +434,29 @@
         "『網購消費』係指「蝦皮購物、momo購物網、Coupang酷澎、PChome、博客來、Amazon、淘寶網、天貓」交易",
         "享指定通路之新增一般消費加碼\n1%\n現金回饋。(每月每戶回饋上限NT$200)",
         "活動期間:115/10/1-12/31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "yes"
+      },
+      "pay_text": "不限"
     },
     {
       "id": "指定支付-dd05fc",
       "kind": "promo",
       "plan": "指定支付",
       "channels": [
-        "linepay",
-        "jkopay",
-        "taiwanpay",
-        "easywallet"
+        "domestic"
       ],
       "exclude_channels": [
         "seven",
         "family",
         "hilife",
-        "okmart",
-        "pxpayplus"
+        "okmart"
       ],
-      "pay": "LINE Pay、街口支付、台灣Pay、悠遊付、iPASS MONEY（綁本卡）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "register-freechoice",
@@ -439,24 +484,36 @@
         "『指定支付』係指「LINE Pay、街口支付、台灣Pay、悠遊付及iPASS MONEY」交易",
         "享指定通路之新增一般消費加碼\n1%\n現金回饋。(每月每戶回饋上限NT$200)",
         "活動期間:115/10/1-12/31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "linepay",
+          "jkopay",
+          "taiwanpay",
+          "easywallet",
+          "ipassmoney"
+        ],
+        "no": [
+          "card",
+          "pxpayplus"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "LINE Pay、街口支付、台灣Pay、悠遊付、iPASS MONEY（綁本卡）"
     },
     {
       "id": "promo-61aed5",
       "kind": "promo",
       "plan": "",
       "channels": [
-        "taiwanpay"
+        "domestic"
       ],
       "exclude_channels": [
         "seven",
         "family",
         "hilife",
-        "okmart",
-        "pxpayplus"
+        "okmart"
       ],
-      "pay": "台灣Pay QR掃碼／付款碼（兆豐行動銀行或台灣行動支付APP）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "register-twpay"
@@ -483,7 +540,19 @@
         "使用「台灣Pay」綁定\n兆豐信用卡\n進行 QR Code掃碼或出示付款條碼交易",
         "每筆享1.5%刷卡金回饋\n。(信用卡需登錄/每戶每月回饋上限NT$100)",
         "活動期間:115/1/1~12/31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "taiwanpay"
+        ],
+        "no": [
+          "card",
+          "class:nfc",
+          "pxpayplus"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台灣Pay QR掃碼／付款碼（兆豐行動銀行或台灣行動支付APP）"
     }
   ],
   "unconfirmed": [

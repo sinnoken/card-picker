@@ -30,7 +30,7 @@ def draft():
         "base": {"rates": [{"level": k, "rate": 0.003, "ev": ["b"]} for k in ("L1", "L2")], "excludes": [], "excludes_ev": [], "valid_until": None, "valid_ev": []},
         "foreign_fee": {"rate": 0.015, "note": "", "ev": ["f"]}, "points": {"name": "點", "ntd_per_point": 1, "note": "", "ev": ["p"]},
         "offers": [{"kind": "main", "plan": "玩數位", "channels": ["shopee"], "rates": [{"level": "L1", "rate": 0.013, "ev": ["r"]}, {"level": "L2", "rate": 0.033, "ev": ["r"]}],
-                    "pay": "刷卡", "needs": ["reg"], "periods": [{"start": "2026-07-01", "end": "2026-12-31", "cap": "x"}],
+                    "pay": {"ok": ["card"], "no": [], "rest": "unknown"}, "pay_text": "刷卡", "pay_ev": [], "needs": ["reg"], "periods": [{"start": "2026-07-01", "end": "2026-12-31", "cap": "x"}],
                     "channels_ev": ["r"], "periods_ev": ["d"], "limits_ev": ["c"], "exclusions": "", "note": ""}],
         "unconfirmed": [],
     }
@@ -181,7 +181,7 @@ def test_defaults_fill_only_gaps():
     assert len(C.add_defaults(card, richart, "2026-12-23")) == 2
     assert all(o.get("grade", "B") == "B" and set(o.get("grades", {"x": "B"}).values()) == {"B"} for o in card["offers"])
     assert C.add_defaults({**card, "offers": []}, richart, "2027-01-01") == []
-    have = {"kind": "main", "plan": "Chill刷", "channels": ["netflix", "disney"], "periods": [{"start": "2026-07-01", "end": "2026-12-31"}]}
+    have = {"pay": {"ok": ["card"]}, "kind": "main", "plan": "Chill刷", "channels": ["netflix", "disney"], "periods": [{"start": "2026-07-01", "end": "2026-12-31"}]}
     assert len(C.add_defaults({**card, "offers": [have]}, richart, "2026-12-23")) == 1
 
 
@@ -212,7 +212,49 @@ def test_promo_is_never_a_locked_plan():
     assert [o["lock_in"] for o in final(d)["offers"]] == [False, False]
 
 
-def test_tool_only_is_judged_from_text():
-    from validate import tool_only
-    assert tool_only("Apple Pay、Google Pay、Samsung Pay") and tool_only("台新Pay") and tool_only("Pi 拍錢包或 Hami Pay 掃碼")
-    assert not any(map(tool_only, ["", "直接刷卡或 Apple Pay", "實體卡、OPEN錢包", "不限", "單筆一次付清"]))
+PAY_PAGE = {1: PAGES[1] + "\n限綁定 LINE Pay、Apple Pay 付款\n免1.5%國外交易手續費"}
+
+
+def paid(ok, rest="no", text="限綁定 LINE Pay、Apple Pay 付款", **kw):
+    d = draft()
+    d["quotes"].append({"id": "w", "page": 1, "text": text})
+    d["offers"][0].update(pay={"ok": ok, "no": [], "rest": rest}, pay_text="指定支付", pay_ev=["w"], **kw)
+    return d
+
+
+def test_only_named_payments_are_kept():
+    o = final(paid(["linepay", "applepay"]))["offers"][0]
+    assert o["pay"] == {"ok": ["linepay", "applepay"], "no": [], "rest": "no"} and o["grades"]["L2"] == "A"
+    assert final(paid(["linepay", "jkopay"]))["offers"][0]["pay"] == {"ok": ["linepay"], "no": [], "rest": "unknown"}
+    o = final(paid(["jkopay"]))["offers"][0]
+    assert o["grades"]["L2"] == "B" and any("付款方式沒有引文佐證" in w for w in o["why"])
+
+
+def test_payment_named_in_text_must_be_classified():
+    d = paid(["linepay"], exclusions="街口支付不適用")
+    assert any("jkopay" in e for e in check_draft(d, PAY_PAGE, CH))
+    d["offers"][0]["pay"]["no"] = ["class:third"]
+    assert check_draft(d, PAY_PAGE, CH) == []
+    d["offers"][0]["pay"]["ok"] = ["nope"]
+    assert any("未知支付" in e for e in check_draft(d, PAY_PAGE, CH))
+
+
+def test_longer_payment_name_wins():
+    from validate import mentioned
+    assert mentioned("使用台新Pay+付款", CH) == {"taishinpayplus"} and mentioned("台新Pay", CH) == {"taishinpay"}
+
+
+def test_fee_override_needs_evidence():
+    assert final(paid(["linepay"], text="免1.5%國外交易手續費", fee={"rate": 0, "ev": ["w"]}))["offers"][0]["fee"] == 0
+    assert "fee" not in final(paid(["linepay"], fee={"rate": 0, "ev": ["w"]}))["offers"][0]
+
+
+def test_shortcuts_are_not_places():
+    d = draft()
+    d["offers"][0]["channels"] = ["linepay"]
+    assert any("未知通路" in e for e in check_draft(d, PAGES, CH))
+
+
+def test_lost_wallet_offer_is_noticed():
+    a, b = paid(["linepay"], channels=["domestic"]), paid(["applepay"], channels=["domestic"])
+    assert "domestic＋linepay" in C.warnings(final(a), final(b), "2026-12-23")[0]

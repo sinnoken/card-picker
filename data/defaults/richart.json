@@ -18,7 +18,6 @@
         "L1": 0.013,
         "L2": 0.05
       },
-      "pay": "直接刷卡訂閱",
       "periods": [
         {
           "start": "2026-07-08",
@@ -28,19 +27,26 @@
       ],
       "exclusions": "限官網直接訂閱。",
       "note": "2026 年這一期到 12/31。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3"
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡訂閱"
     },
     {
       "kind": "promo",
       "plan": "",
       "channels": [
-        "linepay"
+        "domestic"
       ],
       "reward": {
         "type": "rate",
         "value": 0.015
       },
-      "pay": "LINE Pay 綁定本卡",
       "needs": [
         "linepay-coupon"
       ],
@@ -58,7 +64,17 @@
       ],
       "exclusions": "",
       "note": "領券後加碼 1.5%，每月上限 500 點。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3"
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+      "pay": {
+        "ok": [
+          "linepay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "LINE Pay 綁定本卡"
     }
   ]
 }

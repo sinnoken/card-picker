@@ -1,4 +1,5 @@
-/* 選卡計算。瀏覽器、Node 測試與差異報告共用，不含任何畫面邏輯。 */
+/* 選卡計算。瀏覽器、Node 測試與差異報告共用，不含任何畫面邏輯。
+   通路、支付、卡片權益各自獨立存放，查詢時才組合；答案的可信度取用到的事實中最弱的一個。 */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.Calc = factory();
@@ -12,9 +13,6 @@
     const ok = card.levels.filter((l) => /扣繳|自扣|電子帳單/.test(l.label + l.how) && !/未|貴賓/.test(l.label + l.how));
     return (ok[ok.length - 1] || card.levels[0]).id;
   }
-
-  // 線上通路不一定支援指定支付；電子支付、超商與實體店則是使用者當場就能用
-  const online = (ch) => !["cvs", "pay", "general"].includes(ch.cat) && ch.foreign !== "store";
 
   // 這張卡在指定日期可選的方案
   function plansOn(card, date) {
@@ -35,16 +33,44 @@
   }
 
   // 回傳命中的通路代號，沒命中回傳 null
-  function matched(card, offer, channel, foreign) {
-    if (hits(offer.exclude_channels, channel)) return null;
-    if (offer.channels.includes(channel.id)) return channel.id;
+  function matched(card, offer, place, foreign) {
+    if (hits(offer.exclude_channels, place)) return null;
+    if (offer.channels.includes(place.id)) return place.id;
     if (foreign) {
-      const key = "foreign:" + (channel.foreign === "store" ? "store" : "online");
+      const key = "foreign:" + (place.foreign === "store" ? "store" : "online");
       if (offer.channels.includes(key)) return key;
     }
-    // 電子支付本身就是付款方式，「不限通路」的方案不能直接套用，須由官方點名
-    if (offer.channels.includes("*") && channel.cat !== "pay" && !hits(card.base.excludes, channel)) return "*";
-    return null;
+    const wild = offer.channels.includes("*") ? "*" : !foreign && offer.channels.includes("domestic") ? "domestic" : null;
+    return wild && !hits(card.base.excludes, place) ? wild : null;
+  }
+
+  /* ---- 支付 ---- */
+  const within = (list, p) => (list || []).some((x) => x === p.id || x === "class:" + p.class);
+  // 是否一定要用指定的支付工具
+  const needsTool = (o) => o.pay.rest !== "yes" && !o.pay.ok.includes("card");
+
+  // 這個地點收不收這種支付：yes／no／ask（未知，由使用者確認）
+  function accepts(place, p, q) {
+    const known = ((q.accepts || {})[place.id] || {})[p.id] ?? (place.accepts || {})[p.id];
+    if (known != null) return known ? "yes" : "no";
+    if (p.class === "card" || place.cat === "cvs") return "yes";
+    if (place.foreign === "store") return p.class === "nfc" || p.id === "taishinpayplus" ? "yes" : "no";
+    if (place.cat !== "general" && p.class === "qr") return "no"; // 線上沒有條碼可掃
+    return place.cat === "general" && p.class === "nfc" ? "yes" : "ask";
+  }
+
+  // 權益 × 支付 × 地點。不適用回傳 null；use：可用的支付，ask：要先確認這裡能不能用，silent：官方沒寫這種付款方式
+  function payable(rule, place, q, payments) {
+    if (q.pay) { // 已指定付款方式
+      const p = payments.find((x) => x.id === q.pay), named = within(rule.ok, p);
+      if (!named && (within(rule.no, p) || rule.rest === "no")) return null;
+      return { use: [p], ask: [], silent: !named && rule.rest === "unknown" };
+    }
+    const list = payments.filter((p) => within(rule.ok, p) || (rule.rest === "yes" && !within(rule.no, p)));
+    const use = list.filter((p) => accepts(place, p, q) === "yes");
+    if (use.length) return { use, ask: [], silent: false };
+    const ask = list.filter((p) => accepts(place, p, q) === "ask");
+    return ask.length ? { use: ask, ask, silent: false } : null;
   }
 
   // 還能享加碼的消費額。spend 累計已刷金額，reward 累計已拿到的加碼回饋
@@ -64,49 +90,56 @@
     return a.steps - b.steps || b.net - a.net;
   }
 
-  function evaluateCard(card, channel, q) {
+  function evaluateCard(card, place, q, payments) {
     const s = (q.settings || {})[card.card_id] || {};
     const level = card.levels.some((l) => l.id === s.level) ? s.level : defaultLevel(card);
     const met = s.met || {};
     const plan = currentPlan(card, s, q.date);
     const fixed = card.offers.some((o) => o.lock_in && o.plan === plan && plan);
     const stale = staleReason(card, q.date);
-    const excluded = hits(card.base.excludes, channel) || q.amount < (card.base.min_spend || 0);
+    const basePay = payable(card.base.pay, place, q, payments);
+    const excluded = hits(card.base.excludes, place) || q.amount < (card.base.min_spend || 0) || !basePay;
     const base = excluded ? 0 : card.base.rates[level] || 0;
-    const feeRate = q.foreign ? card.foreign_fee.rate : 0;
     const out = { card, options: [], unknown: [], promos: [], locks: [], gated: [], switches: [], tools: [], plan, stale };
-    if (card.checked_channels && !card.checked_channels.includes(channel.id)) return { ...out, unchecked: true };
+    if (card.checked_channels && !card.checked_channels.includes(place.id)) return { ...out, unchecked: true };
 
-    const option = (offer, rate, room, grade, extra) => {
+    const option = (offer, rate, room, grade, extra, pay) => {
       const boosted = Math.min(q.amount, room);
       const reward = boosted * rate + (q.amount - boosted) * base;
+      const feeRate = !q.foreign ? 0 : offer && offer.fee != null ? offer.fee : card.foreign_fee.rate;
       const fee = q.amount * feeRate;
-      return { card, offer, rate, room, reward, fee, grade: stale && grade === "A" ? "B" : grade, stale,
+      const silent = pay && pay.silent && rate > 0 ? "官方沒寫用這種方式付款有沒有回饋" : "";
+      return { card, offer, rate, room, reward, fee, feeRate, stale, silent, use: pay ? pay.use : [], grade: (stale || silent) && grade === "A" ? "B" : grade,
         net: reward - fee, netRate: q.amount ? (reward - fee) / q.amount : rate - feeRate, ...extra };
     };
 
     const promos = [];
     for (const o of card.offers) {
       const p = period(o, q.date);
-      const via = p && matched(card, o, channel, q.foreign);
-      if (!via) continue;
+      const via = p && matched(card, o, place, q.foreign);
+      const pay = via && payable(o.pay, place, q, payments);
+      if (!pay) continue;
       if ((o.min_spend && q.amount < o.min_spend) || (o.max_spend && q.amount > o.max_spend)) continue;
       const missing = (o.needs || []).filter((n) => !met[n]).map((n) => (card.conditions.find((c) => c.id === n) || {}).text || n);
-      if (o.kind === "promo") { promos.push({ offer: o, period: p, missing }); continue; }
+      if (o.kind === "promo") {
+        if (!pay.ask.length) promos.push({ offer: o, period: p, missing, pay });
+        continue;
+      }
       const rate = o.rates[level];
       let grade = o.grades[level] === "A" && o.weak_channels.includes(via) ? "B" : o.grades[level];
       if (grade === "A" && p.ok === false) grade = "B";
       if (fixed && o.plan !== plan) continue; // 目前方案期間內不能換
       if (rate == null || grade === "C") { out.unknown.push(o); continue; }
       const x = option(o, rate, roomFor(p.cap && card.caps[p.cap], p.cap, rate, base, s), grade,
-        { period: p, cap: p.cap && card.caps[p.cap], steps: (o.pay_step ? 1 : 0), current: o.plan === plan });
+        { period: p, cap: p.cap && card.caps[p.cap], steps: needsTool(o) ? 1 : 0, current: o.plan === plan }, pay);
+      if (x.silent && (missing.length || (o.lock_in && !fixed))) continue; // 要先滿足條件、又不確定付款方式算不算，不值得提示
       if (o.lock_in && !fixed) out.locks.push(x);
       else if (missing.length) out.gated.push({ ...x, missing });
-      else if (o.pay_step && online(channel) && !q.tool) out.tools.push(x);
+      else if (pay.ask.length) out.tools.push({ ...x, ask: pay.ask });
       else if (o.plan && plan && o.plan !== plan) out.switches.push(x);
       else out.options.push(x);
     }
-    if (!(fixed && out.options.length)) out.options.push(option(null, base, Infinity, card.base.grades[level], { steps: 0 }));
+    if (!(fixed && out.options.length)) out.options.push(option(null, base, Infinity, card.base.grades[level], { steps: 0 }, basePay));
     out.options.sort(byNet);
 
     // 已確認的最佳方案代表這張卡；更高但待確認的另外提示，不讓整張卡被排到後面
@@ -121,28 +154,45 @@
       const left = cap && cap.type === "reward" ? Math.max(0, cap.value - ((s.used || {})[p.cap] || 0)) : Infinity;
       return Math.min(r.type === "fixed" ? r.value : q.amount * r.value, r.max || Infinity, left);
     };
-    out.promos = promos.map((p) => ({ card, ...p, total: out.best.net + value(p) }));
+    // 活動要和一般回饋用同一種付款方式才能相加，不能各取最高
+    const paired = (pay) => q.pay || pay.use.some((p) => p.class === "card") && out.best.use.some((p) => p.class === "card") ? out.best
+      : pay.use.map((p) => evaluateCard({ ...card, offers: card.offers.filter((o) => o.kind === "main") }, place, { ...q, pay: p.id }, payments).best).filter(Boolean).sort(byNet)[0] || out.best;
+    out.promos = promos.map((p) => {
+      const x = paired(p.pay);
+      return { card, ...p, use: p.pay.use, feeRate: x.feeRate, total: x.net + value(p) };
+    });
     return out;
   }
 
-  function pick(cards, channel, q) {
-    const results = cards.map((c) => evaluateCard(c, channel, q));
-    const grade = (x) => (x.grade === "A" ? 0 : 1);
+  // 選「LINE Pay」這類捷徑，等於在一般店家指定用它付款
+  function pick(cards, channel, q, payments) {
+    const place = channel.pay ? { id: "general", cat: "general" } : channel;
+    if (channel.pay) q = { ...q, pay: channel.pay };
+    const results = cards.map((c) => evaluateCard(c, place, q, payments));
+    const grade = (x) => (x.reward <= 0 ? 2 : x.grade === "A" ? 0 : 1); // 已確認、待確認、沒有回饋
     const ranked = results.filter((r) => r.best).map((r) => r.best).sort((a, b) => grade(a) - grade(b) || byNet(a, b));
     const top = ranked.length ? ranked[0].net : -Infinity;
     const all = (k) => results.flatMap((r) => r[k] || []);
+    const better = (k) => all(k).filter((x) => x.net - top >= 1).sort(byNet);
+    // 同一張卡、同樣划算的指定支付合成一則
+    const merge = (list) => list.reduce((out, x) => {
+      const same = out.find((y) => y.card === x.card && y.offer.plan === x.offer.plan && Math.abs(y.net - x.net) < 1);
+      if (same) same.ask = [...new Set([...same.ask, ...x.ask])];
+      else out.push({ ...x });
+      return out;
+    }, []);
     return {
       ranked, results,
       pending: results.map((r) => r.pending).filter((x) => x && x.net - top >= 1).sort(byNet),
-      gated: all("gated").filter((x) => x.net - top >= 1).sort(byNet),
-      tools: all("tools").filter((x) => x.net - top >= 1 && x.grade === "A").sort(byNet),
-      switches: all("switches").filter((x) => x.net - top >= 1 && x.grade === "A").sort(byNet),
-      locks: all("locks").filter((x) => x.net - top >= 1).sort(byNet),
+      gated: better("gated"),
+      tools: merge(better("tools").filter((x) => x.grade === "A")),
+      switches: better("switches").filter((x) => x.grade === "A"),
+      locks: better("locks"), // 切換後不能換回的方案不參與排名，只在明顯更高時提醒
       promos: all("promos").sort((a, b) => b.total - a.total),
       unknown: results.flatMap((r) => r.unknown.map((offer) => ({ card: r.card, offer }))),
       unchecked: results.filter((r) => r.unchecked).map((r) => r.card),
     };
   }
 
-  return { pick, evaluateCard, staleReason, defaultLevel, plansOn, currentPlan };
+  return { pick, evaluateCard, staleReason, defaultLevel, plansOn, currentPlan, needsTool };
 });

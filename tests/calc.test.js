@@ -1,11 +1,14 @@
 const test = require("node:test"), assert = require("node:assert/strict");
-const { pick } = require("../site/calc.js");
+const Calc = require("../site/calc.js"), fs = require("fs");
+const PAY = JSON.parse(fs.readFileSync(__dirname + "/../data/payments.json", "utf8")).payments;
+const pick = (cards, channel, query) => Calc.pick(cards, channel, query, PAY);
 const { report } = require("../scripts/diff.js");
 const ch = (id, cat, foreign) => ({ id, cat, foreign });
 const P = (cap = null, start = "2026-01-01", end = "2026-12-31") => ({ start, end, cap });
-const offer = (x) => ({ id: "o", kind: "main", plan: "P", channels: ["shop1"], rates: { L1: 0.1 }, grades: { L1: "A" }, periods: [P()], needs: [], weak_channels: [], why: [], ...x });
-const card = (id, offers, x = {}) => ({ schema: 2, card_id: id, name: id, last_verified: "2026-12-20", levels: [{ id: "L1" }], conditions: [], caps: {}, foreign_fee: { rate: 0.015 },
-  base: { rates: { L1: 0.003 }, grades: { L1: "A" }, excludes: ["cat:cvs"], min_spend: 0, valid_until: null }, offers, ...x });
+const offer = (x) => ({ id: "o", kind: "main", plan: "P", channels: ["shop1"], rates: { L1: 0.1 }, grades: { L1: "A" }, periods: [P()], needs: [], weak_channels: [], why: [], pay: { ok: ["card"], no: [], rest: "unknown" }, ...x });
+const card = (id, offers, x = {}) => ({ schema: 3, card_id: id, name: id, last_verified: "2026-12-20", levels: [{ id: "L1" }], conditions: [], caps: {}, foreign_fee: { rate: 0.015 },
+  offers, ...x,
+  base: { pay: { ok: ["card"], no: [], rest: "unknown" }, ...(x.base || { rates: { L1: 0.003 }, grades: { L1: "A" }, excludes: ["cat:cvs"], min_spend: 0, valid_until: null }) } });
 const q = (x) => ({ amount: 5000, date: "2026-12-23", foreign: false, settings: {}, ...x });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 const shop = ch("shop1", "shop");
@@ -28,7 +31,6 @@ test("國外線上與國外實體分開，並扣手續費", () => {
 test("* 方案自動套用不回饋清單；明確點名的通路不受影響", () => {
   const star = card("c", [offer({ channels: ["*"], rates: { L1: 0.03 } })]);
   assert.equal(pick([star], ch("seven", "cvs"), q()).ranked[0].net, 0);
-  near(pick([star], ch("easywallet", "pay"), q()).ranked[0].netRate, 0.003);
   near(pick([card("c", [offer({ channels: ["seven"] })])], ch("seven", "cvs"), q()).ranked[0].netRate, 0.1);
 });
 test("期間：過期不計，多期間各用各的上限", () => {
@@ -131,11 +133,41 @@ test("預設等級為已設定自動扣繳與電子帳單，不含貴賓戶", ()
   assert.match(got.bt21, /電子帳單/);
   assert.doesNotMatch(got.cube, /貴賓/);
 });
-test("線上通路：限指定支付的回饋不直接排名，確認可用後才列入", () => {
-  const c = card("c", [offer({ plan: "", channels: ["*"], pay_step: true, rates: { L1: 0.03 } }), offer({ id: "o2", plan: "", rates: { L1: 0.01 } })]);
-  const r = pick([c], shop, q());
+const only = (...ok) => ({ ok, no: ["card"], rest: "no" });
+test("線上通路：指定支付逐一確認，確認一種不會放行其他種", () => {
+  const c = card("c", [offer({ plan: "", channels: ["*"], pay: only("applepay"), rates: { L1: 0.03 } }), offer({ id: "t", plan: "", channels: ["shop1"], pay: only("twmbill"), rates: { L1: 0.05 } }),
+    offer({ id: "o2", plan: "", rates: { L1: 0.01 } })]);
+  let r = pick([c], shop, q());
   near(r.ranked[0].netRate, 0.01);
-  near(r.tools[0].netRate, 0.03);
-  near(pick([c], shop, q({ tool: true })).ranked[0].netRate, 0.03);
+  assert.deepEqual(r.tools.map((x) => x.ask[0].id), ["twmbill", "applepay"]);
+  r = pick([c], shop, q({ accepts: { shop1: { applepay: true } } }));
+  near(r.ranked[0].netRate, 0.03);
+  assert.deepEqual(r.tools.map((x) => x.ask[0].id), ["twmbill"]);
+  assert.equal(pick([c], shop, q({ accepts: { shop1: { applepay: false, twmbill: false } } })).tools.length, 0);
   near(pick([c], ch("general", "general"), q()).ranked[0].netRate, 0.03); // 實體店可感應付款
+});
+const wallet = (id) => ({ id, cat: "pay", pay: id });
+test("支付捷徑：官方明講才算確認，沒寫是待確認，明講不適用就沒有", () => {
+  const base = (no) => ({ base: { rates: { L1: 0.01 }, grades: { L1: "A" }, excludes: [], pay: { ok: ["card"], no, rest: "unknown" } } });
+  const named = card("named", [offer({ plan: "", channels: ["domestic"], pay: only("linepay"), rates: { L1: 0.005 } })]);
+  const r = pick([card("silent", [], base([])), named, card("banned", [], base(["class:third"]))], wallet("linepay"), q());
+  assert.deepEqual(r.ranked.map((x) => [x.card.card_id, x.grade, Math.round(x.net)]), [["named", "A", 25], ["silent", "B", 50], ["banned", "A", 0]]);
+  assert.match(r.ranked[1].silent, /官方沒寫/);
+});
+test("domestic 只用在國內消費", () => {
+  const c = card("c", [offer({ plan: "", channels: ["domestic"], rates: { L1: 0.02 } })]);
+  near(pick([c], shop, q()).ranked[0].netRate, 0.02);
+  near(pick([c], ch("x", "cross", "online"), q({ foreign: true })).ranked[0].netRate, 0.003 - 0.015);
+});
+test("海外實體：不列電子支付，免手續費的權益照該筆規定算", () => {
+  const abroad = ch("fs", "cross", "store"), foreign = { foreign: true };
+  const c = card("c", [offer({ plan: "", channels: ["foreign:store"], pay: only("applepay", "linepay"), rates: { L1: 0.04 } })]);
+  assert.deepEqual(pick([c], abroad, q(foreign)).ranked[0].use.map((p) => p.id), ["applepay"]);
+  const free = card("f", [offer({ plan: "", channels: ["foreign:store"], pay: only("taishinpayplus"), fee: 0, rates: { L1: 0.038 } })]);
+  near(pick([free], abroad, q(foreign)).ranked[0].netRate, 0.038);
+});
+test("活動與一般回饋須用同一種付款方式才相加", () => {
+  const promo = { ...offer({ id: "p", kind: "promo", plan: "", channels: ["*"], pay: only("linepay") }), reward: { type: "fixed", value: 50 }, grade: "A" };
+  const c = card("c", [offer({ plan: "", channels: ["*"], pay: only("applepay"), rates: { L1: 0.03 } }), promo]);
+  near(pick([c], ch("general", "general"), q({ accepts: { general: { linepay: true } } })).promos[0].total, 15 + 50);
 });

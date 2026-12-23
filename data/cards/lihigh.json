@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "lihigh",
   "name": "合作金庫 利High卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -62,9 +56,7 @@
     "grades": {
       "L1": "A"
     },
-    "excludes": [
-      "icashpay"
-    ],
+    "excludes": [],
     "min_spend": 0,
     "valid_until": null,
     "source_url": "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro",
@@ -72,7 +64,16 @@
       "國內一般消費享1%現金回饋",
       "下列項目非屬一般消費不予計算現金回饋:",
       "icash Pay 之超商消費。"
-    ]
+    ],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [
+        "icashpay"
+      ],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -96,8 +97,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "不限",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -123,7 +122,15 @@
         "國外一般消費享1%現金回饋",
         "其他國家一般消費享加碼1%現金回饋",
         "2026/7/1~2026/12/31加碼回饋"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "yes"
+      },
+      "pay_text": "不限"
     },
     {
       "id": "main-0fd3f5-2",
@@ -134,8 +141,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "不限",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "japan-spend"
@@ -163,7 +168,15 @@
         "國外一般消費享1%現金回饋",
         "日本一般消費享加碼2%現金回饋",
         "2026/7/1~2026/12/31加碼回饋"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "yes"
+      },
+      "pay_text": "不限"
     }
   ],
   "unconfirmed": [

@@ -2,15 +2,16 @@
 const fs = require("fs"), path = require("path");
 const Calc = require("../site/calc.js");
 const { channels } = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/channels.json"), "utf8"));
+const { payments } = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/payments.json"), "utf8"));
 const plans = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "../data/cards.json"), "utf8")).cards.map((c) => [c.id, c.default_plan]));
 const load = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => f.endsWith(".json")).sort()
-  .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter((c) => c.schema === 2).map((c) => ({ ...c, default_plan: plans[c.card_id] }));
+  .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter((c) => c.schema === 3).map((c) => ({ ...c, default_plan: plans[c.card_id] }));
 const pct = (x) => (x * 100).toFixed(2).replace(/\.?0+$/, "") + "%";
 
 function table(cards, date, amount, high) {
   const settings = Object.fromEntries(cards.map((c) => [c.card_id, { level: high ? c.levels[c.levels.length - 1].id : Calc.defaultLevel(c) }]));
   return Object.fromEntries(channels.map((c) => {
-    const r = Calc.pick(cards, c, { amount, date, foreign: !!c.foreign, settings });
+    const r = Calc.pick(cards, c, { amount, date, foreign: !!c.foreign, settings }, payments);
     const t = r.ranked[0];
     return [c.name, t && t.reward > 0 ? `${t.card.name}${t.offer && t.offer.plan ? "「" + t.offer.plan + "」" : ""} ${pct(t.netRate)}${t.grade === "A" ? "" : "（待確認）"}` : "無已知回饋"];
   }));

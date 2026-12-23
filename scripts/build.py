@@ -21,7 +21,7 @@ def main():
         card["base"].pop("evidence", None)
         card["default_plan"] = c.get("default_plan", "")
         cards.append(card)
-    data = {"categories": channels["categories"], "channels": [{k: v for k, v in c.items() if k != "aliases"} for c in channels["channels"]], "cards": cards, "tracked": [{"id": c["id"], "name": c["name"]} for c in config["cards"]]}
+    data = {"categories": channels["categories"], "channels": [{k: v for k, v in c.items() if k != "aliases"} for c in channels["channels"]], "payments": [{k: p[k] for k in ("id", "class", "name")} for p in channels["payments"]], "cards": cards, "tracked": [{"id": c["id"], "name": c["name"]} for c in config["cards"]]}
     # 避免資料中的 </script> 提早結束標籤
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = (ROOT / "site/index.html").read_text("utf-8")

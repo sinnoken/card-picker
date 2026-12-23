@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "cube",
   "name": "國泰世華 CUBE 卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -105,7 +99,14 @@
     "evidence": [
       "一般消費享0.3%小樹點(信用卡),回饋無上限",
       "悠遊卡加值、一卡通加值、icash加值、便利超商消費、透過聯合信用卡處理中心"
-    ]
+    ],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -128,8 +129,6 @@
         "seven"
       ],
       "exclude_channels": [],
-      "pay": "實體卡、Apple/Google/Samsung/Garmin Pay，或 OPEN錢包",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -159,7 +158,22 @@
         "指定超商\n7-ELEVEN (7-11) 實體門市\n全家便利商店 實體門市\n生活家居",
         "集精選\n適用期間:2026/1/1~2026/12/31\n自2024/2/1起於特約商店分期付款消費(含提前結清),僅適用原一般消費0.3%回饋。\n2%",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "garminpay",
+          "openwallet"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡、Apple/Google/Samsung/Garmin Pay，或 OPEN錢包"
     },
     {
       "id": "集精選-d139c7",
@@ -169,8 +183,6 @@
         "family"
       ],
       "exclude_channels": [],
-      "pay": "實體卡、Apple/Google/Samsung/Garmin Pay，或 My FamiPay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -215,7 +227,22 @@
         "集精選\n適用期間:2027/1/1~2027/6/30\n自2024/2/1起於特約商店分期付款消費(含提前結清),僅適用原一般消費0.3%回饋。\n2%",
         "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "garminpay",
+          "famipay"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡、Apple/Google/Samsung/Garmin Pay，或 My FamiPay"
     },
     {
       "id": "台塑家-888de0",
@@ -227,8 +254,6 @@
         "hilife"
       ],
       "exclude_channels": [],
-      "pay": "實體卡或 Apple/Google/Samsung Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -274,18 +299,29 @@
         "台塑家\n適用期間:2027/1/1~2027/06/30",
         "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡或 Apple/Google/Samsung Pay"
     },
     {
       "id": "全支付-72ed5f",
       "kind": "main",
       "plan": "全支付",
       "channels": [
-        "pxpayplus"
+        "domestic"
       ],
       "exclude_channels": [],
-      "pay": "全支付綁定 CUBE 卡",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -330,7 +366,17 @@
         "全支付\n適用期間:2027/1/1~2027/6/30",
         "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "pxpayplus"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "全支付綁定 CUBE 卡"
     },
     {
       "id": "玩數位-6c864d",
@@ -352,8 +398,6 @@
         "coupang"
       ],
       "exclude_channels": [],
-      "pay": "直接刷卡或 Apple/Google/Samsung/Garmin Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -399,7 +443,21 @@
         "玩數位\n適用期間:2027/1/1~2027/6/30",
         "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "garminpay"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "直接刷卡或 Apple/Google/Samsung/Garmin Pay"
     },
     {
       "id": "趣旅行-ed6472",
@@ -409,8 +467,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "直接刷卡或 Apple/Google/Samsung/Garmin Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -456,7 +512,21 @@
         "趣旅行\n適用期間:2027/1/1~2027/06/30",
         "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "garminpay"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "直接刷卡或 Apple/Google/Samsung/Garmin Pay"
     },
     {
       "id": "固定回饋-2ebb96",
@@ -471,8 +541,6 @@
         "hilife",
         "okmart"
       ],
-      "pay": "直接刷卡",
-      "pay_step": false,
       "lock_in": true,
       "needs": [],
       "periods": [
@@ -518,7 +586,15 @@
         "權益適用期間內,享有一次「自固定回饋權益切換為其他權益」或「自其他權益方案切換為固定回饋權益」之權利。",
         "*切換【固定回饋】方案起至2027/6/30止,不得再切換至其他權益方案",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡"
     },
     {
       "id": "固定回饋-09511b",
@@ -528,8 +604,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "直接刷卡",
-      "pay_step": false,
       "lock_in": true,
       "needs": [],
       "periods": [
@@ -575,7 +649,15 @@
         "權益適用期間內,享有一次「自固定回饋權益切換為其他權益」或「自其他權益方案切換為固定回饋權益」之權利。",
         "*切換【固定回饋】方案起至2027/6/30止,不得再切換至其他權益方案",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡"
     },
     {
       "id": "童樂匯-07f503",
@@ -585,8 +667,6 @@
         "books"
       ],
       "exclude_channels": [],
-      "pay": "直接刷卡或 Apple/Google/Samsung/Garmin Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "kids"
@@ -626,7 +706,21 @@
         "童樂匯\n適用期間:2027/1/1~2027/6/30",
         "自2027年3月1日( 以消費日為準)起,回饋消費金額上限之計算基準及回饋率檢核基準,均調整為「消費日當日信用額度加計新臺幣20萬元」。",
         "2026/1/1起,CUBE信用卡每月指定消費之累計消費金額以「消費日當日信用額度」加計新臺幣50萬元為限。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "garminpay"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "直接刷卡或 Apple/Google/Samsung/Garmin Pay"
     },
     {
       "id": "promo-a489e5",
@@ -636,8 +730,6 @@
         "coupang"
       ],
       "exclude_channels": [],
-      "pay": "直接刷卡（第三方支付不適用）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "coupang-register"
@@ -667,7 +759,17 @@
         "※上述兩門檻每一正卡戶當月限擇優回饋乙次,最高回饋1,100點小樹點(信用卡)",
         "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
         "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡（第三方支付不適用）"
     },
     {
       "id": "promo-a489e5-2",
@@ -677,8 +779,6 @@
         "coupang"
       ],
       "exclude_channels": [],
-      "pay": "分期付款（第三方支付不適用）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "coupang-register"
@@ -708,7 +808,17 @@
         "※上述兩門檻每一正卡戶當月限擇優回饋乙次,最高回饋1,100點小樹點(信用卡)",
         "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
         "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "分期付款（第三方支付不適用）"
     },
     {
       "id": "promo-a489e5-3",
@@ -718,8 +828,6 @@
         "coupang"
       ],
       "exclude_channels": [],
-      "pay": "結帳直接輸入卡號並選分期",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -747,7 +855,18 @@
         "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
         "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。",
         "每位Coupang酷澎(台灣)會員各限享乙次;每筆訂單限享乙次現折優惠,各項現折優惠不得併用"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:nfc",
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "結帳直接輸入卡號並選分期"
     },
     {
       "id": "promo-a489e5-4",
@@ -757,8 +876,6 @@
         "coupang"
       ],
       "exclude_channels": [],
-      "pay": "結帳直接輸入卡號並選分期",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -786,7 +903,18 @@
         "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
         "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。",
         "每位Coupang酷澎(台灣)會員各限享乙次;每筆訂單限享乙次現折優惠,各項現折優惠不得併用"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:nfc",
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "結帳直接輸入卡號並選分期"
     }
   ],
   "unconfirmed": [

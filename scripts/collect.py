@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from fetch import fetch_card
-from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squash, tool_only, validate_card
+from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, places, squash, validate_card
 
 MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
 MAX_TOKENS, MAX_TRIES = 48000, 3
@@ -63,7 +63,8 @@ class Session:
     def __init__(self, client, cfg, channels, pages, meta, today, old):
         self.client, self.usage = client, {"輸入": 0, "快取寫入": 0, "快取讀取": 0, "輸出": 0, "呼叫": 0}
         known = [{"id": c["id"], "text": c["text"]} for c in (old or {}).get("conditions", [])]
-        catalog = {"通路": [{"id": c["id"], "name": c["name"], "aliases": c["aliases"]} for c in channels["channels"]],
+        catalog = {"通路": [{"id": c["id"], "name": c["name"], "aliases": c["aliases"]} for c in places(channels)],
+                   "支付": [{"id": p["id"], "class": p["class"], "name": p["name"], "aliases": p["aliases"]} for p in channels["payments"]], "支付類別": {"class:" + k: v for k, v in channels["classes"].items()},
                    "類別（只用於排除）": ["cat:" + c["id"] for c in channels["categories"]], "萬用": list(channels["wildcards"])}
         body = "\n\n".join(f"<page n=\"{m['n']}\" type=\"{m['type']}\" url=\"{m['url']}\">\n{pages[m['n']]}\n</page>" for m in meta if m["ok"])
         self.prefix = [{"type": "text", "cache_control": {"type": "ephemeral"}, "text":
@@ -94,13 +95,18 @@ class Session:
         raise RuntimeError("多次未通過檢查：" + "；".join(errors[:5]))
 
 
+def spots(o):
+    """這筆權益涵蓋的位置：通路；一定要用指定支付時，連同支付一起算。"""
+    return o["channels"] if "card" in o["pay"]["ok"] else [f"{c}＋{p}" for c in o["channels"] for p in o["pay"]["ok"]]
+
+
 def coverage(card, today):
     """(方案, 通路) → 仍有效或將生效的項目，用來找出這次漏掉的權益。"""
     out = {}
     for o in card["offers"]:
         if o["id"].startswith("default-"):
             continue
-        for c in o["channels"]:
+        for c in spots(o):
             for p in o["periods"]:
                 if p["end"] >= today:
                     out.setdefault((o["kind"], o["plan"], c), []).append((o, p))
@@ -110,7 +116,7 @@ def coverage(card, today):
 def self_check(new, old, today):
     """程式找出的疑點，連同複查結果一起請模型修正。只給名稱，不給舊的數值，避免照抄。"""
     out = []
-    if old and old.get("schema") == 2:
+    if old and old.get("schema") == 3:
         have, lost = coverage(new, today), {}
         for kind, plan, c in coverage(old, today):
             if (kind, plan, c) not in have:
@@ -148,7 +154,7 @@ def content_hash(card):
 
 def warnings(old, new, today):
     """會讓回饋變好看、或讓限制消失的變動，需要人工確認。逐方案、逐通路比較，不受分組方式影響。"""
-    if not old or old.get("schema") != 2:
+    if not old or old.get("schema") != 3:
         return []
     a, b, found = coverage(old, today), coverage(new, today), {}
     live = lambda rows: [(o, p) for o, p in rows if p["start"] <= today <= p["end"]]
@@ -188,8 +194,8 @@ def add_defaults(card, cfg, today):
     for o in data["offers"]:
         p = o["periods"][0]
         hit = {c for x in card["offers"] if x["kind"] == o["kind"] and x["plan"] == o["plan"] for q in x["periods"]
-               if q["start"] <= p["end"] and p["start"] <= q["end"] for c in x["channels"]}
-        left = [c for c in o["channels"] if c not in hit]
+               if q["start"] <= p["end"] and p["start"] <= q["end"] for c in spots(x)}
+        left = [c for c in o["channels"] if not {c, *spots({**o, "channels": [c]})} & hit]
         if p["end"] < today or not left:
             continue
         cap = o.pop("cap", None)
@@ -197,8 +203,7 @@ def add_defaults(card, cfg, today):
             cid = f"default-{cap['type']}-{cap['value']}-{cap['period']}"
             card["caps"][cid] = cap
             p["cap"] = cid
-        base = {"exclude_channels": [], "pay_step": False, "lock_in": False, "needs": [], "weak_channels": [], "evidence": []}
-        base["pay_step"] = o["kind"] == "main" and tool_only(o["pay"])
+        base = {"exclude_channels": [], "lock_in": False, "needs": [], "weak_channels": [], "evidence": []}
         new = {**base, **o, "channels": left, "id": f"default-{o['plan'] or o['kind']}-{left[0]}", "why": [data["why"]]}
         if o["kind"] == "main":
             new["rates"] = {l["id"]: o["rates"].get(l["id"], o["rates"].get("*")) for l in card["levels"]}
@@ -225,7 +230,7 @@ def run_card(client, cfg, channels, today):
     added = add_defaults(new, cfg, today)
     if errors := validate_card(new, cfg, channels):
         raise RuntimeError("定稿檢查失敗：" + "；".join(errors[:5]))
-    if old and old.get("schema") == 2 and content_hash(old) == content_hash(new):
+    if old and old.get("schema") == 3 and content_hash(old) == content_hash(new):
         new["last_changed"] = old["last_changed"]
     notes = warnings(old, new, today)
     path.write_text(json.dumps(new, ensure_ascii=False, indent=2) + "\n", "utf-8")

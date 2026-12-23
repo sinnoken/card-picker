@@ -13,7 +13,6 @@
       "rates": {
         "*": 0.015
       },
-      "pay": "單筆一次付清",
       "cap": {
         "type": "reward",
         "value": 500,
@@ -28,7 +27,15 @@
       ],
       "exclusions": "分期。",
       "note": "含基本 0.5%。",
-      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302"
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "單筆一次付清"
     }
   ]
 }

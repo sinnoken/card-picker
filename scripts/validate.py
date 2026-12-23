@@ -35,7 +35,7 @@ DRAFT = obj({
                    "description": "並非人人符合的條件，例如需登錄、當期滿額、親子資格"},
     "caps": {"type": "array", "items": obj({"id": STR, "type": {"enum": ["spend", "reward", "credit_limit_plus"]}, "value": NUM, "period": STR, "ev": EV}),
              "description": "回饋上限；共用同一上限的項目引用同一個 id"},
-    "base": obj({"rates": {"type": "array", "items": RATE}, "excludes": {"type": "array", "items": STR}, "excludes_ev": EV,
+    "base": obj({"rates": {"type": "array", "items": RATE}, "excludes": {"type": "array", "items": STR}, "excludes_ev": EV, "pay_no": {"type": "array", "items": STR, "description": "連一般回饋都沒有的支付工具"},
                  "min_spend": NUM, "valid_until": {"type": ["string", "null"]}, "valid_ev": EV}, ["rates", "excludes", "excludes_ev", "valid_until", "valid_ev"]),
     "foreign_fee": obj({"rate": {"type": ["number", "null"], "minimum": 0, "maximum": 0.05}, "parts": {"type": "array", "items": NUM}, "note": STR, "ev": EV}, ["rate", "note", "ev"]),
     "points": obj({"name": STR, "ntd_per_point": {"type": ["number", "null"]}, "note": STR, "ev": EV}),
@@ -46,19 +46,20 @@ DRAFT = obj({
         "exclude_channels": {"type": "array", "items": STR},
         "rates": {"type": "array", "items": RATE},
         "reward": obj({"type": {"enum": ["fixed", "rate"]}, "value": NUM, "max": NUM, "ev": EV}, ["type", "value", "ev"]),
-        "pay": STR, "lock_in": {"type": "boolean"},
+        "pay": obj({"ok": {"type": "array", "minItems": 1, "items": STR}, "no": {"type": "array", "items": STR}, "rest": {"enum": ["no", "yes", "unknown"]}}),
+        "pay_text": STR, "pay_ev": EV, "fee": obj({"rate": NUM, "ev": EV}), "lock_in": {"type": "boolean"},
         "needs": {"type": "array", "items": STR}, "min_spend": NUM, "max_spend": NUM,
         "periods": {"type": "array", "minItems": 1, "items": obj({"start": STR, "end": STR, "cap": {"type": ["string", "null"]}}), "description": "只有期間或上限不同時，合併成一筆多個期間"},
         "channels_ev": EV, "periods_ev": EV, "limits_ev": EV,
         "exclusions": STR, "note": STR,
-    }, ["kind", "plan", "channels", "rates", "pay", "needs", "periods", "channels_ev", "periods_ev", "limits_ev", "exclusions", "note"])},
+    }, ["kind", "plan", "channels", "rates", "pay", "pay_text", "pay_ev", "needs", "periods", "channels_ev", "periods_ev", "limits_ev", "exclusions", "note"])},
     "unconfirmed": {"type": "array", "items": STR},
 })
 
 
 def load_catalog():
     read = lambda p: json.loads((ROOT / p).read_text("utf-8"))
-    return read("data/channels.json"), read("data/cards.json")
+    return read("data/channels.json") | read("data/payments.json"), read("data/cards.json")
 
 
 def official(url, domains):
@@ -133,7 +134,7 @@ def check_draft(d, pages, channels):
     errors = [f"{'/'.join(map(str, e.path)) or '根層'}：{e.message[:200]}" for e in Draft202012Validator(DRAFT).iter_errors(d)]
     if errors:
         return errors
-    ids = {c["id"] for c in channels["channels"]}
+    ids, pays = {c["id"] for c in places(channels)}, pay_ids(channels)
     cats = {"cat:" + c["id"] for c in channels["categories"]}
     wild = set(channels["wildcards"])
     texts = {n: squash(t) for n, t in pages.items()}
@@ -169,13 +170,16 @@ def check_draft(d, pages, channels):
     if d["points"]["ntd_per_point"] not in (1, None):
         errors.append("points：rates 須先換算成新臺幣價值，ntd_per_point 再填 1，並在 note 說明原比率")
     errors += [f"base.excludes：未知通路 {x}" for x in b["excludes"] if x not in ids | cats]
+    errors += [f"base.pay_no：未知支付 {x}" for x in b.get("pay_no", []) if x not in pays]
     seen = {}
     for i, o in enumerate(d["offers"], 1):
         w = f"offers[{i}] {o['plan'] or o['kind']} {','.join(o['channels'])}"
         errors += [f"{w}：未知通路 {x}" for x in o["channels"] if x not in ids | wild]
         errors += [f"{w}：未知排除通路 {x}" for x in o.get("exclude_channels", []) if x not in ids | cats]
         errors += [f"{w}：未知條件 {x}" for x in o["needs"] if x not in conds]
-        refs(w, o["channels_ev"] + o["periods_ev"] + o["limits_ev"])
+        errors += [f"{w}：未知支付 {x}" for x in o["pay"]["ok"] + o["pay"]["no"] if x not in pays]
+        errors += [f"{w}：文字提到支付 {x}，請放進 pay.ok 或 pay.no" for x in unlisted(o, channels)]
+        refs(w, o["channels_ev"] + o["periods_ev"] + o["limits_ev"] + o["pay_ev"] + (o["fee"]["ev"] if "fee" in o else []))
         for p in o["periods"]:
             if p["cap"] is not None and p["cap"] not in caps:
                 errors.append(f"{w}：未知上限 {p['cap']}")
@@ -190,16 +194,52 @@ def check_draft(d, pages, channels):
             errors.append(f"{w}：promo 缺少 reward")
         else:
             refs(w, o["reward"]["ev"])
-        key = json.dumps([o["kind"], o["plan"], sorted(o["channels"]), o["pay"], sorted(o["needs"]), o.get("min_spend")], ensure_ascii=False)
+        key = json.dumps([o["kind"], o["plan"], sorted(o["channels"]), sorted(o["pay"]["ok"]), sorted(o["needs"]), o.get("min_spend")], ensure_ascii=False)
         if key in seen and o["kind"] == "main":
             errors.append(f"{w}：與 offers[{seen[key]}] 重複；若只有期間或上限不同，請合併到 periods")
         seen[key] = i
     return errors
 
 
-def tool_only(pay):
-    """是否一定要用指定的支付工具；可以直接刷卡或輸入卡號就不算。由文字判斷，不採用模型自填的值。"""
-    return bool(pay) and not re.search(r"刷卡|實體卡|卡號|不限|任一|信用卡|一次付清", pay)
+# ---------- 支付方式 ----------
+
+def places(channels):
+    """實際的消費地點；LINE Pay 這類支付捷徑不算。"""
+    return [c for c in channels["channels"] if "pay" not in c]
+
+
+def pay_ids(channels):
+    return {p["id"] for p in channels["payments"]} | {"class:" + k for k in channels["classes"]}
+
+
+def mentioned(text, channels):
+    """文字裡提到的支付工具 id。先比對長的別名，避免「台新Pay+」誤中「台新Pay」。"""
+    t, found = squash(text).lower(), set()
+    names = [(squash(a).lower(), p["id"]) for p in channels["payments"] if p["id"] != "card" for a in p["aliases"]]
+    for a, pid in sorted(names, key=lambda x: -len(x[0])):
+        if a in t:
+            found.add(pid)
+            t = t.replace(a, "|")
+    return found
+
+
+def unlisted(o, channels):
+    """付款說明或排除事項提到、卻沒有歸入 ok 或 no 的支付工具。"""
+    cls = {p["id"]: "class:" + p["class"] for p in channels["payments"]}
+    known = set(o["pay"]["ok"]) | set(o["pay"]["no"])
+    return sorted(p for p in mentioned(o["pay_text"] + "｜" + o["exclusions"], channels) if p not in known and cls[p] not in known)
+
+
+def prove_pay(pay, text, channels):
+    """只採用引文裡有寫的支付工具。回傳 (pay, 沒有佐證的 id)。"""
+    cls = {p["id"]: "class:" + p["class"] for p in channels["payments"]}
+    said = mentioned(text, channels) | {"card"}
+    ok = [x for x in pay["ok"] if x in said or any(cls[p] == x for p in said) or (x == "class:nfc" and "行動支付" in text)]
+    if len(ok) == len(pay["ok"]):
+        return {"ok": pay["ok"], "no": pay["no"], "rest": "unknown" if pay["rest"] == "yes" and not text else pay["rest"]}, []
+    if not ok:  # 整筆都靠這些工具，留著但降為待確認
+        return dict(pay), pay["ok"]
+    return {"ok": ok, "no": pay["no"], "rest": "unknown"}, []
 
 
 # ---------- 評級與定稿 ----------
@@ -211,7 +251,7 @@ def finalize(d, meta, cfg, channels, today):
     page_of = {q["id"]: q["page"] for q in d["quotes"]}
     join = lambda evs: "\n".join(quotes[e] for e in evs)
     link = lambda evs: urls[page_of[evs[0]]] if evs else ""
-    alias = {c["id"]: c["aliases"] for c in channels["channels"]} | channels["wildcards"]
+    alias = {c["id"]: c["aliases"] for c in places(channels)} | channels["wildcards"]
     level_ok = {l["id"] for l in d["levels"] if l["ev"]}
 
     def grade_rate(r, more=()):
@@ -261,16 +301,20 @@ def finalize(d, meta, cfg, channels, today):
                 why.append("上限金額沒有引文佐證")
         why += [f"條件沒有引文佐證：{n}" for n in o["needs"] if not cond_ok[n]]
         lim = join(o["limits_ev"])
+        pay, unproven = prove_pay(o["pay"], join(o["pay_ev"]), channels)
+        why += [f"付款方式沒有引文佐證：{x}" for x in unproven]
         why += [f"{n} 沒有引文佐證" for k, n in (("min_spend", "單筆低消"), ("max_spend", "單筆上限")) if o.get(k) and not has_amount(lim, o[k])]
         out = {
             "id": "", "kind": o["kind"], "plan": o["plan"], "channels": o["channels"], "exclude_channels": o.get("exclude_channels", []),
-            "pay": o["pay"] or "直接刷卡", "pay_step": tool_only(o["pay"]), "lock_in": o["kind"] == "main" and o.get("lock_in", False), "needs": o["needs"],
+            "pay": pay, "pay_text": o["pay_text"] or "直接刷卡", "lock_in": o["kind"] == "main" and o.get("lock_in", False), "needs": o["needs"],
             "periods": [{**p, "cap": cap_ids.get(p["cap"]), "ok": ok} for p, ok in zip(o["periods"], proven)],
             "exclusions": o["exclusions"], "note": o["note"], "source_url": link(own),
         }
         for k in ("min_spend", "max_spend"):
             if o.get(k):
                 out[k] = o[k]
+        if "fee" in o and "手續費" in squash(join(o["fee"]["ev"])) and (has_rate(join(o["fee"]["ev"]), o["fee"]["rate"]) or (o["fee"]["rate"] == 0 and "免" in join(o["fee"]["ev"]))):
+            out["fee"] = o["fee"]["rate"]  # 這筆權益另有手續費規定；沒有引文就照一般手續費算
         if o["kind"] == "main":
             out["rates"], out["grades"], shared = {}, {}, bool(why)
             for r in o["rates"]:  # 某等級的回饋率缺證據，不影響其他等級
@@ -287,8 +331,8 @@ def finalize(d, meta, cfg, channels, today):
                 why.append("回饋金額沒有引文佐證")
             out["grade"] = "B" if why or weak else "A"
         out["weak_channels"], out["why"] = weak, list(dict.fromkeys(why + undated))
-        out["evidence"] = list(dict.fromkeys(quotes[e] for e in own + o["periods_ev"] + o["limits_ev"]))
-        key = hashlib.sha1(json.dumps([o["kind"], o["plan"], sorted(o["channels"])], ensure_ascii=False).encode()).hexdigest()[:6]
+        out["evidence"] = list(dict.fromkeys(quotes[e] for e in own + o["periods_ev"] + o["limits_ev"] + o["pay_ev"] + (o["fee"]["ev"] if "fee" in o else [])))
+        key = hashlib.sha1(json.dumps([o["kind"], o["plan"], sorted(o["channels"])] + ([] if "card" in pay["ok"] else [sorted(pay["ok"])]), ensure_ascii=False).encode()).hexdigest()[:6]
         used[key] = used.get(key, 0) + 1
         out["id"] = f"{o['plan'] or o['kind']}-{key}" + (f"-{used[key]}" if used[key] > 1 else "")
         offers.append(out)
@@ -304,12 +348,13 @@ def finalize(d, meta, cfg, channels, today):
     fee_ok = fee["rate"] is not None and all(has_rate(join(fee["ev"]), x) for x in (fee.get("parts") or [fee["rate"]])) and abs(sum(fee.get("parts") or [fee["rate"]]) - fee["rate"]) < 1e-9
     pts = d["points"]
     return {
-        "schema": 2, "card_id": cfg["id"], "name": cfg["name"], "last_verified": today, "last_changed": today,
-        "checked_channels": [c["id"] for c in channels["channels"]],
+        "schema": 3, "card_id": cfg["id"], "name": cfg["name"], "last_verified": today, "last_changed": today,
+        "checked_channels": [c["id"] for c in places(channels)],
         "levels": [{k: l[k] for k in ("id", "label", "how")} for l in d["levels"]],
         "conditions": [{"id": c["id"], "text": c["text"]} for c in d["conditions"]],
         "caps": {k: {x: v[x] for x in ("type", "value", "period")} for k, v in caps.items()},
         "base": {"rates": {r["level"]: r["rate"] or 0 for r in b["rates"]}, "grades": base_grades, "excludes": b["excludes"],
+                 "pay": {"ok": ["card"], "no": b.get("pay_no", []), "rest": "unknown"},
                  "min_spend": b.get("min_spend", 0), "valid_until": until, "source_url": link([e for r in b["rates"] for e in r["ev"]]),
                  "evidence": [quotes[e] for e in dict.fromkeys([e for r in b["rates"] for e in r["ev"]] + b["excludes_ev"])]},
         "foreign_fee": {"rate": fee["rate"] if fee_ok else max(fee["rate"] or 0, 0.015), "grade": "A" if fee_ok else "C",
@@ -323,9 +368,9 @@ def finalize(d, meta, cfg, channels, today):
 
 def validate_card(card, cfg, channels):
     errors = []
-    if card.get("schema") != 2:
-        return ["schema 不是 2"]
-    ids = {c["id"] for c in channels["channels"]}
+    if card.get("schema") != 3:
+        return ["schema 不是 3"]
+    ids, pays = {c["id"] for c in places(channels)}, pay_ids(channels)
     cats = {"cat:" + c["id"] for c in channels["categories"]}
     levels = {l["id"] for l in card["levels"]}
     conds = {c["id"] for c in card["conditions"]}
@@ -350,8 +395,11 @@ def validate_card(card, cfg, channels):
         source(w, o)
         errors += [f"{w}：未知通路 {x}" for x in o["channels"] if x not in ids | set(channels["wildcards"])]
         errors += [f"{w}：未知條件 {x}" for x in o["needs"] if x not in conds]
-        if o["kind"] == "main" and o["pay_step"] != tool_only(o["pay"]):
-            errors.append(f"{w}：pay_step 與付款方式不一致")
+        errors += [f"{w}：未知支付 {x}" for x in o["pay"]["ok"] + o["pay"]["no"] if x not in pays]
+        if not o["pay"]["ok"] or o["pay"]["rest"] not in ("no", "yes", "unknown"):
+            errors.append(f"{w}：付款方式不完整")
+        if gap := unlisted(o, channels):
+            errors.append(f"{w}：文字提到但沒有歸類的支付 {'、'.join(gap)}")
         for p in o["periods"]:
             if date.fromisoformat(p["start"]) > date.fromisoformat(p["end"]):
                 errors.append(f"{w}：起日晚於訖日")

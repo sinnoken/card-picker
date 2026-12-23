@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "wonderful",
   "name": "第一銀行 Wonderful 星璨卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -137,7 +131,14 @@
       "一般消費 0.5%現金回饋\n回饋無上限",
       "活動期間指定通路消費除本卡原有一般消費回饋之0.5%外,再加碼1%現金回饋,合計最高1.5%回饋,每戶(含正附卡)每期帳單加碼回饋上限500元。",
       "(5)超商消費、生活繳費、全盈支付(全盈+PAY)之超商消費、icash Pay之超商消費。"
-    ]
+    ],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -160,8 +161,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "實體信用卡刷卡（當地幣別）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "select-register"
@@ -192,7 +191,20 @@
         "一般消費 0.5%現金回饋\n回饋無上限",
         "完成申請電子帳單或帳戶扣繳信用卡款,星璨卡於精選通路刷卡一般消費且\n登錄\n活動最高享3.5%現金回饋(含原卡片權益0.5%)。加碼3%,每戶每月回饋上限300元。",
         "活動期間\n2026.7.1~2026.12.31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:nfc",
+          "class:third",
+          "class:qr",
+          "class:app"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體信用卡刷卡（當地幣別）"
     },
     {
       "id": "main-4416e7",
@@ -203,8 +215,6 @@
         "yahoo"
       ],
       "exclude_channels": [],
-      "pay": "信用卡一次付清",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -243,7 +253,17 @@
         "PChome線上購物\n活動期間:2026.7.1~2026.12.31",
         "活動期間\n2027.1.1~2027.12.31",
         "指定通路:加碼1%,每期帳單加碼回饋上限500元"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "taiwanpay"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡一次付清"
     },
     {
       "id": "main-cc8dd2",
@@ -260,8 +280,6 @@
         "amazonjp"
       ],
       "exclude_channels": [],
-      "pay": "信用卡一次付清",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -295,19 +313,26 @@
         "活動期間指定通路消費除本卡原有一般消費回饋之0.5%外,再加碼1%現金回饋,合計最高1.5%回饋,每戶(含正附卡)每期帳單加碼回饋上限500元。",
         "活動期間\n2027.1.1~2027.12.31",
         "指定通路:加碼1%,每期帳單加碼回饋上限500元"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "taiwanpay"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡一次付清"
     },
     {
       "id": "main-b02ebd",
       "kind": "main",
       "plan": "",
       "channels": [
-        "linepay",
-        "jkopay"
+        "domestic"
       ],
       "exclude_channels": [],
-      "pay": "以本卡透過 LINE Pay／街口支付付款",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -337,7 +362,18 @@
         "活動期間指定通路消費除本卡原有一般消費回饋之0.5%外,再加碼1%現金回饋,合計最高1.5%回饋,每戶(含正附卡)每期帳單加碼回饋上限500元。",
         "活動期間\n2027.1.1~2027.12.31",
         "指定通路:加碼1%,每期帳單加碼回饋上限500元"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "linepay",
+          "jkopay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "以本卡透過 LINE Pay／街口支付付款"
     },
     {
       "id": "promo-ba02a1",
@@ -347,8 +383,6 @@
         "pchome"
       ],
       "exclude_channels": [],
-      "pay": "信用卡（含分期）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "ecom-register"
@@ -377,7 +411,21 @@
         "活動期間持第一銀行信用卡於PChome線上購物",
         "7.1~12.31|單筆消費|1,000|3%|1,000|2,000|7.16、8.14、9.16、10.16、11.16、12.16 下午4點",
         "PChome線上購物\n活動期間:2026.7.1~2026.12.31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "applepay",
+          "googlepay",
+          "jkopay",
+          "taiwanpay",
+          "jkopay"
+        ],
+        "no": [],
+        "rest": "no"
+      },
+      "pay_text": "信用卡（含分期）"
     },
     {
       "id": "promo-ba02a1-2",
@@ -387,8 +435,6 @@
         "pchome"
       ],
       "exclude_channels": [],
-      "pay": "信用卡分期付款（結帳頁選擇）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "ecom-register"
@@ -417,7 +463,15 @@
         "活動期間持第一銀行信用卡於PChome線上購物",
         "7.1~12.31|單筆分期|10,000|2%|1,500|300|7.16、8.14、9.16、10.16、11.16、12.16 下午4點",
         "PChome線上購物\n活動期間:2026.7.1~2026.12.31"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡分期付款（結帳頁選擇）"
     },
     {
       "id": "promo-3da9f8",
@@ -427,8 +481,6 @@
         "yahoo"
       ],
       "exclude_channels": [],
-      "pay": "信用卡（含分期）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "ecom-register"
@@ -456,7 +508,15 @@
       "evidence": [
         "Yahoo奇摩購物中心、拍賣\n活動期間:2026.7.1~2026.12.31",
         "7.1~12.31|單筆消費|1,000|3%|1,000|700|7.16、8.14、9.16、10.16、11.16、12.16 下午3點"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡（含分期）"
     },
     {
       "id": "promo-3da9f8-2",
@@ -466,8 +526,6 @@
         "yahoo"
       ],
       "exclude_channels": [],
-      "pay": "信用卡分期付款（結帳頁選擇）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "ecom-register"
@@ -495,7 +553,15 @@
       "evidence": [
         "Yahoo奇摩購物中心、拍賣\n活動期間:2026.7.1~2026.12.31",
         "7.1~12.31|單筆分期|10,000|2%|1,500|100|7.16、8.14、9.16、10.16、11.16、12.16 下午3點"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "信用卡分期付款（結帳頁選擇）"
     },
     {
       "id": "promo-7dec02",
@@ -505,8 +571,6 @@
         "momo"
       ],
       "exclude_channels": [],
-      "pay": "信用卡（含分期）",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "momo-shopee-register",
@@ -536,7 +600,21 @@
         "12.1~12.31|累積 消費|5,000|10%|500|1,500|12.16 下午4點",
         "活動期間:\n2026.12.1~2026.12.31",
         "各門檻擇優回饋乙次,正附卡合併計算,每戶最高回饋8,888元。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "applepay",
+          "googlepay",
+          "jkopay",
+          "taiwanpay",
+          "jkopay"
+        ],
+        "no": [],
+        "rest": "no"
+      },
+      "pay_text": "信用卡（含分期）"
     },
     {
       "id": "promo-f2d614",
@@ -546,8 +624,6 @@
         "shopee"
       ],
       "exclude_channels": [],
-      "pay": "信用卡（含分期）或街口支付",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "momo-shopee-register",
@@ -577,11 +653,21 @@
         "12.1~12.31|累積消費|5,000|10%|500|1,500|12.16 下午3點",
         "活動期間:\n2026.12.1~2026.12.31",
         "各門檻擇優回饋乙次,正附卡合併計算,每戶最高回饋6,666元。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "jkopay"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "信用卡（含分期）或街口支付"
     },
     {
       "exclude_channels": [],
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "weak_channels": [],
@@ -598,7 +684,6 @@
         "L1": 0.015,
         "L2": 0.015
       },
-      "pay": "單筆一次付清",
       "periods": [
         {
           "start": "2026-07-01",
@@ -616,7 +701,15 @@
       "grades": {
         "L1": "B",
         "L2": "B"
-      }
+      },
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "單筆一次付清"
     }
   ],
   "unconfirmed": [

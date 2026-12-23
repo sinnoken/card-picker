@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "allme",
   "name": "中國信託 ALL ME 卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -72,7 +66,14 @@
     "evidence": [
       "國內外一般消費享1%點數回饋無上限",
       "四大超商為本行不回饋項目,點數回饋為加碼回饋3%。"
-    ]
+    ],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -95,8 +96,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "實體卡，或 Apple Pay／Google Pay／Samsung Pay 於店面感應",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -122,7 +121,22 @@
         "國外實體商店消費享最高2.2%點數回饋(含國內外一般消費1%+國外實體商店加碼1.2%)無上限",
         "活動期間: 115/7/1~115/12/31,消費日須於活動期間內,且廠商請款入帳日於116/1/15前之消費方符合回饋資格。",
         "須為面對面交易(包括以實體卡、Apple Pay、Google Pay、Samsung Pay於實體商店刷卡或感應支付);網路交易、條碼支付或第三方支付恕不列入消費計算。"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "class:third",
+          "class:qr",
+          "class:app"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡，或 Apple Pay／Google Pay／Samsung Pay 於店面感應"
     },
     {
       "id": "main-02e646",
@@ -135,8 +149,6 @@
         "okmart"
       ],
       "exclude_channels": [],
-      "pay": "Pi 拍錢包或 Hami Pay 掃碼",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -165,7 +177,18 @@
         "活動期間: 115/7/1~115/12/31,消費日須於活動期間內,且廠商請款入帳日於116/1/15前之消費方符合回饋資格。",
         "3%點數回饋限於列表合作指定商店以 Pi 拍錢包或Hami Pay掃碼交易。",
         "通路加碼1、2每戶加碼上限共計300點/月,正、附卡合併計算"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "pi",
+          "hamipay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "Pi 拍錢包或 Hami Pay 掃碼"
     },
     {
       "id": "main-69bf84",
@@ -175,8 +198,6 @@
         "pchome"
       ],
       "exclude_channels": [],
-      "pay": "刷卡，或綁定 Pi 拍錢包、Hami Pay、Apple Pay、Google Pay、Samsung Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -205,7 +226,20 @@
         "通路加碼2:限以ALL ME卡刷卡、或將ALL ME卡綁定於 Pi 拍錢包、Hami Pay、Apple Pay、Google Pay及Samsung Pay支付方符合加碼回饋2%資格。",
         "(分期消費不適用本活動回饋)",
         "通路加碼1、2每戶加碼上限共計300點/月,正、附卡合併計算"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "pi",
+          "hamipay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "刷卡，或綁定 Pi 拍錢包、Hami Pay、Apple Pay、Google Pay、Samsung Pay"
     }
   ],
   "unconfirmed": [

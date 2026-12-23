@@ -1,0 +1,25 @@
+{
+  "classes": {"card": "直接刷卡或輸入卡號", "nfc": "手機感應錢包", "third": "電子支付、第三方支付", "qr": "店面掃碼或出示條碼", "app": "電信帳單與其他 App"},
+  "payments": [
+    {"id": "card", "class": "card", "name": "直接刷卡", "aliases": ["實體卡", "實體信用卡", "刷卡", "卡號", "信用卡"]},
+    {"id": "applepay", "class": "nfc", "name": "Apple Pay", "aliases": ["Apple Pay", "Apple/"]},
+    {"id": "googlepay", "class": "nfc", "name": "Google Pay", "aliases": ["Google Pay", "Google 錢包", "Google錢包", "/Google/"]},
+    {"id": "samsungpay", "class": "nfc", "name": "Samsung Pay", "aliases": ["Samsung Pay", "/Samsung"]},
+    {"id": "garminpay", "class": "nfc", "name": "Garmin Pay", "aliases": ["Garmin Pay"]},
+    {"id": "linepay", "class": "third", "name": "LINE Pay", "aliases": ["LINE Pay", "LINEPay", "LINE PAY"]},
+    {"id": "jkopay", "class": "third", "name": "街口", "aliases": ["街口"]},
+    {"id": "pxpayplus", "class": "third", "name": "全支付", "aliases": ["全支付"]},
+    {"id": "easywallet", "class": "third", "name": "悠遊付", "aliases": ["悠遊付"]},
+    {"id": "icashpay", "class": "third", "name": "icash Pay", "aliases": ["icash Pay", "icashPay"]},
+    {"id": "pluspay", "class": "third", "name": "全盈+Pay", "aliases": ["全盈"]},
+    {"id": "ipassmoney", "class": "third", "name": "iPASS MONEY", "aliases": ["iPASS MONEY"]},
+    {"id": "pi", "class": "third", "name": "Pi 拍錢包", "aliases": ["Pi 拍錢包", "Pi拍錢包", "Pi錢包"]},
+    {"id": "taiwanpay", "class": "qr", "name": "台灣 Pay", "aliases": ["台灣Pay", "台灣 Pay", "TWQR"]},
+    {"id": "taishinpayplus", "class": "qr", "name": "台新Pay+", "aliases": ["台新Pay+"]},
+    {"id": "taishinpay", "class": "qr", "name": "台新Pay", "aliases": ["台新Pay"]},
+    {"id": "hamipay", "class": "app", "name": "Hami Pay", "aliases": ["Hami Pay", "HamiPay"]},
+    {"id": "openwallet", "class": "qr", "name": "OPEN 錢包", "aliases": ["OPEN錢包", "OPEN 錢包"]},
+    {"id": "famipay", "class": "qr", "name": "FamiPay", "aliases": ["FamiPay"]},
+    {"id": "twmbill", "class": "app", "name": "台灣大電信帳單", "aliases": ["台灣大哥大電信帳單", "台灣大哥大購買", "電信帳單代"]}
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "richart",
   "name": "台新 Richart 卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -112,7 +106,14 @@
       "指定量販店、超商消費|大全聯 、全聯福利中心及便利商店(7-11/全家/萊爾富/OK超商等) 消費",
       "媒體服務|YouTube、Spotify、TikTok 抖音、Apple媒體服務",
       "Google產品或服務(即消費明細含「Google」者,例如:Google Play、Google Drive..等)"
-    ]
+    ],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -136,8 +137,6 @@
         "disney"
       ],
       "exclude_channels": [],
-      "pay": "實體卡／線上刷卡、LINE Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -174,7 +173,24 @@
         "2026/7/8 - 2026/12/31 快樂上市",
         "活動期間:2027/1/1 -2027/3/31,可到 Richart Life App 切換",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "jkopay",
+          "pxpayplus",
+          "pluspay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡／線上刷卡、LINE Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
     },
     {
       "id": "Chill刷-103365",
@@ -185,8 +201,6 @@
         "coupang"
       ],
       "exclude_channels": [],
-      "pay": "實體卡／線上刷卡、LINE Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -223,7 +237,24 @@
         "2026/7/8 - 2026/12/31 快樂上市",
         "活動期間:2027/1/1 -2027/3/31,可到 Richart Life App 切換",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "jkopay",
+          "pxpayplus",
+          "pluspay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡／線上刷卡、LINE Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
     },
     {
       "id": "Pay著刷-87d423",
@@ -234,8 +265,6 @@
         "family"
       ],
       "exclude_channels": [],
-      "pay": "台新Pay",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -266,18 +295,30 @@
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "超商使用台新Pay綁定支付,單筆限額最高 NT3,000元。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "taishinpay"
+        ],
+        "no": [
+          "card",
+          "linepay",
+          "openwallet",
+          "pluspay",
+          "famipay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台新Pay"
     },
     {
       "id": "Pay著刷-61e226",
       "kind": "main",
       "plan": "Pay著刷",
       "channels": [
-        "taiwanpay"
+        "domestic"
       ],
       "exclude_channels": [],
-      "pay": "台新Pay（切換 TWQR／台灣Pay）",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -306,7 +347,18 @@
         "Pay著刷|1.3 %|3.8% 或 2.3%",
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "taiwanpay",
+          "taishinpay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台新Pay（切換 TWQR／台灣Pay）"
     },
     {
       "id": "Pay著刷-22df6f",
@@ -316,8 +368,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "台新Pay+",
-      "pay_step": true,
       "lock_in": false,
       "needs": [
         "japan-korea"
@@ -349,14 +399,25 @@
         "台新Pay 及 台新Pay+ 綁定支付 享 3.8% * 台新Pay|全家、7-11、新光三越、Richart Mart、康是美、IKEA、NET 等,詳見 台新Pay官網 * 台新Pay(TWQR、台灣Pay)|神腦、燦坤、全國電子、麥當勞、美廉社、大樹藥局等",
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "taishinpayplus"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台新Pay+",
+      "fee": 0
     },
     {
       "id": "Pay著刷-06f1b7",
       "kind": "main",
       "plan": "Pay著刷",
       "channels": [
-        "linepay"
+        "domestic"
       ],
       "exclude_channels": [
         "seven",
@@ -369,8 +430,6 @@
         "googleone",
         "gemini"
       ],
-      "pay": "LINE Pay",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -399,7 +458,18 @@
         "Pay著刷|1.3 %|3.8% 或 2.3%",
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "linepay",
+          "pluspay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "LINE Pay 或全盈+Pay 綁定付款"
     },
     {
       "id": "天天刷-3dfe39",
@@ -410,8 +480,6 @@
         "family"
       ],
       "exclude_channels": [],
-      "pay": "台新Pay",
-      "pay_step": true,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -443,7 +511,21 @@
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "超商使用台新Pay綁定支付,單筆限額最高 NT3,000元。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "taishinpay"
+        ],
+        "no": [
+          "card",
+          "linepay",
+          "openwallet",
+          "pluspay",
+          "famipay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "台新Pay"
     },
     {
       "id": "數趣刷-73a90d",
@@ -464,8 +546,6 @@
         "claude"
       ],
       "exclude_channels": [],
-      "pay": "實體卡／線上刷卡、台新Pay、Apple Pay、Google 錢包、Samsung Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -494,7 +574,22 @@
         "天天刷/大筆刷/好饗刷 數趣刷/玩旅刷|1.3 %|3.3 %",
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "linepay",
+          "jkopay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡／線上刷卡、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
     },
     {
       "id": "玩旅刷-d21505",
@@ -511,8 +606,6 @@
         "googleone",
         "gemini"
       ],
-      "pay": "實體卡／線上刷卡、台新Pay、Apple Pay、Google 錢包、Samsung Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -541,15 +634,29 @@
         "天天刷/大筆刷/好饗刷 數趣刷/玩旅刷|1.3 %|3.3 %",
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "linepay",
+          "jkopay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "實體卡／線上刷卡、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
     },
     {
       "id": "假日刷-82f71b",
       "kind": "main",
       "plan": "假日刷",
       "channels": [
-        "*",
-        "linepay"
+        "*"
       ],
       "exclude_channels": [
         "seven",
@@ -562,8 +669,6 @@
         "googleone",
         "gemini"
       ],
-      "pay": "實體卡／線上刷卡、LINE Pay、全盈+Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "holiday"
@@ -594,14 +699,28 @@
         "假日刷|1.3 %|2 %",
         "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "pluspay",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "實體卡／線上刷卡、LINE Pay、全盈+Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
     },
     {
       "id": "promo-f5e277",
       "kind": "promo",
       "plan": "",
       "channels": [
-        "linepay"
+        "domestic"
       ],
       "exclude_channels": [
         "seven",
@@ -614,8 +733,6 @@
         "googleone",
         "gemini"
       ],
-      "pay": "LINE Pay",
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "linepay-coupon"
@@ -640,11 +757,21 @@
       "why": [],
       "evidence": [
         "活動期間:2027/1/1 ~ 3/31 LINE Pay 綁定台新Richart卡消費,不限金額享 0.7 %台新Point(信用卡)加碼回饋,每戶每月上限300點"
-      ]
+      ],
+      "pay": {
+        "ok": [
+          "linepay",
+          "pluspay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "LINE Pay"
     },
     {
       "exclude_channels": [],
-      "pay_step": false,
       "lock_in": false,
       "needs": [
         "linepay-coupon"
@@ -654,13 +781,12 @@
       "kind": "promo",
       "plan": "",
       "channels": [
-        "linepay"
+        "domestic"
       ],
       "reward": {
         "type": "rate",
         "value": 0.015
       },
-      "pay": "LINE Pay 綁定本卡",
       "periods": [
         {
           "start": "2026-10-01",
@@ -675,7 +801,17 @@
       "why": [
         "資料來自 2026-12 的工作報告；官方頁目前讀不到這一期條款"
       ],
-      "grade": "B"
+      "grade": "B",
+      "pay": {
+        "ok": [
+          "linepay"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "LINE Pay 綁定本卡"
     }
   ],
   "unconfirmed": [

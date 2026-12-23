@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "card_id": "ipasstitanium",
   "name": "臺灣銀行 一卡通鈦金商旅卡",
   "last_verified": "2026-12-23",
@@ -9,12 +9,6 @@
     "family",
     "hilife",
     "okmart",
-    "linepay",
-    "jkopay",
-    "pxpayplus",
-    "easywallet",
-    "icashpay",
-    "taiwanpay",
     "shopee",
     "momo",
     "pchome",
@@ -68,7 +62,14 @@
     "min_spend": 500,
     "valid_until": "2026-12-31",
     "source_url": "https://ecard.bot.com.tw/Pages/Service/P1.html",
-    "evidence": []
+    "evidence": [],
+    "pay": {
+      "ok": [
+        "card"
+      ],
+      "no": [],
+      "rest": "unknown"
+    }
   },
   "foreign_fee": {
     "rate": 0.015,
@@ -92,8 +93,6 @@
         "foreign:store"
       ],
       "exclude_channels": [],
-      "pay": "直接刷卡",
-      "pay_step": false,
       "lock_in": false,
       "needs": [],
       "min_spend": 500,
@@ -119,7 +118,15 @@
       "grades": {
         "L1": "B",
         "L2": "B"
-      }
+      },
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡"
     }
   ],
   "unconfirmed": [
