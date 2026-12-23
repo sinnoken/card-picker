@@ -1,0 +1,24 @@
+name: 抓頁測試
+on:
+  push:
+    branches: [pipeline-v2]
+    paths: [.github/workflows/probe.yml, scripts/fetch.py, data/cards.json]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q -r requirements.txt
+      - run: python scripts/fetch.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages
+          path: pages
+          retention-days: 1
