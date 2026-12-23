@@ -28,7 +28,7 @@ input:not([type=checkbox]),select{display:block;width:100%;font:inherit;margin-t
 .pick .name{font-size:25px;font-weight:700;line-height:1.3}.pick .how{font-size:16px}
 .pick .nums{display:flex;justify-content:space-between;align-items:end;gap:12px;font-variant-numeric:tabular-nums}
 .pick .big{font-size:38px;font-weight:700;line-height:1}
-.promo{font-size:14px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.promo.better{border:2px solid var(--act)}
+.promo{font-size:14px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.promo.better{border:2px solid var(--act)}.promo p{margin-top:6px}
 .note{margin-top:12px;font-size:14px}.warn{color:var(--warn)}
 .alts{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
 .alts li{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -126,10 +126,10 @@ function render(){
   if(!amount){out.append(el("p",{textContent:"請輸入金額。"}));return}
   const r=Calc.pick(DATA.cards,chan(),{amount,date,foreign,settings});
   const [top,...rest]=r.ranked;
-  for(const {card,offer,total,missing} of r.promos){
-    const better=top&&total-top.net>=1,sure=offer.grade==="A";
-    out.append(el("p",{className:"promo"+(better&&sure?" better":"")},el("b",{textContent:better?`符合活動條件的話，改刷${card.name}：共實拿 ${money(total)}${sure?"":"（待確認）"}。`:`${card.name}另有活動，合計實拿 ${money(total)}${sure?"":"（待確認）"}。`}),offer.note+(missing.length?`需要：${missing.join("；")}。`:""),link(offer.source_url,"活動頁")));
-  }
+  // 每張卡只取最好的一個活動；比首選更划算的才放在答案上方
+  const best=r.promos.filter((p,i)=>r.promos.findIndex(x=>x.card===p.card)===i&&top&&p.total-top.net>=1).slice(0,2);
+  const promoText=({card,offer,total,missing})=>[el("b",{textContent:`${card.name}：共實拿 ${money(total)}${offer.grade==="A"?"":"（待確認）"}。`}),offer.note+(missing.length?`需要：${missing.join("；")}。`:""),link(offer.source_url,"活動頁")];
+  if(best.length)out.append(el("div",{className:"promo better"},el("div",{textContent:"參加活動可以更高"}),...best.map(p=>el("p",{},...promoText(p)))));
   if(!top||top.reward<=0){out.append(el("p",{textContent:"目前收錄的卡在這裡都沒有已確認的回饋。"}))}
   else{
     const p=el("div",{className:"pick"},
@@ -155,6 +155,8 @@ function render(){
     if(foreign)src.append(el("li",{},`${x.card.name} 海外手續費 ${pct(f.rate)}${f.grade==="A"?"":"（假設值）"}。`,f.source_url?link(f.source_url,"來源"):""));
   }
   for(const {card,offer} of r.unknown)src.append(el("li",{textContent:`未能確認：${card.name}「${offer.plan||"權益"}」在這個等級的回饋率，未列入比較。`}));
+  const more=r.promos.filter(p=>!best.includes(p));
+  if(more.length)out.append(el("details",{},el("summary",{textContent:`其他活動（${more.length}）`}),el("ul",{},...more.map(p=>el("li",{},...promoText(p))))));
   out.append(el("details",{open:r.unknown.length>0},el("summary",{textContent:"依據"}),src));
 }
 $("cover").textContent=`已收錄 ${DATA.cards.length} 張，共追蹤 ${DATA.tracked.length} 張。只在已收錄的卡中比較。`;
