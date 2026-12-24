@@ -4,7 +4,6 @@ from difflib import SequenceMatcher
 from urllib.parse import urlparse
 
 from fetch import LINK_WORDS, fetch_page
-from validate import official
 
 SHOW, PARENTS = 8, 2
 clean = lambda s, n: " ".join(str(s).replace("`", "'").split())[:n]
@@ -18,8 +17,8 @@ def parents(url):
     return [f"{p.scheme}://{p.netloc}/{'/'.join(parts[:-i])}" for i in range(1, PARENTS + 1) if len(parts) - i >= 2]
 
 
-def candidates(url, links, known, seen):
-    """依網址相似度排序。links：{網址: 連結文字}；known：已在設定裡的網址；seen：上次就有的連結。"""
+def candidates(url, links, known):
+    """依網址相似度排序。links：{網址: 連結文字}；known：已在設定裡的網址。"""
     rows = []
     for u, label in links.items():
         if u in known or u.rstrip("/") == url.rstrip("/"):
@@ -27,8 +26,8 @@ def candidates(url, links, known, seen):
         same = shape(u) == shape(url)
         near = SequenceMatcher(None, shape(u), shape(url)).ratio()
         if same or near >= 0.6:
-            rows.append((same * 3 + near + (u not in seen) * 0.5 + bool(LINK_WORDS.search(label)) * 0.3, u, label, u not in seen))
-    return [(u, label, new) for _, u, label, new in sorted(rows, key=lambda r: -r[0])[:SHOW]]
+            rows.append((same * 3 + near + bool(LINK_WORDS.search(label)) * 0.3, u, label))
+    return [(u, label) for _, u, label in sorted(rows, key=lambda r: -r[0])[:SHOW]]
 
 
 def finished(old, new, meta, lost=False):
@@ -37,7 +36,7 @@ def finished(old, new, meta, lost=False):
     return [m for m in meta if m["ok"] and (lost or m["type"] == "promo") and m["url"] in urls(old) - urls(new)]
 
 
-def clues(cfg, meta, old, seen, ended=()):
+def clues(cfg, meta, old, ended=()):
     """每個有問題的頁面一段：壞在哪、影響哪些權益、可能的新網址。"""
     bad = [m for m in meta if not m["ok"]]
     if not bad and not ended:
@@ -51,7 +50,6 @@ def clues(cfg, meta, old, seen, ended=()):
                 tried.add(up)
                 found, _ = fetch_page({"url": up, "must": "", "type": "list", "render": m.get("render", False)}, cfg["domains"])
                 links.update(found.get("nearby", {}))
-    links = {u: t for u, t in links.items() if official(u, cfg["domains"])}
     known = {m["url"] for m in meta} | {m.get("final_url") for m in meta}
     out = ["", "<details open><summary>線索：頁面失效或活動結束（處理方式見 CLAUDE.md「頁面失效時」）</summary>", ""]
     for m in [*bad, *ended]:
@@ -64,7 +62,7 @@ def clues(cfg, meta, old, seen, ended=()):
         hit = [f"{o['plan'] or ('活動' if o['kind'] == 'promo' else '不需切換')}（{'、'.join(o['channels'][:4])}）" for o in (old or {}).get("offers", []) if o["source_url"] == m["url"]]
         if hit:
             out.append(f"- 這頁提供的權益：{'；'.join(dict.fromkeys(hit))}")
-        rows = candidates(m["url"], links, known, seen)
-        out += [f"- 可能的新網址{'（這次新出現）' if new else ''}：{u} `{clean(label, 40)}`" for u, label, new in rows] or ["- 沒找到相似的網址，請從銀行官網的活動列表或站內搜尋找"]
+        rows = candidates(m["url"], links, known)
+        out += [f"- 可能的新網址：{u} `{clean(label, 40)}`" for u, label in rows] or ["- 沒找到相似的網址，請從銀行官網的活動列表或站內搜尋找"]
         out.append("")
     return out + ["</details>"]

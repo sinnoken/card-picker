@@ -163,14 +163,15 @@ def warnings(old, new, today):
     """會讓回饋變好看、或讓限制消失的變動，需要人工確認。逐方案、逐通路比較，不受分組方式影響。"""
     if not old or old.get("schema") != 3:
         return []
-    a, b, found = coverage(old, today), coverage(new, today), {}
+    # 從上次查證日起算：換期當天舊權益剛到期，用今天比會以為是正常結束
+    a, b, found = coverage(old, min(today, old["last_verified"])), coverage(new, today), {}
     live = lambda rows: [(o, p) for o, p in rows if p["start"] <= today <= p["end"]]
     best = lambda rows: max([max((v or 0 for v in o.get("rates", {}).values()), default=0) for o, _ in rows], default=0)
     for key, was in a.items():
         now = b.get(key, [])
         hit = lambda text: found.setdefault((text, key[1] or ("活動" if key[0] == "promo" else "不需切換")), []).append(key[2])
         if not now:
-            hit("尚未到期卻消失")
+            hit("尚未到期卻消失" if any(p["end"] >= today for _, p in was) else "到期後整筆消失，沒有下一期")
             continue
         if live(was) and not live(now):
             hit("現行期間消失")
@@ -188,6 +189,18 @@ def warnings(old, new, today):
         out.append("不回饋通路減少：" + "、".join(sorted(gone)))
     if old["base"]["rates"] != new["base"]["rates"]:
         out.append(f"一般回饋改變：{old['base']['rates']} → {new['base']['rates']}")
+    return out
+
+
+def page_changes(meta, before):
+    """讀得到、但內容比上次少很多，或被導到別的網址：可能只剩導覽列或分頁沒載入。"""
+    out = []
+    for m in meta:
+        was = before.get(m["url"])
+        if m["ok"] and was and m["chars"] * 2 < was["chars"]:
+            out.append(f"頁面內容大減 {was['chars']:,} → {m['chars']:,} 字，可能沒載入完整：{m['url']}")
+        if m["ok"] and m["final_url"].rstrip("/") != m["url"].rstrip("/"):
+            out.append(f"頁面被導到別處：{m['url']} → {m['final_url']}")
     return out
 
 
@@ -227,11 +240,12 @@ def run_card(client, cfg, channels, today):
     state = ROOT / "data/state" / f"{cfg['id']}.json"
     old = json.loads(path.read_text("utf-8")) if path.exists() else None
     meta = fetch_card(cfg)
-    known = json.loads(state.read_text("utf-8"))["links"] if state.exists() else None
+    saved = json.loads(state.read_text("utf-8")) if state.exists() else {}
+    known, before = saved.get("links"), saved.get("pages", {})
     bad = [m for m in meta if not m["ok"] and not m.get("optional")]
     if bad:
         e = RuntimeError("必讀頁不完整，未查證：" + "；".join(f"{m['url']}（{m['error']}）" for m in bad))
-        e.clues = clues(cfg, meta, old, known or [])
+        e.clues = clues(cfg, meta, old)
         raise e
     pages = {m["n"]: (ROOT / "pages" / cfg["id"] / f"{m['n']}.txt").read_text("utf-8") for m in meta if m["ok"]}
     links = sorted({u for m in meta for u in m["links"] if re.match(r"https://", u)})
@@ -245,10 +259,10 @@ def run_card(client, cfg, channels, today):
     notes = warnings(old, new, today)
     path.write_text(json.dumps(new, ensure_ascii=False, indent=2) + "\n", "utf-8")
     state.parent.mkdir(exist_ok=True)
-    state.write_text(json.dumps({"links": links}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    state.write_text(json.dumps({"links": links, "pages": {**before, **{m["url"]: {k: m[k] for k in ("chars", "sha", "title")} for m in meta if m["ok"]}}}, ensure_ascii=False, indent=1) + "\n", "utf-8")
     grades = [g for o in new["offers"] for g in (list(o["grades"].values()) if "grades" in o else [o["grade"]])]
-    lines = [f"權益 {len(new['offers'])} 筆，已確認 {grades.count('A')}／待確認 {grades.count('B')}／未知 {grades.count('C')}（依等級計）"]
-    lines += [f"- **請確認**：{x}" for x in notes]
+    lines = [f"權益 {len((old or new)['offers'])} → {len(new['offers'])} 筆，已確認 {grades.count('A')}／待確認 {grades.count('B')}／未知 {grades.count('C')}（依等級計）"]
+    lines += [f"- **請確認**：{x}" for x in notes + page_changes(meta, before)]
     if lost := sorted(set(cfg.get("facts", {})) - {c["id"] for c in new["conditions"]}):
         lines.append(f"- **請確認**：條件代號 {'、'.join(lost)} 不見了，網站會改由使用者勾選；若只是改名，請更新 cards.json 的 facts")
     lines += [f"- 選讀頁讀不到，已略過：{m['url']}（{m['error']}）" for m in meta if not m["ok"]]
@@ -256,7 +270,7 @@ def run_card(client, cfg, channels, today):
     lines += [f"- 頁面出現新連結：{u}" for u in links if u not in seen][:10]
     lines += [f"- 待確認：{o['plan'] or '權益'}（{'、'.join(o['channels'])}）：{'；'.join(o['why'] + (['通路無引文：' + '、'.join(o['weak_channels'])] if o['weak_channels'] else []))}"
               for o in new["offers"] if o["why"] or o["weak_channels"]]
-    lines += clues(cfg, meta, old, seen, finished(old, new, meta, any("消失" in n for n in notes)))
+    lines += clues(cfg, meta, old, finished(old, new, meta, any("消失" in n for n in notes)))
     lines += ["", "<details><summary>複查修正與未能確認</summary>", ""]
     lines += [f"- 複查：{i['problem']}" for i in issues] + [f"- 未能確認：{x}" for x in new["unconfirmed"]]
     lines += ["", "用量：" + "、".join(f"{k} {v:,}" for k, v in usage.items()), "", "</details>"]

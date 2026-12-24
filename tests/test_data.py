@@ -319,15 +319,15 @@ def test_clues_point_to_the_next_page(monkeypatch):
     monkeypatch.setattr(K, "fetch_page", lambda page, domains: (asked.append(page["url"]) or index, ""))
     meta = [{"n": 1, "type": "promo", "url": site + "115q4ftc", "ok": False, "error": "HTTP 404", "chars": 0, "links": {}}]
     old = {"offers": [{"plan": "自由選", "kind": "promo", "channels": ["momo"], "source_url": site + "115q4ftc"}]}
-    text = "\n".join(K.clues(cfg, meta, old, []))
+    text = "\n".join(K.clues(cfg, meta, old))
     assert "HTTP 404" in text and "自由選（momo）" in text and asked[0] == site.rstrip("/")
     found = [x for x in text.splitlines() if "可能的新網址" in x]
-    assert "116q1ftc" in found[0] and "這次新出現" in found[0] and "/loan" not in text
-    assert K.clues(cfg, [{**meta[0], "ok": True}], old, []) == []
+    assert "116q1ftc" in found[0] and "/loan" not in text
+    assert K.clues(cfg, [{**meta[0], "ok": True}], old) == []
     gone = K.finished(old, {"offers": []}, [{**meta[0], "ok": True}])
     page = [{**meta[0], "ok": True, "type": "benefits"}]
     assert K.finished(old, {"offers": []}, page) == [] and K.finished(old, {"offers": []}, page, True) == page
-    assert gone and "換新一期" in "\n".join(K.clues(cfg, [{**meta[0], "ok": True}], old, [], gone))
+    assert gone and "換新一期" in "\n".join(K.clues(cfg, [{**meta[0], "ok": True}], old, gone))
 
 
 def test_failed_card_keeps_its_clues(monkeypatch):
@@ -339,3 +339,25 @@ def test_failed_card_keeps_its_clues(monkeypatch):
         raise AssertionError("應該失敗")
     except RuntimeError as e:
         assert e.clues == ["線索在此"] and "HTTP 404" in str(e)
+
+
+def test_lost_offers_are_noticed_on_the_day_the_period_turns():
+    """1/1 當天舊權益剛到期：整筆不見要警告，正常換到下一期不要。"""
+    old = json.loads((ROOT / "data/cards/bt21.json").read_text("utf-8"))
+    old["last_verified"] = "2026-12-23"
+    for o in old["offers"]:
+        o["periods"] = [{**o["periods"][0], "start": "2026-10-01", "end": "2026-12-31"}]
+    gone, rolled = json.loads(json.dumps(old)), json.loads(json.dumps(old))
+    gone["offers"] = []
+    for o in rolled["offers"]:
+        o["periods"][0].update(start="2027-01-01", end="2027-03-31")
+    assert any("到期後整筆消失" in w for w in C.warnings(old, gone, "2027-01-01"))
+    assert C.warnings(old, rolled, "2027-01-01") == []
+
+
+def test_shrunken_or_redirected_pages_are_reported():
+    page = {"url": "https://a.example/x", "final_url": "https://a.example/x/", "ok": True, "chars": 400}
+    before = {page["url"]: {"chars": 1000}}
+    assert "1,000 → 400" in C.page_changes([page], before)[0]
+    assert C.page_changes([{**page, "chars": 600}], before) == C.page_changes([page], {}) == []
+    assert "導到別處" in C.page_changes([{**page, "final_url": "https://a.example/list"}], {})[0]
