@@ -283,3 +283,28 @@ def test_promo_without_dated_evidence_is_unconfirmed():
     o.update(rates=[], kind="promo", plan="", reward={"type": "rate", "value": 0.03, "ev": o["channels_ev"]}, periods_ev=[])
     p = final(d)["offers"][0]
     assert p["periods"][0]["ok"] is False and p["grade"] == "B"
+
+
+def test_new_places_start_on_their_date():
+    names = lambda day: [c["id"] for c in C.active(CH["channels"], day)]
+    assert "dining" not in names("2027-01-01") and "dining" in names("2027-01-20") and "seven" in names("2027-01-01")
+
+
+def test_places_prompt_only_when_new_places_are_active():
+    text = lambda day: C.Session(None, CFG["cards"][0], {**CH, "channels": C.active(CH["channels"], day)}, {1: "x"}, [{"n": 1, "ok": True, "type": "t", "url": "u"}], day, None).prefix[0]["text"]
+    assert "大類通路" not in text("2027-01-01") and "餐飲" not in text("2027-01-01").split("<page")[0]
+    assert "stores-" in text("2027-01-20")
+
+
+def test_facts_mark_country_and_holiday_conditions():
+    from validate import apply_facts
+    card = {"conditions": [{"id": "jp", "text": "日本"}, {"id": "stores-a", "text": "限"}]}
+    assert apply_facts(card, {"facts": {"jp": {"regions": ["JP"]}, "gone": {"holiday": True}}}) == ["gone"]
+    assert card["conditions"][0]["regions"] == ["JP"] and card["conditions"][1]["once"]
+
+
+def test_holiday_calendar():
+    from datetime import date
+    h = json.loads((ROOT / "data/holidays.json").read_text("utf-8"))
+    days = [date.fromisoformat(d) for d in h["days"]]
+    assert days == sorted(set(days)) and h["from"] <= h["days"][0] and h["days"][-1] <= h["until"]

@@ -20,7 +20,7 @@ MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
 MAX_TOKENS, MAX_TRIES = 48000, 3
 CVS = [c["id"] for c in load_catalog()[0]["channels"] if c["cat"] == "cvs"]
 TAIPEI = timezone(timedelta(hours=8))
-EXTRACT, REVIEW = ((ROOT / f"prompts/{n}.md").read_text("utf-8") for n in ("collect", "review"))
+EXTRACT, REVIEW, PLACES = ((ROOT / f"prompts/{n}.md").read_text("utf-8") for n in ("collect", "review", "places"))
 ISSUES = obj({"issues": {"type": "array", "items": obj({
     "page": {"type": "integer"}, "quote": {"type": "string", "maxLength": 300}, "problem": {"type": "string"}, "fix": {"type": "string"}})}})
 TOOLS = [
@@ -66,10 +66,11 @@ class Session:
         catalog = {"通路": [{"id": c["id"], "name": c["name"], "aliases": c["aliases"]} for c in channels["channels"]],
                    "支付": [{"id": p["id"], "class": p["class"], "name": p["name"], "aliases": p["aliases"]} for p in channels["payments"]], "支付類別": {"class:" + k: v for k, v in channels["classes"].items()},
                    "類別（只用於排除）": ["cat:" + c["id"] for c in channels["categories"]], "萬用": list(channels["wildcards"])}
+        places = PLACES if any("since" in c for c in channels["channels"]) else ""  # 大類通路啟用後才需要這段說明
         body = "\n\n".join(f"<page n=\"{m['n']}\" type=\"{m['type']}\" url=\"{m['url']}\">\n{pages[m['n']]}\n</page>" for m in meta if m["ok"])
         self.prefix = [{"type": "text", "cache_control": {"type": "ephemeral"}, "text":
                         f"今天是 {today}。卡片：{cfg['name']}\n{cfg.get('focus', '')}\n\n通路清單：{json.dumps(catalog, ensure_ascii=False)}\n"
-                        f"既有條件代號：{json.dumps(known, ensure_ascii=False)}\n\n{body}"}]
+                        f"既有條件代號：{json.dumps(known, ensure_ascii=False)}\n{places}\n{body}"}]
 
     def call(self, instruction, tool, check):
         messages = [{"role": "user", "content": self.prefix + [{"type": "text", "text": instruction}]}]
@@ -93,6 +94,11 @@ class Session:
             messages.append({"role": "user", "content": [
                 {"type": "tool_result", "tool_use_id": b.id, "is_error": True, "content": text} for b in calls] or text})
         raise RuntimeError("多次未通過檢查：" + "；".join(errors[:5]))
+
+
+def active(places, today):
+    """已啟用的通路。since 是開始查證的日期，沒寫就是一直啟用。"""
+    return [c for c in places if c.get("since", "") <= today]
 
 
 def spots(o):
@@ -239,6 +245,8 @@ def run_card(client, cfg, channels, today):
     grades = [g for o in new["offers"] for g in (list(o["grades"].values()) if "grades" in o else [o["grade"]])]
     lines = [f"權益 {len(new['offers'])} 筆，已確認 {grades.count('A')}／待確認 {grades.count('B')}／未知 {grades.count('C')}（依等級計）"]
     lines += [f"- **請確認**：{x}" for x in notes]
+    if lost := sorted(set(cfg.get("facts", {})) - {c["id"] for c in new["conditions"]}):
+        lines.append(f"- **請確認**：條件代號 {'、'.join(lost)} 不見了，網站會改由使用者勾選；若只是改名，請更新 cards.json 的 facts")
     lines += [f"- 選讀頁讀不到，已略過：{m['url']}（{m['error']}）" for m in meta if not m["ok"]]
     lines += [f"- 官方頁讀不到現行條款，改用預設資料（待確認）：{x}" for x in added]
     lines += [f"- 頁面出現新連結：{u}" for u in links if u not in seen][:10]
@@ -259,6 +267,7 @@ def main(argv):
     import anthropic
     client = make_client()
     today = datetime.now(TAIPEI).date().isoformat()
+    channels["channels"] = active(channels["channels"], today)
     cards = [c for c in config["cards"] if not argv or c["id"] in argv]
     stop = []
 

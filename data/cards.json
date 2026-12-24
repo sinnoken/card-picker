@@ -46,6 +46,7 @@
     {
       "id": "richart",
       "name": "台新 Richart 卡",
+      "facts": {"holiday": {"holiday": true}, "japan-korea": {"regions": ["JP", "KR"]}},
       "bank": "台新",
       "focus": "數趣刷方案，並涵蓋 Chill刷、Pay著刷、天天刷、玩旅刷等方案",
       "domains": [
@@ -179,6 +180,7 @@
     {
       "id": "lihigh",
       "name": "合作金庫 利High卡",
+      "facts": {"japan-spend": {"regions": ["JP"]}},
       "bank": "合庫",
       "focus": "",
       "domains": [

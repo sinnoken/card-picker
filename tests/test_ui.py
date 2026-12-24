@@ -38,7 +38,8 @@ def card(id, name, bank, base, offers, **kw):
 
 
 CARDS = [
-    card("cube", "甲卡", "國泰", 0.01, [offer("a1", ["shop1"], 0.02), offer("a2", ["foreign:store"], 0.03)]),
+    card("cube", "甲卡", "國泰", 0.01, [offer("a1", ["shop1"], 0.02), offer("a2", ["foreign:store"], 0.03), offer("a3", ["foreign:store"], 0.06, needs=["jp"])],
+         conditions=[{"id": "jp", "text": "在日本消費", "regions": ["JP"]}]),
     card("bt21", "乙卡", "兆豐", 0.005, [offer("b1", ["*"], 0.04, ["applepay"]), offer("b2", ["domestic"], 0.03, ["linepay"])]),
     card("richart", "丙卡", "台新", 0.003, [offer("c1", ["shop1"], 0.015, plan="常用"), offer("c2", ["shop1"], 0.05, plan="別的")], default_plan="常用"),
 ]
@@ -46,7 +47,7 @@ CATS = [{"id": "cvs", "name": "超商", "short": "超商"}, {"id": "shop", "name
 ACCEPTS = {"store1": {"linepay": {"accept": "yes", "banks": {"ok": ["國泰"], "no": [], "rest": "no"}, "source": "media", "source_url": "https://news.example/", "checked": DAY}},
            "shop2": {"linepay": {"accept": "some", "note": "只限 App", "source": "self", "checked": DAY}}}
 PLACES = [{"id": "store1", "name": "超商一", "cat": "cvs"}, {"id": "shop1", "name": "商店一", "cat": "shop"}, {"id": "shop2", "name": "商店二", "cat": "shop"},
-          {"id": "abroad", "name": "國外店", "cat": "cross", "foreign": "store"}, {"id": "general", "name": "一般消費", "cat": "general"}]
+          {"id": "abroad", "name": "國外店", "cat": "cross", "foreign": "store", "region": True}, {"id": "general", "name": "一般消費", "cat": "general"}]
 FAKE = {
     "index.html": {"categories": CATS, "channels": [{**p, "accepts": ACCEPTS.get(p["id"], {})} for p in PLACES], "payments": PAY, "cards": CARDS, "tracked": []},
     "edit.html": {"categories": CATS, "channels": PLACES, "payments": PAY, "accepts": ACCEPTS, "banks": ["國泰", "兆豐", "台新", "玉山"], "mine": 3},
@@ -212,6 +213,22 @@ def test_old_saved_settings_still_open(open_page):
     m = open_page("index.html", saved={"channel": "linepay", "settings": {}, "tool": {"shop1": True}})
     assert m.locator("#tabs [aria-pressed=true]").inner_text() == "支付"
     assert m.locator("#chips [aria-pressed=true]").inner_text() == "LINE Pay"
+
+
+def test_country_is_asked_only_abroad_and_not_remembered(open_page):
+    m = open_page("index.html")
+    choose(m, "網購", "商店一")
+    assert not m.locator("#region").is_visible()
+    choose(m, "海外")
+    assert rows(m)[0] == ("乙卡", "2.5%")
+    m.locator("#result>.card>summary", has_text="4.5%").click()
+    m.get_by_role("button", name="這筆在日本").click()
+    assert m.locator("#region").input_value() == "JP" and rows(m)[0] == ("甲卡", "4.5%")
+    m.select_option("#region", "other")
+    assert rows(m)[0] == ("乙卡", "2.5%") and not m.get_by_text("在日本消費").count()
+    choose(m, "網購", "商店一")
+    choose(m, "海外")
+    assert m.locator("#region").input_value() == ""
 
 
 # ---------- 編輯頁 ----------

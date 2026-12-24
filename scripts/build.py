@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from validate import ROOT, check_accepts, load_catalog, validate_card
+from validate import ROOT, apply_facts, check_accepts, load_catalog, validate_card
 
 
 def main():
@@ -22,10 +22,16 @@ def main():
         for o in card["offers"]:
             o.pop("evidence", None)  # 證據留在 repo，不放進網頁
         card["base"].pop("evidence", None)
+        if lost := apply_facts(card, c):
+            print(f"{c['name']}：條件 {'、'.join(lost)} 不在資料中，網站改由使用者勾選")
         card["bank"] = c["bank"]
         card["default_plan"] = c.get("default_plan", "")
         cards.append(card)
-    data = {"categories": channels["categories"], "channels": [{**{k: v for k, v in c.items() if k != "aliases"}, "accepts": accepts.get(c["id"], {})} for c in channels["channels"]], "payments": [{k: p[k] for k in ("id", "class", "name", "quick") if k in p} for p in channels["payments"]], "cards": cards, "tracked": [{"id": c["id"], "name": c["name"]} for c in config["cards"]]}
+    # 新通路要過半的卡查證過才顯示，避免只有一兩張卡時看起來像首選
+    shown = [c for c in channels["channels"] if sum(c["id"] in k.get("checked_channels", []) for k in cards) * 2 > len(cards)]
+    count = lambda cat: sum(c["cat"] == cat for c in shown)
+    cats = [{"id": k["id"], "name": k["name"], "short": k.get("short_many", k["short"]) if count(k["id"]) > 1 else k["short"]} for k in channels["categories"]]
+    data = {"categories": cats, "holidays": json.loads((ROOT / "data/holidays.json").read_text("utf-8")), "channels": [{**{k: v for k, v in c.items() if k not in ("aliases", "since")}, "accepts": accepts.get(c["id"], {})} for c in shown], "payments": [{k: p[k] for k in ("id", "class", "name", "quick") if k in p} for p in channels["payments"]], "cards": cards, "tracked": [{"id": c["id"], "name": c["name"]} for c in config["cards"]]}
     # 避免資料中的 </script> 提早結束標籤
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = (ROOT / "site/index.html").read_text("utf-8")

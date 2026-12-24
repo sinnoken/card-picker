@@ -71,7 +71,7 @@ dialog::backdrop{background:#0008}
 <section class="ask" aria-label="這筆消費">
   <div class="tabs" id="tabs"></div>
   <div class="chips" id="chips"></div>
-  <div class="payrow"><label>付款方式<select id="pay"></select></label><span class="soft" id="hint"></span></div>
+  <div class="payrow"><label>付款方式<select id="pay"></select></label><label hidden>地點<select id="region"></select></label><span class="soft" id="hint"></span></div>
   <div class="fields">
     <label><span class="pre">NT$</span><input id="amount" type="number" inputmode="numeric" min="1" value="1000" aria-label="金額，新臺幣"></label>
     <input id="date" type="date" aria-label="消費日期">
@@ -98,6 +98,7 @@ let state={channel:"shopee",settings:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.settings)state={...state,...s}}catch{}
 for(const s of Object.values(state.settings))if("lockedPlan" in s){if(s.lockedPlan)s.plan=s.lockedPlan;delete s.lockedPlan} // 舊版設定
 delete state.tool; // 舊版設定：不分支付工具，無法沿用
+let region=""; // 這筆在哪一國消費；空字串為不指定，不保存
 let pay=""; // 選定的付款方式；空字串為不限，不保存
 // 第一層的「支付」是捷徑：等於在一般店家指定用它付款。state.quick 記住選了哪一種
 const QUICK=DATA.payments.filter(p=>p.quick);
@@ -111,13 +112,15 @@ const level=(card)=>card.levels.find(l=>l.id===setting(card).level)||card.levels
 let tab=state.quick?"pay":chan().cat,foreign=!!chan().foreign;
 
 const payName=(key)=>{const [id,bank]=key.split("@"),p=DATA.payments.find(p=>p.id===id);return (p?p.name:id)+(bank?`（${bank}）`:"")};
-const query=()=>({amount:Math.max(0,+$("amount").value||0),date:$("date").value||today,foreign,pay,settings:Object.fromEntries(DATA.cards.map(c=>[c.card_id,setting(c)])),accepts:state.accepts});
+const query=()=>({amount:Math.max(0,+$("amount").value||0),date:$("date").value||today,foreign,pay,region,holidays:DATA.holidays,settings:Object.fromEntries(DATA.cards.map(c=>[c.card_id,setting(c)])),accepts:state.accepts});
 // 記住這個通路收不收某種支付；只存在瀏覽器
 function accept(x,ids,yes){for(const id of ids.map(p=>Calc.payKey(chan(),p,x.card)))((state.accepts||={})[state.channel]||={})[id]=yes;save();ask();render()}
 
 /* ---- 選通路 ---- */
-function choose(c){if(c.id!==state.channel||state.quick)opened.clear();if(state.quick){pay="";delete state.quick}state.channel=c.id;foreign=!!c.foreign;save();ask();render()}
-function quick(p){opened.clear();pay=state.quick=p.id;state.channel="general";foreign=false;save();ask();render()}
+function choose(c){if(c.id!==state.channel||state.quick){opened.clear();region=""}if(state.quick){pay="";delete state.quick}state.channel=c.id;foreign=!!c.foreign;save();ask();render()}
+function quick(p){opened.clear();region="";pay=state.quick=p.id;state.channel="general";foreign=false;save();ask();render()}
+const nation=(code)=>new Intl.DisplayNames(["zh-Hant-TW"],{type:"region"}).of(code);
+const NATIONS=[...new Set(DATA.cards.flatMap(c=>c.conditions.flatMap(x=>x.regions||[])))].sort(); // 只列卡片規則會用到的國家
 const TABS=[{id:"pay",short:"支付"},...DATA.categories];
 const here=()=>state.quick?"pay":chan().cat; // 目前結果屬於哪個分頁
 function ask(){
@@ -133,6 +136,9 @@ function ask(){
   if(lost)pay="";
   $("pay").replaceChildren(el("option",{value:"",textContent:"不限"}),...list.map(p=>el("option",{value:p.id,textContent:p.name+(p.ask&&chan().cat!=="general"?"（未確認）":"")})));
   $("pay").parentNode.hidden=tab==="pay"||!!state.quick;
+  $("region").parentNode.hidden=!(chan().region&&NATIONS.length&&here()===tab);
+  $("region").replaceChildren(...[["","不指定"],...NATIONS.map(n=>[n,nation(n)]),["other","其他國家"]].map(([value,textContent])=>el("option",{value,textContent})));
+  $("region").value=region;$("region").className=region?"on":"";
   $("pay").value=pay;$("pay").className=pay?"on":"";
   $("hint").textContent=lost?`${chan().name}不能用 ${lost}，已改回不限。`:known.length?[said(true)&&`可用 ${said(true)}`,said(false)&&`不能用 ${said(false)}`].filter(Boolean).join("；")+"。":here()!==tab?`目前顯示的是「${state.quick?payName(state.quick):chan().name}」的結果。`:tab==="pay"?"在一般店家付款時選這裡；網購或超商請選該通路，再指定付款方式。":"";
   if(known.length&&!lost)$("hint").append(el("button",{type:"button",className:"link",textContent:"重設",onclick:()=>{delete state.accepts[state.channel];save();ask();render()}}));
@@ -140,6 +146,7 @@ function ask(){
 $("date").value=today;
 $("amount").oninput=$("date").oninput=()=>render();
 $("foreign").onclick=()=>{foreign=!foreign;ask();render()};
+$("region").onchange=()=>{region=$("region").value;ask();render()};
 $("pay").onchange=()=>{pay=$("pay").value;ask();render()};
 
 /* ---- 我的卡片 ---- */
@@ -150,7 +157,7 @@ function brief(card){
   if(card.levels.length>1)out.push(level(card).label);
   const plan=Calc.currentPlan(card,s,today);if(plan)out.push(plan);
   for(const id of capIds(card)){const c=card.caps[id],u=(s.used||{})[id];if(u&&c.type!=="credit_limit_plus")out.push(`已用 ${num(u)}/${num(c.value)}`)}
-  const met=card.conditions.filter(c=>(s.met||{})[c.id]).length;if(met)out.push(`符合 ${met} 項條件`);
+  const met=card.conditions.filter(c=>(s.met||{})[c.id]&&!c.regions&&!c.once).length;if(met)out.push(`符合 ${met} 項條件`);
   return out.join("・")||"未設定";
 }
 function cardSettings(card){
@@ -166,7 +173,7 @@ function cardSettings(card){
     box.prepend(el("label",{},el("span",{className:"soft",textContent:"目前方案"}),pick));
   }
   const need=new Set(live(card).flatMap(o=>o.needs));
-  for(const c of card.conditions.filter(c=>need.has(c.id)))box.append(opt("checkbox","",!!(s.met||{})[c.id],"符合：",c.text,(on)=>{(s.met||={})[c.id]=on}));
+  for(const c of card.conditions.filter(c=>need.has(c.id)&&!c.regions&&!c.once))box.append(opt("checkbox","",!!(s.met||{})[c.id],c.holiday?"一般週末也算假日：":"符合：",c.holiday?"官方沒有寫明；國定假日與補假會自動判斷":c.text,(on)=>{(s.met||={})[c.id]=on}));
   let limit=false;
   for(const id of capIds(card)){
     const c=card.caps[id];if(c.type==="credit_limit_plus"){limit=true;continue}
@@ -231,6 +238,13 @@ function item(x,{tags=[planTag(x),badge(x)],text=how(x),net=x.net,need,actions=[
   return d;
 }
 
+// 有條件的權益：國家只套用到這筆，指定店家請自行對照名單，其餘記到「我的卡片」
+function meet(x){
+  const act=(textContent,onclick)=>el("button",{type:"button",className:"btn",textContent,onclick}),at=x.open.find(c=>c.regions),keep=x.open.filter(c=>!c.regions&&!c.once);
+  return [...(at?at.regions.map(n=>act(`這筆在${nation(n)}`,()=>{region=n;ask();render()})):[]),
+    keep.length?act(keep.every(c=>c.holiday)?"週末也算，套用":"我符合，套用",()=>{const s=setting(x.card);for(const c of keep)(s.met||={})[c.id]=true;save();render()}):null].filter(Boolean);
+}
+
 function render(){
   $("foreign").setAttribute("aria-pressed",foreign);
   const q=query(),amount=q.amount,out=$("result");out.replaceChildren();
@@ -254,8 +268,7 @@ function render(){
     up(x,tag("py","指定支付"),{tags:[x.current?null:planTag(x)],text:"要能用 "+x.ask.map(p=>p.name).join("、"),need:[...notes,plain?`直接輸入卡號時只有 ${pct(plain.netRate)}`:""].filter(Boolean).join("；")+"。"});
   }
   for(const x of r.switches.slice(0,2))up(x,planTag(x),{actions:[act("已切換，更新設定",()=>{setting(x.card).plan=x.offer.plan;save();render()})]});
-  for(const x of r.gated.slice(0,2))up(x,tag("cd","有條件"),{tags:[planTag(x)],need:"需要："+x.missing.join("；"),
-    actions:[act("我符合，套用",()=>{const s=setting(x.card);for(const n of x.offer.needs)(s.met||={})[n]=true;save();render()})]});
+  for(const x of r.gated.slice(0,2))up(x,tag("cd","有條件"),{tags:[planTag(x)],need:"需要："+x.open.map(c=>c.holiday?"一般週末也算假日（官方沒有寫明）":c.text).join("；"),actions:meet(x)});
   for(const x of r.locks.slice(0,1))up(x,tag("pl","固定方案"),{text:`切到「${x.offer.plan}」`,need:x.offer.note?"":"切換後期間內不能換回。"});
   for(const x of r.pending.slice(0,1))up(x,tag("cd","待確認"),{tags:[planTag(x)]});
   const group=(t)=>el("h2",{className:"group",textContent:t});

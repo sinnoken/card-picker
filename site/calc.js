@@ -44,6 +44,22 @@
     return wild && !hits(card.base.excludes, place) ? wild : null;
   }
 
+  // 條件是否成立：yes／no／ask。國家、日期屬於這筆消費，當場判斷；其餘看使用者在「我的卡片」的勾選
+  function holds(c, met, place, q) {
+    if (c.regions) {
+      const at = place.region ? q.region : "other"; // 只有海外商店需要問在哪一國
+      return !at ? "ask" : c.regions.includes(at) ? "yes" : "no";
+    }
+    if (c.holiday) {
+      const h = q.holidays;
+      if (!h || q.date < h.from || q.date > h.until) return "ask";
+      if (h.days.includes(q.date)) return "yes";
+      const weekend = [0, 6].includes(new Date(q.date + "T00:00:00Z").getUTCDay());
+      return !weekend ? "no" : met ? "yes" : "ask"; // 一般週末算不算，官方沒寫明，由使用者確認
+    }
+    return met && !c.once ? "yes" : "ask";
+  }
+
   /* ---- 支付 ---- */
   const within = (list, p) => (list || []).some((x) => x === p.id || x === "class:" + p.class);
   // 是否一定要用指定的支付工具
@@ -150,7 +166,9 @@
       const pay = via && payable(o.pay, place, q, payments, card, o.channels.includes(place.id));
       if (!pay) continue;
       if ((o.min_spend && q.amount < o.min_spend) || (o.max_spend && q.amount > o.max_spend)) continue;
-      const missing = (o.needs || []).filter((n) => !met[n]).map((n) => (card.conditions.find((c) => c.id === n) || {}).text || n);
+      const conds = (o.needs || []).map((n) => card.conditions.find((c) => c.id === n) || { id: n, text: n }).map((c) => ({ c, is: holds(c, met[c.id], place, q) }));
+      if (conds.some((x) => x.is === "no")) continue;
+      const open = conds.filter((x) => x.is === "ask").map((x) => x.c), missing = open.map((c) => c.text);
       if (o.kind === "promo") {
         if (!pay.ask.length) promos.push({ offer: o, period: p, missing, pay });
         continue;
@@ -164,7 +182,7 @@
         { period: p, cap: p.cap && card.caps[p.cap], steps: needsTool(o) ? 1 : 0, current: o.plan === plan }, pay);
       if (x.silent && (missing.length || (o.lock_in && !fixed))) continue; // 要先滿足條件、又不確定付款方式算不算，不值得提示
       if (o.lock_in && !fixed) out.locks.push(x);
-      else if (missing.length) out.gated.push({ ...x, missing });
+      else if (missing.length) out.gated.push({ ...x, missing, open });
       else if (pay.ask.length) out.tools.push(x);
       else if (o.plan && plan && o.plan !== plan) out.switches.push(x);
       else out.options.push(x);

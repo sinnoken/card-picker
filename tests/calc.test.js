@@ -202,3 +202,37 @@ test("發卡銀行限制：點名可用、點名不可用、其餘依 rest", () 
   assert.equal(run("丙").tools.length, 1);
   near(run("丙", { accepts: { shop1: { "applepay@丙": true } } }).ranked[0].netRate, 0.03);
 });
+
+const HOL = { from: "2026-12-24", until: "2027-12-31", days: ["2026-12-25"] };
+const need = (c, x = {}) => card("c", [offer({ plan: "", channels: ["*", "foreign:store"], needs: [c.id], rates: { L1: 0.03 } })], { conditions: [{ text: "條件", ...c }], ...x });
+test("國家：只在海外商店詢問，指定後直接排名或排除，舊的勾選不再有效", () => {
+  const c = need({ id: "jp", regions: ["JP"] }), abroad = { ...ch("fs", "cross", "store"), region: true };
+  const run = (x, place = abroad) => pick([c], place, q({ foreign: true, settings: { c: { met: { jp: true } } }, ...x }));
+  assert.equal(run({}).gated.length, 1);
+  near(run({ region: "JP" }).ranked[0].netRate, 0.03 - 0.015);
+  assert.equal(run({ region: "KR" }).gated.length + run({ region: "other" }).gated.length, 0);
+  assert.equal(run({}, ch("sub1", "sub", "online")).gated.length, 0);
+});
+test("假日：國定假日算、平日不算、一般週末要確認、超出日曆範圍要確認", () => {
+  const c = need({ id: "h", holiday: true }), store = ch("general", "general");
+  const run = (date, met) => { const r = pick([{ ...c, last_verified: date, offers: [{ ...c.offers[0], periods: [{ start: "2026-01-01", end: "2029-12-31", cap: null }] }] }], store, q({ date, holidays: HOL, settings: { c: { met: { h: met } } } })); return [r.ranked[0].netRate === 0.03, r.gated.length]; };
+  assert.deepEqual(run("2026-12-25"), [true, 0]);
+  assert.deepEqual(run("2026-12-28", true), [false, 0]);
+  assert.deepEqual(run("2026-12-26"), [false, 1]);
+  assert.deepEqual(run("2026-12-26", true), [true, 0]);
+  assert.deepEqual(run("2028-01-03"), [false, 1]);
+});
+test("限指定店家：每次都只提示，不因舊勾選而排名", () => {
+  const r = pick([need({ id: "stores-dept", once: true })], ch("general", "general"), q({ settings: { c: { met: { "stores-dept": true } } } }));
+  assert.equal(r.gated.length, 1);
+  near(r.ranked[0].netRate, 0.003);
+});
+test("查證報告：新通路和一般店家沒有差別時提示可移除，只有條件權益不同也算有差別", () => {
+  const { report } = require("../scripts/diff.js"), extra = { checked_channels: ["general", "dining", "fuel"], last_verified: "2027-01-20" };
+  const c = need({ id: "stores-x" }, extra);
+  c.offers[0] = { ...c.offers[0], channels: ["dining"], periods: [{ start: "2027-01-01", end: "2027-12-31", cap: null }] };
+  const text = report([c], [c], "2027-01-20");
+  assert.match(text, /餐飲.*有差別/);
+  assert.match(text, /加油.*可移除/);
+  assert.doesNotMatch(report([c], [c], "2027-01-01"), /新通路/);
+});

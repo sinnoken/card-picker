@@ -11,7 +11,8 @@
 8. 預設等級由 `defaultLevel` 比對等級文字（扣繳、自扣、電子帳單）；`cards.json` 的 `default_plan` 要與方案名完全相同。銀行改用詞時會由測試擋下。
 9. 新增卡片：`cards.json`（`bank` 要在 `payments.json` 的 `banks`；有期限的活動頁加 `optional`），顏色在 `index.html` 的 `COLORS`。
 10. 新增支付：`payments.json`。別名若出現在現有卡的 `pay_text` 或 `exclusions`，要補該筆的 `pay.ok` 或 `pay.no`，否則建置失敗。`class` 的行為在 `calc.js` 的 `accepts`、`payOptions`；編輯頁常用清單在 `edit.html` 的 `COMMON`。
-11. 新增通路：`channels.json`，`id` 定了就不改。重新查證前，各卡會顯示「尚未查證這個通路」。
-12. 頁面文字一律用 `textContent`，不用 `innerHTML`。
-13. `tests/test_ui.py` 會比對文案、選擇器（`.card`、`.nm`、`.rate`）、最小字級 15px 與 320px 寬不橫捲。改顯示時同步改測試，操作測試用檔內的假資料。
-14. `build.py` 靠 `/*__CALC__*/` 與 `/*__DATA__*/null` 嵌入內容；`const DATA=…;</script>` 要留在同一行。
+11. 新增通路：`channels.json`，`id` 定了就不改。`since` 是開始查證的日期，查證時才放進提示詞（說明在 `prompts/places.md`）；過半的卡查過後網站才顯示。查證 PR 的「新通路」表顯示與一般店家相同的，就移除。每個分頁最多 8 個通路，不加單一品牌。
+12. 國家與假日屬於這筆消費，不存進設定：`cards.json` 的 `facts` 註明哪個條件代號是國家（`regions`）或假日（`holiday`），由 `calc.js` 的 `holds` 判斷。代號以 `stores-` 開頭的條件是「限指定店家」，只提示、不記住。
+13. 頁面文字一律用 `textContent`，不用 `innerHTML`。
+14. `tests/test_ui.py` 會比對文案、選擇器（`.card`、`.nm`、`.rate`）、最小字級 15px 與 320px 寬不橫捲。改顯示時同步改測試，操作測試用檔內的假資料。
+15. `build.py` 靠 `/*__CALC__*/` 與 `/*__DATA__*/null` 嵌入內容；`const DATA=…;</script>` 要留在同一行。

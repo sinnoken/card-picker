@@ -435,3 +435,13 @@ def check_accepts(accepts, channels, config):
             except ValueError:
                 errors.append(f"{w}：checked 須為 YYYY-MM-DD")
     return errors
+
+
+def apply_facts(card, cfg):
+    """把 cards.json 的 facts 套到同代號的條件，讓網站自動判斷國家與假日。回傳找不到的代號。"""
+    facts = cfg.get("facts", {})
+    for c in card["conditions"]:
+        c.update(facts.get(c["id"], {}))
+        if c["id"].startswith("stores-"):
+            c["once"] = True  # 限指定店家：每筆消費都不同，不記住
+    return sorted(set(facts) - {c["id"] for c in card["conditions"]})

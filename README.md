@@ -49,6 +49,7 @@ GitHub 每次執行時用短效憑證換取 API 權限，repo 裡不存任何金
 | `data/channels.json` | 通路清單與別名。id 不要改，只改名稱；新增通路後要重新查證 |
 | `data/payments.json` | 支付方式、類別與別名，和通路、卡片各自獨立 |
 | `data/accepts.json` | 各通路收哪些支付，格式見下方；用網站的 `edit.html` 整理 |
+| `data/holidays.json` | 國定假日與補假（行政院人事行政總處辦公日曆），每年底補下一年 |
 | `prompts/` | 抽取與複查的提示詞 |
 | `site/calc.js` | 計算與排序規則 |
 
