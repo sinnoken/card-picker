@@ -103,7 +103,7 @@ def to_text(html, url):
     links = {}
     for a in soup.find_all("a", href=True):
         label = " ".join(a.get_text(" ", strip=True).split())[:60]
-        if label and LINK_WORDS.search(label):
+        if label and not a["href"].strip().lower().startswith(("javascript:", "mailto:", "tel:", "#")):
             links[urljoin(url, a["href"]).split("#")[0]] = label
     for table in reversed(soup.find_all("table")):
         rows = ["｜".join(dict.fromkeys(r)) if len(set(r)) == 1 else "｜".join(r) for r in table_rows(table)]
@@ -137,7 +137,8 @@ def fetch_page(page, domains):
     else:
         m = re.search(rb"charset=[\"']?([\w-]+)", ctype.encode() + body[:3000])
         title, text, links = to_text(body.decode((m[1].decode() if m else "utf-8"), "replace"), final)
-    out.update(final_url=final, title=title, chars=len(text), links=links, sha=hashlib.sha256(text.encode()).hexdigest()[:16])
+    out.update(final_url=final, title=title, chars=len(text), head=text[:200], nearby={u: t for u, t in links.items() if official(u, domains)},
+               links={u: t for u, t in links.items() if LINK_WORDS.search(t)}, sha=hashlib.sha256(text.encode()).hexdigest()[:16])
     if len(text) < MIN_CHARS:
         out["error"] = "內容過少，可能需要 JavaScript 才會顯示"
     elif page["must"] not in text:

@@ -308,3 +308,34 @@ def test_holiday_calendar():
     h = json.loads((ROOT / "data/holidays.json").read_text("utf-8"))
     days = [date.fromisoformat(d) for d in h["days"]]
     assert days == sorted(set(days)) and h["from"] <= h["days"][0] and h["days"][-1] <= h["until"]
+
+
+def test_clues_point_to_the_next_page(monkeypatch):
+    """活動頁換期後 404：要從上層列表頁找到新一期網址，並說明影響哪些權益。"""
+    import clues as K
+    site, cfg = "https://www.bank.example/card/event/overview/", {"domains": ["bank.example"]}
+    index = {"ok": True, "nearby": {site + "116q1ftc": "2027 第一季優惠自由選", site + "about": "關於", "https://www.bank.example/loan": "貸款"}}
+    asked = []
+    monkeypatch.setattr(K, "fetch_page", lambda page, domains: (asked.append(page["url"]) or index, ""))
+    meta = [{"n": 1, "type": "promo", "url": site + "115q4ftc", "ok": False, "error": "HTTP 404", "chars": 0, "links": {}}]
+    old = {"offers": [{"plan": "自由選", "kind": "promo", "channels": ["momo"], "source_url": site + "115q4ftc"}]}
+    text = "\n".join(K.clues(cfg, meta, old, []))
+    assert "HTTP 404" in text and "自由選（momo）" in text and asked[0] == site.rstrip("/")
+    found = [x for x in text.splitlines() if "可能的新網址" in x]
+    assert "116q1ftc" in found[0] and "這次新出現" in found[0] and "/loan" not in text
+    assert K.clues(cfg, [{**meta[0], "ok": True}], old, []) == []
+    gone = K.finished(old, {"offers": []}, [{**meta[0], "ok": True}])
+    page = [{**meta[0], "ok": True, "type": "benefits"}]
+    assert K.finished(old, {"offers": []}, page) == [] and K.finished(old, {"offers": []}, page, True) == page
+    assert gone and "換新一期" in "\n".join(K.clues(cfg, [{**meta[0], "ok": True}], old, [], gone))
+
+
+def test_failed_card_keeps_its_clues(monkeypatch):
+    cfg = {"id": "cube", "domains": [], "pages": []}
+    monkeypatch.setattr(C, "fetch_card", lambda c: [{"n": 1, "type": "promo", "url": "https://a.example/x", "ok": False, "error": "HTTP 404", "links": {}}])
+    monkeypatch.setattr(C, "clues", lambda *a: ["線索在此"])
+    try:
+        C.run_card(None, cfg, CH, "2027-01-01")
+        raise AssertionError("應該失敗")
+    except RuntimeError as e:
+        assert e.clues == ["線索在此"] and "HTTP 404" in str(e)

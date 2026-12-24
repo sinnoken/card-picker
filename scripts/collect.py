@@ -13,6 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
+from clues import clues, finished
 from fetch import fetch_card
 from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squash, validate_card
 
@@ -226,12 +227,15 @@ def run_card(client, cfg, channels, today):
     state = ROOT / "data/state" / f"{cfg['id']}.json"
     old = json.loads(path.read_text("utf-8")) if path.exists() else None
     meta = fetch_card(cfg)
+    known = json.loads(state.read_text("utf-8"))["links"] if state.exists() else None
     bad = [m for m in meta if not m["ok"] and not m.get("optional")]
     if bad:
-        raise RuntimeError("必讀頁不完整，未查證：" + "；".join(f"{m['url']}（{m['error']}）" for m in bad))
+        e = RuntimeError("必讀頁不完整，未查證：" + "；".join(f"{m['url']}（{m['error']}）" for m in bad))
+        e.clues = clues(cfg, meta, old, known or [])
+        raise e
     pages = {m["n"]: (ROOT / "pages" / cfg["id"] / f"{m['n']}.txt").read_text("utf-8") for m in meta if m["ok"]}
     links = sorted({u for m in meta for u in m["links"] if re.match(r"https://", u)})
-    seen = json.loads(state.read_text("utf-8"))["links"] if state.exists() else links
+    seen = links if known is None else known
     new, issues, usage = collect(client, cfg, channels, pages, meta, today, old)
     added = add_defaults(new, cfg, today)
     if errors := validate_card(new, cfg, channels):
@@ -252,6 +256,7 @@ def run_card(client, cfg, channels, today):
     lines += [f"- 頁面出現新連結：{u}" for u in links if u not in seen][:10]
     lines += [f"- 待確認：{o['plan'] or '權益'}（{'、'.join(o['channels'])}）：{'；'.join(o['why'] + (['通路無引文：' + '、'.join(o['weak_channels'])] if o['weak_channels'] else []))}"
               for o in new["offers"] if o["why"] or o["weak_channels"]]
+    lines += clues(cfg, meta, old, seen, finished(old, new, meta, any("消失" in n for n in notes)))
     lines += ["", "<details><summary>複查修正與未能確認</summary>", ""]
     lines += [f"- 複查：{i['problem']}" for i in issues] + [f"- 未能確認：{x}" for x in new["unconfirmed"]]
     lines += ["", "用量：" + "、".join(f"{k} {v:,}" for k, v in usage.items()), "", "</details>"]
@@ -284,7 +289,7 @@ def main(argv):
             print(f"{cfg['id']} 失敗：{e}", file=sys.stderr, flush=True)
             if "credit balance" in str(e):
                 stop.append(1)
-            return False, [f"**查證失敗，保留舊資料**：{str(e)[:600]}"]
+            return False, [f"**查證失敗，保留舊資料**：{str(e)[:600]}", *getattr(e, "clues", [])]
 
     with ThreadPoolExecutor(3) as pool:
         results = list(pool.map(work, cards))

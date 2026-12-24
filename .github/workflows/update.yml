@@ -75,11 +75,16 @@ jobs:
         if: always() # 全部查證失敗時也看得到原因
         run: if [ -f report.md ]; then cat report.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: 開 PR
+        # 查證失敗也要開，線索才看得到；登入失敗等沒有報告的情況略過
+        if: ${{ !cancelled() && hashFiles('report.md') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_MODEL: ${{ inputs.model != '預設' && inputs.model || '' }}
         run: |
-          if [ -z "$(git status --porcelain data)" ]; then echo "沒有變動"; exit 0; fi
+          sed -i 's/<!--DIFF-->/**⚠️ 先不要合併：查證或後續檢查沒有跑完，原因見下方各卡說明或 Actions 記錄。**/' report.md
+          failed=$(grep -c '^\*\*查證失敗' report.md || true)
+          if [ -z "$(git status --porcelain data)" ] && [ "$failed" = 0 ]; then echo "沒有變動"; exit 0; fi
+          cp report.md data/state/last-report.md # 報告留在分支，接手的 AI 可直接讀檔
           branch="update/$(TZ=Asia/Taipei date +%Y-%m-%d)-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -88,5 +93,6 @@ jobs:
           git commit -m "更新信用卡權益資料"
           git push -u origin "$branch"
           title="權益更新 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+          if [ "$failed" != 0 ]; then title="$title（$failed 張失敗，內有線索）"; fi
           if [ -n "$TEST_MODEL" ]; then title="[測試，勿合併] $TEST_MODEL"; fi
           gh pr create --draft --title "$title" --body-file report.md --base "$GITHUB_REF_NAME" --head "$branch"
