@@ -1,5 +1,9 @@
 {
   "seven": {
+    "card": {"accept": "yes", "banks": {"ok": ["國泰", "台新", "中信", "富邦"], "no": [], "rest": "unknown"}, "source": "self", "checked": "2026-12-25"},
+    "applepay": {"accept": "yes", "source": "self", "checked": "2026-12-25"},
+    "googlepay": {"accept": "yes", "source": "self", "checked": "2026-12-25"},
+    "samsungpay": {"accept": "yes", "source": "self", "checked": "2026-12-25"},
     "linepay": {"accept": "yes", "banks": {"ok": ["中信", "台新", "富邦", "聯邦", "國泰"], "no": [], "rest": "no"}, "source": "media", "source_url": "https://www.sogi.com.tw/articles/line-pay/6270052", "checked": "2026-12-23"},
     "jkopay": {"accept": "yes", "source": "official", "source_url": "https://www.jkopay.com/application/blog/payment-comparison", "checked": "2026-12-23"},
     "pxpayplus": {"accept": "no", "source": "media", "source_url": "https://www.bnext.com.tw/article/84290/convenience-store-mobile-payment-cc-2025", "checked": "2026-12-23"},
@@ -7,8 +11,12 @@
     "icashpay": {"accept": "yes", "banks": {"ok": ["中信", "國泰", "台新", "富邦", "兆豐", "一銀", "合庫", "玉山"], "no": [], "rest": "no"}, "note": "合庫的卡依 7-ELEVEN 活動頁列入", "source": "media", "source_url": "https://www.bnext.com.tw/article/84290/convenience-store-mobile-payment-cc-2025", "checked": "2026-12-23"},
     "pluspay": {"accept": "no", "source": "media", "source_url": "https://www.bnext.com.tw/article/84290/convenience-store-mobile-payment-cc-2025", "checked": "2026-12-23"},
     "ipassmoney": {"accept": "yes", "banks": {"ok": ["聯邦"], "no": [], "rest": "no"}, "source": "media", "source_url": "https://www.bnext.com.tw/article/84290/convenience-store-mobile-payment-cc-2025", "checked": "2026-12-23"},
+    "pi": {"accept": "yes", "source": "self", "checked": "2026-12-25"},
+    "taiwanpay": {"accept": "yes", "source": "self", "checked": "2026-12-25"},
     "taishinpay": {"accept": "yes", "banks": {"ok": ["台新"], "no": [], "rest": "no"}, "source": "media", "source_url": "https://www.bnext.com.tw/article/84290/convenience-store-mobile-payment-cc-2025", "checked": "2026-12-23"},
-    "famipay": {"accept": "no", "note": "全家自有支付", "source": "rule", "checked": "2026-12-23"}
+    "openwallet": {"accept": "yes", "source": "self", "checked": "2026-12-25"},
+    "famipay": {"accept": "no", "note": "全家自有支付", "source": "rule", "checked": "2026-12-23"},
+    "twmbill": {"accept": "no", "source": "self", "checked": "2026-12-25"}
   },
   "family": {
     "linepay": {"accept": "yes", "banks": {"ok": ["中信", "台新", "富邦", "聯邦"], "no": [], "rest": "no"}, "source": "official", "source_url": "https://web-tw-pay.line.me/svc/event/display2/419ec194-5e1e-468d-913a-8331c7ac062d", "checked": "2026-12-23"},
