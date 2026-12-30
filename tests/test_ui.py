@@ -231,6 +231,58 @@ def test_country_is_asked_only_abroad_and_not_remembered(open_page):
     assert m.locator("#region").input_value() == ""
 
 
+def settings(page, name):
+    if not page.locator("#dlg").is_visible():
+        page.get_by_role("button", name="設定", exact=True).click()
+    page.locator("#setTabs").get_by_role("button", name=name, exact=True).click()
+
+
+def test_hidden_card_is_not_compared_and_is_remembered(open_page):
+    m = open_page("index.html")
+    choose(m, "網購", "商店一")
+    assert rows(m)[0] == ("甲卡", "2%")
+    settings(m, "卡片")
+    m.get_by_label("列入比較：甲卡").uncheck()
+    m.click("#close")
+    assert rows(m)[0] == ("丙卡", "1.5%") and "甲卡" not in m.locator("#result").inner_text()
+    m.reload()
+    m.fill("#date", DAY)
+    assert rows(m)[0] == ("丙卡", "1.5%")
+    settings(m, "卡片")
+    m.get_by_label("列入比較：乙卡").uncheck()
+    m.get_by_label("列入比較：丙卡").click()
+    assert m.get_by_label("列入比較：丙卡").is_checked() and "至少要留一張卡" in m.locator("#setHint").inner_text()
+
+
+def test_hidden_place_only_removes_its_button(open_page):
+    m = open_page("index.html")
+    choose(m, "網購", "商店二")
+    before = rows(m)
+    settings(m, "通路")
+    m.locator("#settings").get_by_role("button", name="商店一", exact=True).click()
+    m.locator("#settings").get_by_role("button", name="國外店", exact=True).click()
+    m.click("#close")
+    assert m.locator("#chips button").all_inner_texts() == ["商店二"] and rows(m) == before
+    assert "海外" not in m.locator("#tabs").inner_text()
+    settings(m, "通路")
+    m.locator("#settings").get_by_role("button", name="商店二", exact=True).click()  # 關掉正在看的通路
+    m.click("#close")
+    assert "網購" not in m.locator("#tabs").inner_text() and m.locator("#chips [aria-pressed=true]").count() == 1
+
+
+def test_hidden_payment_is_not_suggested(open_page):
+    m = open_page("index.html")
+    choose(m, "支付", "LINE Pay")
+    settings(m, "支付")
+    for name in ("LINE Pay", "Apple Pay"):
+        m.locator("#settings").get_by_role("button", name=name, exact=True).click()
+    m.click("#close")
+    assert "LINE Pay" not in m.locator("#pay").inner_text() and m.locator("#chips [aria-pressed=true]").inner_text() == "一般消費"
+    assert "4%" not in m.locator("#result").inner_text()
+    choose(m, "支付")
+    assert "LINE Pay" not in m.locator("#chips").inner_text()
+
+
 # ---------- 編輯頁 ----------
 
 def output(page):
@@ -291,9 +343,10 @@ def test_real_data_fits_every_place(open_page, width):
             assert not m.evaluate(wide), chip.inner_text()
             assert m.locator("#result").inner_text().strip(), chip.inner_text()
     assert m.evaluate("Math.min(...[...document.querySelectorAll('main *')].filter(e=>e.textContent.trim()).map(e=>parseFloat(getComputedStyle(e).fontSize)))") >= 15
-    m.click("#open")
-    m.evaluate("document.querySelectorAll('dialog details').forEach(d=>d.open=true)")
-    assert not m.evaluate("(d=>d.scrollWidth>d.clientWidth)(document.querySelector('dialog'))")
+    for t in ("卡片", "通路", "支付"):
+        settings(m, t)
+        m.evaluate("document.querySelectorAll('dialog details').forEach(d=>d.open=true)")
+        assert not m.evaluate("(d=>d.scrollWidth>d.clientWidth)(document.querySelector('dialog'))"), t
     e = open_page("edit.html", fake=False, width=width)
     for c in CH["channels"]:
         e.select_option("#place", c["id"])

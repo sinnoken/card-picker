@@ -57,17 +57,21 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .line>div{padding:0 0 12px;display:grid;gap:4px}
 .more>summary{gap:6px;color:var(--soft);min-height:42px;display:flex;align-items:center;font-size:var(--s)}
 .more ul{margin:0 0 10px;padding-left:18px;font-size:var(--s);display:grid;gap:6px}
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:none;max-height:88dvh;margin:auto 0 0;border-radius:14px 14px 0 0}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:none;height:84dvh;max-height:none;margin:auto 0 0;border-radius:14px 14px 0 0}
 dialog::backdrop{background:#0008}
 @media(min-width:820px){dialog{width:420px;height:100dvh;max-height:none;margin:0 0 0 auto;border-radius:0}}
-.set{padding:0 16px 24px}.set .head{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;z-index:1}
+.set{padding:0 16px 24px}.set .head{display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px}
 .set h2{font-size:var(--l);margin:0}.set .line>summary b{font-weight:400;font-size:var(--s);color:var(--soft);max-width:52%;overflow:hidden;text-overflow:ellipsis}
+.gear{padding:0;width:44px;height:44px;display:grid;place-items:center}
+.set .top{position:sticky;top:0;background:var(--bg);z-index:1}.set .tabs{margin-bottom:8px}
+.own{display:flex;align-items:flex-start;gap:11px}.own>input{width:20px;height:20px;margin:12px 0 0;accent-color:var(--act);flex:none}.own>.line{flex:1;min-width:0}.own.off .line{opacity:.6}.own>span.line{min-height:45px;padding-top:9px;font-size:var(--m)}
+.set .group:first-child{margin-top:10px}.set .chips .btn:not([aria-pressed=true]){color:var(--soft);text-decoration:line-through}
 .set label{display:block}.opt{display:flex!important;gap:9px;align-items:flex-start;padding:7px 0}.opt input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--act);flex:none}
 </style>
 </head>
 <body>
 <main>
-<header><h1>這筆刷哪張</h1><button type="button" class="btn" id="open">我的卡片</button></header>
+<header><h1>這筆刷哪張</h1><button type="button" class="btn gear" id="open" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5.3" stroke-width="3.4"/><path stroke-width="3.6" d="M18.1 14.5L21.1 15.8M14.5 18.1L15.8 21.1M9.5 18.1L8.2 21.1M5.9 14.5L2.9 15.8M5.9 9.5L2.9 8.2M9.5 5.9L8.2 2.9M14.5 5.9L15.8 2.9M18.1 9.5L21.1 8.2"/></svg></button></header>
 <section class="ask" aria-label="這筆消費">
   <div class="tabs" id="tabs"></div>
   <div class="chips" id="chips"></div>
@@ -81,7 +85,7 @@ dialog::backdrop{background:#0008}
 <section id="result" aria-live="polite"></section>
 <footer class="soft" id="foot"></footer>
 </main>
-<dialog id="dlg" aria-labelledby="dlgt"><div class="set"><div class="head"><h2 id="dlgt">我的卡片</h2><button type="button" class="btn" id="close">完成</button></div><p class="soft">照你卡片現在的狀態設定，建議會跟著變。只存在這個瀏覽器。</p><div id="settings"></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgt"><div class="set"><div class="top"><div class="head"><h2 id="dlgt">設定</h2><button type="button" class="btn" id="close">完成</button></div><div class="tabs" id="setTabs"></div></div><p class="soft" id="setHint"></p><div id="settings"></div></div></dialog>
 <script>/*__CALC__*/</script>
 <script>const DATA=/*__DATA__*/null;</script>
 <script>
@@ -105,6 +109,13 @@ const QUICK=DATA.payments.filter(p=>p.quick);
 if(QUICK.some(p=>p.id===state.channel))state.quick=state.channel; // 舊版把支付當成通路
 if(QUICK.some(p=>p.id===state.quick)){pay=state.quick;state.channel="general"}else delete state.quick;
 if(!DATA.channels.some(c=>c.id===state.channel))state.channel=DATA.channels[0].id;
+// 使用者關掉的項目。只記關掉的，之後新增的卡片、通路、支付會自動顯示
+const off=state.off={cards:[],places:[],pays:[],...state.off};
+const shown=(kind,id)=>!off[kind].includes(id);
+const cards=()=>DATA.cards.filter(c=>shown("cards",c.card_id));
+const places=()=>DATA.channels.filter(c=>shown("places",c.id));
+const pays=()=>DATA.payments.filter(p=>shown("pays",p.id));
+const quicks=()=>QUICK.filter(p=>shown("pays",p.id));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const chan=()=>DATA.channels.find(c=>c.id===state.channel);
 const setting=(card)=>state.settings[card.card_id]||={};
@@ -121,18 +132,18 @@ function choose(c){if(c.id!==state.channel||state.quick){opened.clear();region="
 function quick(p){opened.clear();region="";pay=state.quick=p.id;state.channel="general";foreign=false;save();ask();render()}
 const nation=(code)=>new Intl.DisplayNames(["zh-Hant-TW"],{type:"region"}).of(code);
 const NATIONS=[...new Set(DATA.cards.flatMap(c=>c.conditions.flatMap(x=>x.regions||[])))].sort(); // 只列卡片規則會用到的國家
-const TABS=[{id:"pay",short:"支付"},...DATA.categories];
+const tabs=()=>[...(quicks().length?[{id:"pay",short:"支付"}]:[]),...DATA.categories.filter(k=>places().some(c=>c.cat===k.id))]; // 整類都關掉就不顯示分頁
 const here=()=>state.quick?"pay":chan().cat; // 目前結果屬於哪個分頁
 function ask(){
-  $("tabs").replaceChildren(...TABS.map(k=>{
+  $("tabs").replaceChildren(...tabs().map(k=>{
     const b=el("button",{type:"button",textContent:k.short});b.setAttribute("aria-pressed",k.id===tab);
-    b.onclick=()=>{tab=k.id;const only=DATA.channels.filter(c=>c.cat===tab);only.length===1?choose(only[0]):ask();$("tabs").children[TABS.indexOf(k)].focus()};return b}));
-  $("chips").replaceChildren(...(tab==="pay"?QUICK:DATA.channels.filter(c=>c.cat===tab)).map(c=>{
+    b.onclick=()=>{tab=k.id;const only=places().filter(c=>c.cat===tab);only.length===1?choose(only[0]):ask();[...$("tabs").children].find(x=>x.textContent===k.short).focus()};return b}));
+  $("chips").replaceChildren(...(tab==="pay"?quicks():places().filter(c=>c.cat===tab)).map(c=>{
     const b=el("button",{type:"button",className:"btn",textContent:c.name});b.setAttribute("aria-pressed",tab==="pay"?c.id===state.quick:!state.quick&&c.id===state.channel);
     b.onclick=()=>{tab==="pay"?quick(c):choose(c);[...$("chips").children].find(x=>x.textContent===c.name).focus()};return b}));
   const known=here()===tab&&tab!=="pay"?Object.entries((state.accepts||{})[state.channel]||{}):[];
   const said=(v)=>known.filter(([,x])=>x===v).map(([id])=>payName(id)).join("、");
-  const list=Calc.payOptions(DATA.cards,chan(),query(),DATA.payments),lost=pay&&!list.some(p=>p.id===pay)?payName(pay):"";
+  const list=Calc.payOptions(cards(),chan(),query(),pays()),lost=pay&&!list.some(p=>p.id===pay)?payName(pay):"";
   if(lost)pay="";
   $("pay").replaceChildren(el("option",{value:"",textContent:"不限"}),...list.map(p=>el("option",{value:p.id,textContent:p.name+(p.ask&&chan().cat!=="general"?"（未確認）":"")})));
   $("pay").parentNode.hidden=tab==="pay"||!!state.quick;
@@ -149,7 +160,7 @@ $("foreign").onclick=()=>{foreign=!foreign;ask();render()};
 $("region").onchange=()=>{region=$("region").value;ask();render()};
 $("pay").onchange=()=>{pay=$("pay").value;ask();render()};
 
-/* ---- 我的卡片 ---- */
+/* ---- 設定 ---- */
 const live=(card)=>card.offers.filter(o=>o.kind==="main"&&o.periods.some(p=>p.end>=today));
 const capIds=(card)=>[...new Set(live(card).flatMap(o=>o.periods.filter(p=>p.end>=today&&p.cap).map(p=>p.cap)))];
 function brief(card){
@@ -183,10 +194,44 @@ function cardSettings(card){
   if(!box.children.length)return null;
   const d=el("details",{className:"line"},el("summary",{},el("span",{textContent:card.name}),tag),box);d.dataset.id=card.card_id;d.name="cards";return d;
 }
+const SET=[["cards","卡片","勾選你有的卡，沒勾的不列入比較。方案與等級照現在的狀態設定。"],["places","通路","點一下開關。只影響按鈕要不要顯示，不影響推薦。"],["pays","支付","點一下開關。關掉後不顯示，也不會建議你用它付款。"]];
+let setTab="cards";
+// 開關一個項目；卡片與通路至少留一個
+function toggle(kind,id){
+  const list=off[kind],on=!shown(kind,id);
+  if(!on&&kind!=="pays"&&(kind==="cards"?cards():places()).length===1)return false;
+  off[kind]=on?list.filter(x=>x!==id):[...list,id];
+  // 正在用的項目被關掉時，換到還有顯示的
+  if(pay&&!shown("pays",pay))pay="";
+  if(state.quick&&!shown("pays",state.quick))delete state.quick;
+  if(!state.quick&&!shown("places",state.channel)){const c=places()[0];state.channel=c.id;foreign=!!c.foreign;region="";opened.clear()}
+  if(!tabs().some(k=>k.id===tab)||tab==="pay"&&!state.quick)tab=here();
+  save();ask();render();return true;
+}
+function chips(kind,list){
+  return el("div",{className:"chips"},...list.map(x=>{
+    const b=el("button",{type:"button",className:"btn",textContent:x.name}),mark=()=>b.setAttribute("aria-pressed",shown(kind,x.id));
+    b.onclick=()=>{$("setHint").textContent=toggle(kind,x.id)?SET.find(s=>s[0]===kind)[2]:"至少要留一個通路。";mark()};mark();return b}));
+}
+function cardRow(card){
+  const own=el("input",{type:"checkbox",checked:shown("cards",card.card_id)}),row=el("div",{className:"own"},own,cardSettings(card)||el("span",{className:"line",textContent:card.name}));
+  const mark=()=>{own.checked=shown("cards",card.card_id);row.classList.toggle("off",!own.checked)};
+  own.setAttribute("aria-label","列入比較："+card.name);
+  own.onchange=()=>{$("setHint").textContent=toggle("cards",card.card_id)?SET[0][2]:"至少要留一張卡。";mark()};mark();return row;
+}
+function drawSettings(){
+  $("setTabs").replaceChildren(...SET.map(([id,name])=>{const b=el("button",{type:"button",textContent:name});b.setAttribute("aria-pressed",id===setTab);b.onclick=()=>{setTab=id;drawSettings();$("dlg").scrollTop=0;[...$("setTabs").children].find(x=>x.textContent===name).focus()};return b}));
+  $("setHint").textContent=SET.find(s=>s[0]===setTab)[2];
+  const group=(name,node)=>[el("h3",{className:"group",textContent:name}),node];
+  $("settings").replaceChildren(...(setTab==="cards"?DATA.cards.map(cardRow):setTab==="places"
+    ?DATA.categories.flatMap(k=>{const list=DATA.channels.filter(c=>c.cat===k.id);return list.length?group(k.short,chips("places",list)):[]})
+    :[...group("支付分頁",chips("pays",QUICK)),...group("其他",chips("pays",DATA.payments.filter(p=>!p.quick&&p.id!=="card")))]),el("p",{className:"soft",textContent:"設定只存在這個瀏覽器。"}));
+}
 function openSettings(cardId,focusId){
-  $("settings").replaceChildren(...DATA.cards.map(cardSettings).filter(Boolean));
-  $("dlg").showModal();
-  const d=cardId&&[...$("settings").children].find(x=>x.dataset.id===cardId);
+  if(cardId)setTab="cards";
+  drawSettings();
+  $("dlg").showModal();$("dlg").scrollTop=0;
+  const d=cardId&&[...$("settings").querySelectorAll("details")].find(x=>x.dataset.id===cardId);
   if(d){d.open=true;const f=focusId&&$(focusId);(f||d.querySelector("summary")).focus();d.scrollIntoView({block:"nearest"})}
 }
 $("open").onclick=()=>openSettings();
@@ -238,7 +283,7 @@ function item(x,{tags=[planTag(x),badge(x)],text=how(x),net=x.net,need,actions=[
   return d;
 }
 
-// 有條件的權益：國家只套用到這筆，指定店家請自行對照名單，其餘記到「我的卡片」
+// 有條件的權益：國家只套用到這筆，指定店家請自行對照名單，其餘記到「卡片」設定
 function meet(x){
   const act=(textContent,onclick)=>el("button",{type:"button",className:"btn",textContent,onclick}),at=x.open.find(c=>c.regions),keep=x.open.filter(c=>!c.regions&&!c.once);
   return [...(at?at.regions.map(n=>act(`這筆在${nation(n)}`,()=>{region=n;ask();render()})):[]),
@@ -249,7 +294,7 @@ function render(){
   $("foreign").setAttribute("aria-pressed",foreign);
   const q=query(),amount=q.amount,out=$("result");out.replaceChildren();
   if(!amount){out.append(el("p",{textContent:"請輸入金額。"}));return}
-  const r=Calc.pick(DATA.cards,chan(),q,DATA.payments),[top,...rest]=r.ranked;
+  const r=Calc.pick(cards(),chan(),q,pays()),[top,...rest]=r.ranked;
   if(!top||top.reward<=0)out.append(el("p",{textContent:`在${chan().name}，收錄的卡都沒有已確認的回饋。`}));
   else{
     const warn=[];

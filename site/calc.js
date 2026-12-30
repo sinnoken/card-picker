@@ -44,7 +44,7 @@
     return wild && !hits(card.base.excludes, place) ? wild : null;
   }
 
-  // 條件是否成立：yes／no／ask。國家、日期屬於這筆消費，當場判斷；其餘看使用者在「我的卡片」的勾選
+  // 條件是否成立：yes／no／ask。國家、日期屬於這筆消費，當場判斷；其餘看使用者在「卡片」設定的勾選
   function holds(c, met, place, q) {
     if (c.regions) {
       const at = place.region ? q.region : "other"; // 只有海外商店需要問在哪一國
