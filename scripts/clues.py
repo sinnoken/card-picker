@@ -30,10 +30,10 @@ def candidates(url, links, known):
     return [(u, label) for _, u, label in sorted(rows, key=lambda r: -r[0])[:SHOW]]
 
 
-def finished(old, new, meta, lost=False):
-    """讀得到、但原有權益這次全都沒了的頁面。活動頁多半是到期；其他頁在有權益無故消失（lost）時才算，可能是下架或改版。"""
-    urls = lambda card: {o["source_url"] for o in (card or {}).get("offers", [])}
-    return [m for m in meta if m["ok"] and (lost or m["type"] == "promo") and m["url"] in urls(old) - urls(new)]
+def finished(gone, new, meta):
+    """讀得到、但已不再提供任何權益，而且確實有權益消失（gone）的頁面：到期、下架或改版。只是換成引用另一頁不算。"""
+    urls = lambda offers: {o["source_url"] for o in offers}
+    return [m for m in meta if m["ok"] and m["url"] in urls(gone) - urls(new["offers"])]
 
 
 def clues(cfg, meta, old, ended=()):
@@ -44,8 +44,9 @@ def clues(cfg, meta, old, ended=()):
     links, tried = {}, {m["url"] for m in meta}
     for m in meta:
         links.update(m.get("nearby", {}))
+    down = lambda m: m.get("blocked") or m.get("retry")  # 網站擋下或沒回應，不是網址失效，不必找新網址
     for m in [*bad, *ended]:
-        for up in parents(m["url"]):
+        for up in [] if down(m) else parents(m["url"]):
             if up not in tried:
                 tried.add(up)
                 found, _ = fetch_page({"url": up, "must": "", "type": "list", "render": m.get("render", False)}, cfg["domains"])
@@ -62,6 +63,9 @@ def clues(cfg, meta, old, ended=()):
         hit = [f"{o['plan'] or ('活動' if o['kind'] == 'promo' else '不需切換')}（{'、'.join(o['channels'][:4])}）" for o in (old or {}).get("offers", []) if o["source_url"] == m["url"]]
         if hit:
             out.append(f"- 這頁提供的權益：{'；'.join(dict.fromkeys(hit))}")
+        if down(m):
+            out += ["- 網址可能沒有問題，不必換：下次排程會再讀；急用時由人或 AI 開官方頁核對，不要繞過驗證", ""]
+            continue
         rows = candidates(m["url"], links, known)
         out += [f"- 可能的新網址：{u} `{clean(label, 40)}`" for u, label in rows] or ["- 沒找到相似的網址，請從銀行官網的活動列表或站內搜尋找"]
         out.append("")

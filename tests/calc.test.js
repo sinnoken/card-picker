@@ -236,3 +236,11 @@ test("查證報告：新通路和一般店家沒有差別時提示可移除，�
   assert.match(text, /加油.*可移除/);
   assert.doesNotMatch(report([c], [c], "2027-01-01"), /新通路/);
 });
+test("首選的改變：舊資料用上次查證日比，換期不誤報；相同的改變合成一列", () => {
+  const run = (id, rate, start, end, seen) => card(id, [offer({ channels: ["seven", "family"], rates: { L1: rate }, periods: [P(null, start, end)] })], { last_verified: seen });
+  const old = run("a", 0.03, "2026-07-01", "2026-12-31", "2026-12-23"), rival = run("b", 0.01, "2026-01-01", "2027-12-31", "2026-12-23");
+  const renewed = run("a", 0.03, "2027-01-01", "2027-06-30", "2027-01-01");
+  assert.match(report([old, rival], [renewed, rival], "2027-01-01"), /沒有改變/);
+  const text = report([old, rival], [old, rival], "2027-01-01"); // a 查證失敗，舊資料已到期
+  assert.match(text, /7-ELEVEN、全家 \| a「P」 3% \| b「P」 1% \| 全部/);
+});

@@ -11,6 +11,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
+from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -21,7 +22,10 @@ from validate import ROOT, homepage, load_catalog, official
 
 UA = "card-picker/1.0 (+https://github.com/sinnoken/card-picker)"
 MIN_CHARS = 300
-LINK_WORDS = re.compile(r"一般消費|不回饋|手續費|約定條款|注意事項|權益|公告|回饋|2027|116年")
+YEARS = [y for n in (0, 1) for y in (str(date.today().year + n), f"{date.today().year + n - 1911}年")]  # 今年與明年，西元與民國
+LINK_WORDS = re.compile("|".join(["一般消費", "不回饋", "手續費", "約定條款", "注意事項", "權益", "公告", "回饋", *YEARS]))
+WALL = re.compile(r"安全驗證|Security Check|請稍候|Just a moment|人機驗證")  # 銀行網站的驗證頁；只辨認，不繞過
+WALL_CHARS = 2000  # 正常頁面也可能提到「安全驗證」，只有很短的頁面才算
 _robots = {}
 
 
@@ -125,9 +129,9 @@ def fetch_page(page, domains):
             return {**out, "error": "robots.txt 不允許"}, ""
         final, ctype, body = render(url) if page.get("render") else get(url)
     except urllib.error.HTTPError as e:
-        return {**out, "error": f"HTTP {e.code}"}, ""
+        return {**out, "error": f"HTTP {e.code}", "retry": e.code >= 500}, ""
     except Exception as e:
-        return {**out, "error": f"{type(e).__name__}: {e}"[:200]}, ""
+        return {**out, "error": f"銀行網站沒有回應（{type(e).__name__}: {e}"[:200] + "）", "retry": True}, ""
     if not official(final, domains) or homepage(final):
         return {**out, "error": f"被導向 {final}"}, ""
     if body[:5] == b"%PDF-":
@@ -139,7 +143,9 @@ def fetch_page(page, domains):
         title, text, links = to_text(body.decode((m[1].decode() if m else "utf-8"), "replace"), final)
     out.update(final_url=final, title=title, chars=len(text), head=text[:200], nearby={u: t for u, t in links.items() if official(u, domains)},
                links={u: t for u, t in links.items() if LINK_WORDS.search(t)}, sha=hashlib.sha256(text.encode()).hexdigest()[:16])
-    if len(text) < MIN_CHARS:
+    if len(text) < WALL_CHARS and WALL.search(f"{title} {text[:200]}"):
+        out.update(error="被銀行網站的安全驗證擋下", blocked=True)
+    elif len(text) < MIN_CHARS:
         out["error"] = "內容過少，可能需要 JavaScript 才會顯示"
     elif page["must"] not in text:
         out["error"] = f"找不到必含字串「{page['must']}」"
@@ -151,9 +157,15 @@ def fetch_page(page, domains):
 def fetch_card(cfg):
     folder = ROOT / "pages" / cfg["id"]
     folder.mkdir(parents=True, exist_ok=True)
-    index = []
+    index, walled = [], set()
     for i, page in enumerate(cfg["pages"], 1):
-        meta, text = fetch_page(page, cfg["domains"])
+        host = urlparse(page["url"]).netloc
+        if host in walled:
+            meta, text = {**page, "ok": False, "chars": 0, "links": {}, "blocked": True, "error": "同網站已被安全驗證擋下，略過"}, ""
+        else:
+            meta, text = fetch_page(page, cfg["domains"])
+            if meta.get("blocked"):
+                walled.add(host)
         meta["n"] = i
         (folder / f"{i}.txt").write_text(text, "utf-8")
         index.append(meta)

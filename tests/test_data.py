@@ -324,10 +324,95 @@ def test_clues_point_to_the_next_page(monkeypatch):
     found = [x for x in text.splitlines() if "可能的新網址" in x]
     assert "116q1ftc" in found[0] and "/loan" not in text
     assert K.clues(cfg, [{**meta[0], "ok": True}], old) == []
-    gone = K.finished(old, {"offers": []}, [{**meta[0], "ok": True}])
-    page = [{**meta[0], "ok": True, "type": "benefits"}]
-    assert K.finished(old, {"offers": []}, page) == [] and K.finished(old, {"offers": []}, page, True) == page
+    gone = K.finished(old["offers"], {"offers": []}, [{**meta[0], "ok": True}])
+    assert K.finished([], {"offers": []}, [{**meta[0], "ok": True}]) == []  # 權益都還在，只是改引用別頁
+    assert K.finished(old["offers"], old, [{**meta[0], "ok": True}]) == []
     assert gone and "換新一期" in "\n".join(K.clues(cfg, [{**meta[0], "ok": True}], old, gone))
+
+
+WALL = "請稍候... 安全驗證 Security Check 為保護您的帳戶安全,請完成下方驗證,完成後將自動繼續。" + "驗" * 300
+
+
+def fake_get(monkeypatch, body):
+    asked = []
+    monkeypatch.setattr(F, "allowed", lambda url: True)
+    monkeypatch.setattr(F, "get", lambda url: (asked.append(url), (url, "text/html; charset=utf-8", f"<p>{body}</p>".encode()))[1])
+    return asked
+
+
+def test_wall_page_is_named_and_not_asked_again(monkeypatch, tmp_path):
+    import clues as K
+    asked = fake_get(monkeypatch, WALL)
+    monkeypatch.setattr(F, "ROOT", tmp_path)
+    monkeypatch.setattr(F.time, "sleep", lambda s: None)
+    page = lambda n: {"url": f"https://www.bank.example/card/list/{n}", "type": "benefits", "must": "不"}
+    cfg = {"id": "x", "domains": ["bank.example"], "pages": [page(1), page(2)]}
+    meta = F.fetch_card(cfg)
+    assert len(asked) == 1 and all(m["blocked"] and not m["ok"] for m in meta) and "安全驗證擋下" in meta[0]["error"]
+    text = "\n".join(K.clues(cfg, meta, None))
+    assert len(asked) == 1 and "不要繞過" in text and "可能的新網址" not in text
+
+
+def test_long_page_mentioning_verification_is_normal(monkeypatch):
+    fake_get(monkeypatch, "網路刷卡安全驗證說明 不回饋 " + "內容" * 2000)
+    assert F.fetch_page({"url": "https://www.bank.example/card/a", "must": "不回饋"}, ["bank.example"])[0]["ok"]
+
+
+@pytest.mark.parametrize("error,retry", [(TimeoutError("timed out"), True), (F.urllib.error.HTTPError("u", 503, "", {}, None), True), (F.urllib.error.HTTPError("u", 404, "", {}, None), False)])
+def test_only_temporary_errors_can_be_retried(monkeypatch, error, retry):
+    monkeypatch.setattr(F, "allowed", lambda url: True)
+    monkeypatch.setattr(F, "get", lambda url: (_ for _ in ()).throw(error))
+    assert F.fetch_page({"url": "https://www.bank.example/card/a", "must": "x"}, ["bank.example"])[0]["retry"] is retry
+
+
+def test_site_without_answer_is_tried_once_more(monkeypatch, tmp_path):
+    """網站沒回應才重試；模型那端逾時不重試，避免重複花費。摘要列出每張卡。"""
+    pytest.importorskip("anthropic")
+    tried = []
+
+    def run(client, cfg, channels, today):
+        tried.append(cfg["id"])
+        e = RuntimeError("timed out")
+        if cfg["id"] == "allme" and tried.count("allme") == 1:
+            e.retry, e.reason = True, "銀行網站沒有回應"
+            raise e
+        if cfg["id"] == "cube":
+            raise e
+        return ["- **請確認**：某項"]
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+    monkeypatch.setattr(C, "make_client", lambda: None)
+    monkeypatch.setattr(C, "run_card", run)
+    C.main(["cube", "allme"])
+    text = (tmp_path / "report.md").read_text("utf-8")
+    assert sorted(tried) == ["allme", "allme", "cube"]
+    assert "ALL ME 卡 | ✅ 已更新 | 看 1 項" in text and "CUBE 卡 | ❌ 查證沒有完成" in text and "已重試一次" in text
+    assert text.index("<!--TEST-->") < text.index("| 卡片 |") < text.index("<!--DIFF-->")
+    assert sum(x.startswith("**查證失敗") for x in text.splitlines()) == 1  # workflow 用這個開頭計算失敗張數
+
+
+def test_summary_tells_when_old_data_has_run_out(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+    (tmp_path / "data/cards").mkdir(parents=True)
+    (tmp_path / "data/cards/x.json").write_text(json.dumps({"offers": [{"periods": [{"start": "2026-07-01", "end": "2026-12-31"}]}]}), "utf-8")
+    row = lambda day: C.summary({"id": "x", "name": "X"}, False, [], "沒回應", day)
+    assert "優先處理" in row("2027-01-01") and "1 筆中 1 筆仍有效" in row("2026-12-23")
+
+
+def test_wildcard_regrouping_is_not_a_loss():
+    """* 改寫成國內＋海外（或反過來）不算消失；少一種支付、少掉整個方案仍要警告。"""
+    a = final(paid(["linepay", "applepay"], channels=["domestic"]))
+    move = lambda *places: {**a, "offers": [{**a["offers"][0], "channels": [p]} for p in places]}
+    star, split = move("*"), move("domestic", "foreign:online", "foreign:store")
+    lost = lambda old, new: [w for w in C.warnings(old, new, "2026-12-23") if "消失" in w]
+    assert lost(a, star) == lost(star, split) == []
+    assert lost(star, move("domestic"))  # 海外真的沒了
+    fewer = json.loads(json.dumps(star))
+    fewer["offers"][0]["pay"]["ok"] = ["linepay"]
+    other = json.loads(json.dumps(star))
+    other["offers"][0]["plan"] = "別的方案"
+    shut = json.loads(json.dumps(star))
+    shut["offers"][0]["exclude_channels"] = ["cat:cvs"]
+    assert "applepay" in lost(a, fewer)[0] and lost(a, other) and lost(move("seven"), shut)
 
 
 def test_failed_card_keeps_its_clues(monkeypatch):

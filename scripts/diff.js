@@ -18,20 +18,25 @@ function table(cards, date, amount, high) {
   }));
 }
 function report(oldCards, newCards, today) {
-  const later = new Date(Date.parse(today) + 14 * 864e5).toISOString().slice(0, 10);
-  const out = ["## 首選的改變", "", "「預設等級」指已設定自動扣繳與電子帳單；「最高等級」另含貴賓戶。兩者都未勾選任何條件，CUBE 與 Richart 停在預設方案。", ""], rows = [], seen = new Map();
-  for (const [date, label] of [[today, "今天"], [later, later]])
-    for (const amount of [1000, 10000])
-      for (const high of [false, true]) {
-        const a = table(oldCards, date, amount, high), b = table(newCards, date, amount, high);
-        for (const k in b) if (a[k] !== b[k]) {
-          const key = `${k}|${high}|${a[k]}|${b[k]}`;
-          if (!seen.has(key)) seen.set(key, { k, high, a: a[k], b: b[k], when: new Set() });
-          seen.get(key).when.add(`${label}、${amount.toLocaleString()} 元`);
-        }
+  // 各以查證當時為準，不推算未來。舊資料用上次查證日：換期當天舊權益剛到期，用今天算會讓每個通路都像有改變，真正的改變反而看不到
+  const before = [today, oldCards.map((c) => c.last_verified).sort().pop() || today].sort()[0];
+  const out = ["## 首選的改變", "", `「原本」是上次查證（${before}）當時的首選，「現在」是這次查證當時的首選。「預設等級」指已設定自動扣繳與電子帳單；「最高等級」另含貴賓戶。兩者都未勾選任何條件，CUBE 與 Richart 停在預設方案。`, ""], seen = new Map();
+  for (const amount of [1000, 10000])
+    for (const high of [false, true]) {
+      const a = table(oldCards, before, amount, high), b = table(newCards, today, amount, high);
+      for (const k in b) if (a[k] !== b[k]) {
+        const key = JSON.stringify([k, a[k], b[k]]);
+        if (!seen.has(key)) seen.set(key, { k, a: a[k], b: b[k], when: [] });
+        seen.get(key).when.push(`${high ? "最高" : "預設"}等級、${amount.toLocaleString()} 元`);
       }
-  for (const x of seen.values()) rows.push(`| ${x.k} | ${x.high ? "最高" : "預設"}等級${x.when.size === 4 ? "" : "，" + [...x.when].join("；")} | ${x.a} | ${x.b} |`);
-  const main = rows.length ? out.concat("| 消費 | 情境 | 原本 | 現在 |", "|---|---|---|---|", rows.slice(0, 150)) : out.concat("沒有改變。");
+    }
+  const rows = new Map(); // 改變與情境都相同的通路合成一列
+  for (const { k, a, b, when } of seen.values()) {
+    const key = `| ${a} | ${b} | ${when.length === 4 ? "全部" : when.join("；")} |`;
+    rows.set(key, [...(rows.get(key) || []), k]);
+  }
+  const list = [...rows].map(([rest, names]) => `| ${names.join("、")} ${rest}`).slice(0, 150);
+  const main = list.length ? out.concat("| 消費 | 原本 | 現在 | 情境 |", "|---|---|---|---|", list) : out.concat("沒有改變。");
   return main.concat(newPlaces(newCards, today)).join("\n");
 }
 // 新通路的驗收：首選和一般店家都一樣，就不值得多一顆按鈕

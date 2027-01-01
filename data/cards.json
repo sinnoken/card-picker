@@ -161,12 +161,12 @@
           "must": "BT21"
         },
         {
-          "url": "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc", "optional": true,
+          "url": "https://www.megabank.com.tw/personal/credit-card/event/overview/116q1ftc", "optional": true,
           "type": "promo",
           "must": "優惠自由選"
         },
         {
-          "url": "https://www.megabank.com.tw/personal/credit-card/event/twponepointfive",
+          "url": "https://www.megabank.com.tw/personal/credit-card/event/overview/twponepointfive",
           "type": "promo",
           "must": "台灣Pay"
         },

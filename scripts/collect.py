@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from clues import clues, finished
-from fetch import fetch_card
+from fetch import _robots, fetch_card
 from validate import DRAFT, ROOT, check_draft, finalize, load_catalog, obj, squash, validate_card
 
 MODEL = os.environ.get("CLAUDE_MODEL") or "claude-sonnet-5-6"
@@ -159,6 +159,26 @@ def content_hash(card):
     return hashlib.sha256(json.dumps({k: v for k, v in card.items() if k not in VOLATILE}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def regrouped(rows, key):
+    """同方案、同支付改用萬用通路改寫（* ↔ 國內＋海外）時，找出接手的項目；方案不同不算，才不會漏掉整個方案消失。"""
+    kind, plan, spot = key
+    place, _, pay = spot.partition("＋")
+    get = lambda c: rows.get((kind, plan, f"{c}＋{pay}" if pay else c), [])
+    if place == "*":
+        parts = [get(c) for c in ("domestic", "foreign:online", "foreign:store")]
+        return parts[0] if all(parts) else []  # 拿國內的來比，國外多 1% 不算變好
+    skip = lambda o: {x for e in o["exclude_channels"] for x in (CVS if e == "cat:cvs" else [e])}
+    return [(o, p) for o, p in get("*") if place not in skip(o)]
+
+
+def gone(old, new, today):
+    """這次整筆不見的舊權益。"""
+    if not old or old.get("schema") != 3:
+        return []
+    a, b = coverage(old, min(today, old["last_verified"])), coverage(new, today)
+    return [o for key, was in a.items() if not (b.get(key) or regrouped(b, key)) for o, _ in was]
+
+
 def warnings(old, new, today):
     """會讓回饋變好看、或讓限制消失的變動，需要人工確認。逐方案、逐通路比較，不受分組方式影響。"""
     if not old or old.get("schema") != 3:
@@ -168,7 +188,7 @@ def warnings(old, new, today):
     live = lambda rows: [(o, p) for o, p in rows if p["start"] <= today <= p["end"]]
     best = lambda rows: max([max((v or 0 for v in o.get("rates", {}).values()), default=0) for o, _ in rows], default=0)
     for key, was in a.items():
-        now = b.get(key, [])
+        now = b.get(key) or regrouped(b, key)
         hit = lambda text: found.setdefault((text, key[1] or ("活動" if key[0] == "promo" else "不需切換")), []).append(key[2])
         if not now:
             hit("尚未到期卻消失" if any(p["end"] >= today for _, p in was) else "到期後整筆消失，沒有下一期")
@@ -246,6 +266,8 @@ def run_card(client, cfg, channels, today):
     if bad:
         e = RuntimeError("必讀頁不完整，未查證：" + "；".join(f"{m['url']}（{m['error']}）" for m in bad))
         e.clues = clues(cfg, meta, old)
+        e.retry = all(m.get("retry") for m in bad)
+        e.reason = "被銀行網站的安全驗證擋下" if any(m.get("blocked") for m in bad) else "銀行網站沒有回應" if e.retry else "官方頁失效或改版"
         raise e
     pages = {m["n"]: (ROOT / "pages" / cfg["id"] / f"{m['n']}.txt").read_text("utf-8") for m in meta if m["ok"]}
     links = sorted({u for m in meta for u in m["links"] if re.match(r"https://", u)})
@@ -270,12 +292,26 @@ def run_card(client, cfg, channels, today):
     lines += [f"- 頁面出現新連結：{u}" for u in links if u not in seen][:10]
     lines += [f"- 待確認：{o['plan'] or '權益'}（{'、'.join(o['channels'])}）：{'；'.join(o['why'] + (['通路無引文：' + '、'.join(o['weak_channels'])] if o['weak_channels'] else []))}"
               for o in new["offers"] if o["why"] or o["weak_channels"]]
-    lines += clues(cfg, meta, old, finished(old, new, meta, any("消失" in n for n in notes)))
+    lines += clues(cfg, meta, old, finished(gone(old, new, today), new, meta))
     lines += ["", "<details><summary>複查修正與未能確認</summary>", ""]
     lines += [f"- 複查：{i['problem']}" for i in issues] + [f"- 未能確認：{x}" for x in new["unconfirmed"]]
     lines += ["", "用量：" + "、".join(f"{k} {v:,}" for k, v in usage.items()), "", "</details>"]
     print(f"{cfg['id']} 完成 {usage}", flush=True)
     return lines
+
+
+def summary(cfg, ok, lines, reason, today):
+    """PR 最上方的一列：結果，以及要不要處理。"""
+    if ok:
+        n = sum("**請確認**" in x for x in lines)
+        return f"| {cfg['name']} | ✅ 已更新 | {f'看 {n} 項「請確認」' if n else '不用處理'} |"
+    if cfg.get("manual"):
+        return f"| {cfg['name']} | ✋ 人工維護 | 不在這次查證範圍 |"
+    path = ROOT / "data/cards" / f"{cfg['id']}.json"
+    offers = json.loads(path.read_text("utf-8"))["offers"] if path.exists() else []
+    live = sum(any(p["start"] <= today <= p["end"] for p in o["periods"]) for o in offers)
+    state = f"舊資料 {len(offers)} 筆中 {live} 筆仍有效" if live else "**舊的加碼已全部到期，網站暫時不會推薦，優先處理**"
+    return f"| {cfg['name']} | ❌ {reason} | {state} |"
 
 
 def main(argv):
@@ -288,7 +324,7 @@ def main(argv):
     today = datetime.now(TAIPEI).date().isoformat()
     channels["channels"] = active(channels["channels"], today)
     cards = [c for c in config["cards"] if not argv or c["id"] in argv]
-    stop = []
+    stop, reasons, later = [], {}, []
 
     def work(cfg):
         if cfg.get("manual"):
@@ -303,11 +339,22 @@ def main(argv):
             print(f"{cfg['id']} 失敗：{e}", file=sys.stderr, flush=True)
             if "credit balance" in str(e):
                 stop.append(1)
+            reasons[cfg["id"]] = getattr(e, "reason", "查證沒有完成")
+            if getattr(e, "retry", False):
+                later.append(cfg["id"])
             return False, [f"**查證失敗，保留舊資料**：{str(e)[:600]}", *getattr(e, "clues", [])]
 
     with ThreadPoolExecutor(3) as pool:
         results = list(pool.map(work, cards))
-    report = [f"# 權益查證 {today}", "", f"模型：{MODEL}", "", "<!--DIFF-->"]
+    # 網站暫時沒回應的卡，等其他卡跑完再試一次；還沒呼叫過模型，不會重複花費
+    _robots.clear()
+    for cid in list(later):
+        i = next(i for i, c in enumerate(cards) if c["id"] == cid)
+        ok, lines = work(cards[i])
+        results[i] = ok, [*lines, "", "第一次網站沒有回應，已重試一次。"]
+    report = [f"# 權益查證 {today}", "", "<!--TEST-->", "", "| 卡片 | 結果 | 要做什麼 |", "|---|---|---|"]
+    report += [summary(c, ok, lines, reasons.get(c["id"], "未查證"), today) for c, (ok, lines) in zip(cards, results)]
+    report += ["", "<!--DIFF-->", "", f"模型：{MODEL}"]
     for cfg, (_, lines) in zip(cards, results):
         report += ["", f"## {cfg['name']}", *lines]
     # 網頁文字不應在 PR 中觸發 GitHub 通知
