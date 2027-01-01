@@ -465,6 +465,16 @@ def test_facts_keep_their_page_and_quote():
     assert o["refs"][o["evidence"].index("活動期間:115/7/1~12/31")]["for"] == ["期間"]
 
 
+def test_register_link_follows_its_condition():
+    pick = F.register_link
+    join, query = "https://a.example/join", "https://a.example/q"
+    assert pick({join: "立即登錄", query: "登錄查詢", "https://a.example/": "首頁"}) == join
+    assert pick({join: "登錄(門檻1)", query: "登錄(門檻2)"}) == pick({}) == ""  # 分不出是哪個活動就不寫
+    meta = [{**META[0], "register": join}]
+    assert finalize(draft(), meta, CUBE, CH, "2026-12-23")["conditions"][0]["register"] == join
+    assert "register" not in final(draft())["conditions"][0]
+
+
 def test_committed_refs_are_official():
     from validate import official
     for cfg in CFG["cards"]:

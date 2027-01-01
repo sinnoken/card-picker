@@ -79,7 +79,8 @@
           "url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
           "quote": "※指定通路每月限擇一登錄,\n2027\n/1/5、2027/2/2、2027/3/2 10:00 開放正卡持卡人登錄\n,每通路每月限登錄2,500名。"
         }
-      ]
+      ],
+      "register": "https://www.megabank.com.tw/personal/credit-card/event/enroll"
     },
     {
       "id": "monthly-3-txn",
@@ -103,7 +104,8 @@
           "url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
           "quote": "每筆消費享1.5%現金回饋。(需登錄,每戶每月上限NT$100元)"
         }
-      ]
+      ],
+      "register": "https://www.megabank.com.tw/personal/credit-card/event/enroll"
     }
   ],
   "caps": {

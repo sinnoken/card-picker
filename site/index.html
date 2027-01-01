@@ -261,6 +261,8 @@ function basis(x){
 // 出處連結：同一頁只列一次；沒有記錄出處的舊資料就不顯示
 const urls=(list)=>[...new Set((list||[]).map(r=>r.url))];
 const cites=(list,label)=>urls(list).map((u,i,all)=>link(u,label+(all.length>1?` ${i+1}`:"")));
+// 需要登錄的權益，附上官方頁列的登錄網址
+const signups=(x)=>x.offer?[...new Set(x.offer.needs.map(n=>(x.card.conditions.find(c=>c.id===n)||{}).register).filter(Boolean))].map(u=>link(u,"登錄頁")):[];
 const condRefs=(x)=>x.offer.needs.flatMap(n=>(x.card.conditions.find(c=>c.id===n)||{}).ref||[]);
 function source(x){
   const u=x.offer?x.offer.source_url:x.card.base.source_url,f=x.card.foreign_fee;
@@ -278,7 +280,7 @@ function item(x,{tags=[planTag(x),badge(x)],text=how(x),net=x.net,need,actions=[
       el("span",{className:"sub"+(foreign?"":" wide")},...tags,text),foreign?el("span",{className:"calc",textContent:`${pct(net/a+fee)} − ${pct(fee)}`}):null),
     el("div",{},
       el("p",{className:"sum"},el("span",{textContent:`回饋 ${num(net+a*fee)} 元`+(foreign?` − 手續費 ${num(a*fee)} 元`:"")}),el("b",{textContent:(net<0?"倒貼 ":"實拿 ")+money(Math.abs(net))})),
-      need?el("p",{},need,...(o&&o.needs.length?cites(condRefs(x),"條件出處").flatMap(a=>["　",a]):[])):null,actions.length?el("div",{className:"act"},...actions):null,askPay(x),
+      need?el("p",{},need,...(o&&o.needs.length?cites(condRefs(x),"條件出處").flatMap(a=>["　",a]):[])):null,actions.length?el("div",{className:"act"},...actions):null,signups(x).length?el("p",{},"需要登錄：",...signups(x)):null,askPay(x),
       ...warn.map(t=>el("p",{className:"warn",textContent:t})),doubt(x),
       cap?el("div",{className:"soft"},`加碼還能刷 ${money(x.room)}`,el("button",{type:"button",className:"link",textContent:"更新已用",onclick:()=>openSettings(x.card.card_id,"cap-"+x.card.card_id+"-"+x.period.cap)}),...cites(x.cap.ref,"上限出處").flatMap(a=>["　",a])):null,
       basis(x),soft(o&&o.exclusions?"不適用："+o.exclusions:""),soft(o&&o.note),source(x)));
@@ -325,7 +327,7 @@ function render(){
   const good=rest.filter(x=>x.reward>0),show=good.slice(0,3),hide=[...good.slice(3),...rest.filter(x=>x.reward<=0)];
   if(show.length){out.append(group("其他卡片"));for(const x of show)out.append(item(x))}
   const others=r.promos.filter(x=>!(top&&x.total-top.net>=1&&seen.has(x.card)));
-  const notes=[...others.map(x=>el("li",{},`${x.card.name}活動，合計 ${pct(x.total/amount)}：${x.offer.note}`,link(x.offer.source_url,"活動頁"))),
+  const notes=[...others.map(x=>el("li",{},`${x.card.name}活動，合計 ${pct(x.total/amount)}：${x.offer.note}`,link(x.offer.source_url,"活動頁"),...signups(x).flatMap(a=>["　",a]))),
     ...r.unknown.map(x=>el("li",{textContent:`${x.card.name}「${x.offer.plan||"權益"}」在你的等級沒有公布回饋率，未列入比較。`})),
     ...r.unchecked.map(c=>el("li",{textContent:`${c.name}尚未查證這個通路。`}))];
   if(hide.length||notes.length)out.append(el("details",{className:"more"},el("summary",{textContent:[hide.length?`其餘 ${hide.length} 張`:"",notes.length?`${notes.length} 則其他資訊`:""].filter(Boolean).join("、")}),...hide.map(x=>item(x)),notes.length?el("ul",{},...notes):null));

@@ -124,6 +124,12 @@ def to_text(html, url):
     return title, "\n".join(lines), links
 
 
+def register_link(links):
+    """活動頁上的登錄網址。剛好只有一個才採用，有好幾個就分不出是哪個活動的。"""
+    found = {u for u, t in links.items() if "登錄" in t and "查詢" not in t and u.startswith("https://")}
+    return found.pop() if len(found) == 1 else ""
+
+
 def fetch_page(page, domains):
     out = {**page, "ok": False, "chars": 0, "links": {}}
     url = page["url"]
@@ -145,7 +151,7 @@ def fetch_page(page, domains):
         m = re.search(rb"charset=[\"']?([\w-]+)", ctype.encode() + body[:3000])
         title, text, links = to_text(body.decode((m[1].decode() if m else "utf-8"), "replace"), final)
     out.update(final_url=final, title=title, chars=len(text), head=text[:200], nearby={u: t for u, t in links.items() if official(u, domains)},
-               links={u: t for u, t in links.items() if LINK_WORDS.search(t)}, sha=hashlib.sha256(text.encode()).hexdigest()[:16])
+               links={u: t for u, t in links.items() if LINK_WORDS.search(t)}, register=register_link(links), sha=hashlib.sha256(text.encode()).hexdigest()[:16])
     if len(text) < WALL_CHARS and WALL.search(f"{title} {text[:200]}"):
         out.update(error="被銀行網站的安全驗證擋下", blocked=True)
     elif len(text) < MIN_CHARS:

@@ -35,9 +35,39 @@
           "render": true
         },
         {
-          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12", "optional": true,
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_1", "optional": true,
           "type": "promo",
-          "must": "酷澎",
+          "must": "蝦皮",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_1", "optional": true,
+          "type": "promo",
+          "must": "momo",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_2", "optional": true,
+          "type": "promo",
+          "must": "momo",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_1", "optional": true,
+          "type": "promo",
+          "must": "PChome",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_2", "optional": true,
+          "type": "promo",
+          "must": "PChome",
+          "render": true
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1", "optional": true,
+          "type": "promo",
+          "must": "OPEN錢包",
           "render": true
         }
       ],

@@ -50,7 +50,8 @@
   "conditions": [
     {
       "id": "select-register",
-      "text": "精選通路加碼需登錄活動，限量2萬名"
+      "text": "精選通路加碼需登錄活動，限量2萬名",
+      "register": "https://ccard.firstbank.com.tw/caweb/act/activity_one_login?ActNo=2743"
     },
     {
       "id": "ecom-register",

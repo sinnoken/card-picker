@@ -3,7 +3,7 @@
   "card_id": "cube",
   "name": "國泰世華 CUBE 卡",
   "last_verified": "2026-12-23",
-  "last_changed": "2026-12-23",
+  "last_changed": "2027-01-01",
   "checked_channels": [
     "seven",
     "family",
@@ -58,8 +58,76 @@
       "text": "本人與未成年子女都有國泰世華帳戶，並已解鎖童樂匯"
     },
     {
-      "id": "coupang-register",
-      "text": "完成酷澎 12 月刷卡贈點活動登錄（限量 4,500 名）"
+      "id": "reg-shopee-0111",
+      "text": "1/12 16:00 起在蝦皮 App 登錄（限 1,000 名）",
+      "ref": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_2",
+          "quote": "2027/01/12 16:00至01/31 23:59於蝦皮購物活動專區(限使用APP版)開放登錄,兩門檻限量登錄1,000名,額滿即關閉。"
+        }
+      ],
+      "register": "https://shopee.tw/m/bank-promo",
+      "once": true
+    },
+    {
+      "id": "reg-shopee-0131",
+      "text": "1/27 16:00 起在蝦皮 App 登錄（限 4,000 名）",
+      "ref": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_1",
+          "quote": "2027/1/27 16:00至1/31 23:59於蝦皮購物活動專區(限使用APP版)開放登錄,兩門檻限量登錄4,000名,額滿即關閉。"
+        }
+      ],
+      "register": "https://shopee.tw/m/bank-promo",
+      "once": true
+    },
+    {
+      "id": "reg-momo-0131",
+      "text": "1/25 15:00 起到 momo 活動頁登錄（限 4,000 名）",
+      "ref": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_1",
+          "quote": "本活動須於2027/01/25 15:00至2027/01/31 23:59透過『momo活動登錄網頁』完成登錄始符合資格,登錄名額限量4,000名,額滿即關閉。"
+        }
+      ],
+      "register": "https://www.momoshop.com.tw/edm/cmmedm.jsp?lpn=O7x0Cprfkd8",
+      "once": true
+    },
+    {
+      "id": "reg-momo-0127",
+      "text": "1/28 15:00 起到 momo 活動頁登錄（限 700 名）",
+      "ref": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_2",
+          "quote": "本活動須於2027/01/28 15:00至2027/01/31 23:59透過『momo活動登錄網頁』完成登錄始符合資格,登錄名額限量700名,額滿即關閉。"
+        }
+      ],
+      "register": "https://www.momoshop.com.tw/edm/cmmedm.jsp?lpn=O7x0Cprfkd8",
+      "once": true
+    },
+    {
+      "id": "reg-pchome-0131",
+      "text": "1/25 15:00 起到 PChome 活動頁登錄（限 2,000 名）",
+      "ref": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_1",
+          "quote": "上述門檻1 須於2027/01/25 15:00至2027/01/31 23:59透過『PChome登錄網頁(門檻1)』完成登錄始符合資格,登錄名額限量2,000名,額滿即關閉。"
+        }
+      ],
+      "register": "https://24h.pchome.com.tw/edm/card/register/R76551067.htm",
+      "once": true
+    },
+    {
+      "id": "reg-pchome-0128",
+      "text": "1/29 15:00 起到 PChome 活動頁登錄（限 500 名）",
+      "ref": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_2",
+          "quote": "上述活動須於2027/01/29 15:00至2027/01/31 23:59透過『PChome登錄網頁』完成登錄始符合資格,登錄名額限量500名,額滿即關閉。"
+        }
+      ],
+      "register": "https://24h.pchome.com.tw/edm/card/register/R21008554.htm",
+      "once": true
     }
   ],
   "caps": {
@@ -73,10 +141,16 @@
       "value": 200000,
       "period": "每月"
     },
-    "reward-1100-當月（每正卡戶擇優一次）": {
+    "reward-80-每月（每會員）": {
       "type": "reward",
-      "value": 1100,
-      "period": "當月（每正卡戶擇優一次）"
+      "value": 80,
+      "period": "每月（每會員）",
+      "ref": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+          "quote": "每一uniopen會員,每月回饋上限80 點OPENPOINT。"
+        }
+      ]
     }
   },
   "base": {
@@ -723,28 +797,97 @@
       "pay_text": "直接刷卡或 Apple/Google/Samsung/Garmin Pay"
     },
     {
-      "id": "promo-a489e5",
+      "id": "promo-shopee-0111",
       "kind": "promo",
       "plan": "",
       "channels": [
-        "coupang"
+        "shopee"
       ],
       "exclude_channels": [],
       "lock_in": false,
       "needs": [
-        "coupang-register"
+        "reg-shopee-0111"
       ],
       "periods": [
         {
-          "start": "2026-12-01",
-          "end": "2026-12-31",
-          "cap": "reward-1100-當月（每正卡戶擇優一次）",
+          "start": "2027-01-01",
+          "end": "2027-01-11",
+          "cap": null,
           "ok": true
         }
       ],
-      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城、其他國家/地區平台及 LINE Pay／街口等第三方支付不適用。",
-      "note": "登錄後單筆滿 5,000 元贈 150 點（與 1,100 點擇一）；一次付清可併玩數位回饋，分期則權益回饋僅 0.3%；12/23 16:00 起至 12/31 暫停登錄。",
-      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+      "exclusions": "商務卡、簽帳金融卡、LINE Pay、街口支付、悠遊付等支付工具不適用。",
+      "note": "蝦皮單筆滿 10,000 元贈 500 點；同月活動每戶擇優一次；刷 CUBE 一次付清可併玩數位回饋。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_2",
+      "min_spend": 10000,
+      "reward": {
+        "type": "fixed",
+        "value": 500
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "單筆消費(含一次付清及分期付款)滿NT$10,000(含)以上, 贈NT$500刷卡金或小樹點(信用卡)",
+        "活動期間 2027/01/01 ~ 2027/01/11",
+        "本活動商務卡、LINE PAY交易、街口支付等第三方支付及shopeeads任何形式廣告購買消費皆不適用"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_2",
+          "for": [
+            "通路",
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_2",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_2",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡"
+    },
+    {
+      "id": "promo-shopee-0131",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "shopee"
+      ],
+      "exclude_channels": [],
+      "lock_in": false,
+      "needs": [
+        "reg-shopee-0131"
+      ],
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-01-31",
+          "cap": null,
+          "ok": true
+        }
+      ],
+      "exclusions": "商務卡、簽帳金融卡、LINE Pay、街口支付、悠遊付等支付工具不適用。",
+      "note": "蝦皮單筆滿 5,000 元贈 150 點；同月活動每戶擇優一次；刷 CUBE 一次付清可併玩數位回饋。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_1",
       "min_spend": 5000,
       "reward": {
         "type": "fixed",
@@ -754,11 +897,31 @@
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "活動期間2026/12/1至2026/12/31,於Coupang酷澎(台灣)刷國泰世華信用卡達以下門檻並完成登錄,享專屬回饋:",
-        "■單筆(含一次付清及分期付款)消費滿NT$5,000(含)以上,贈150點小樹點(信用卡)。",
-        "※上述兩門檻每一正卡戶當月限擇優回饋乙次,最高回饋1,100點小樹點(信用卡)",
-        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
-        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。"
+        "單筆消費(含一次付清及分期付款)滿NT$5,000(含)以上, 贈NT$150刷卡金或小樹點(信用卡)",
+        "活動期間 2027/01/01 ~ 2027/01/31",
+        "本活動商務卡、LINE PAY交易、街口支付等第三方支付及shopeeads任何形式廣告購買消費皆不適用"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_1",
+          "for": [
+            "通路",
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_1",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/shopee202701_1",
+          "for": [
+            "付款方式"
+          ]
+        }
       ],
       "pay": {
         "ok": [
@@ -769,45 +932,65 @@
         ],
         "rest": "unknown"
       },
-      "pay_text": "直接刷卡（第三方支付不適用）"
+      "pay_text": "直接刷卡"
     },
     {
-      "id": "promo-a489e5-2",
+      "id": "promo-momo-0131",
       "kind": "promo",
       "plan": "",
       "channels": [
-        "coupang"
+        "momo"
       ],
       "exclude_channels": [],
       "lock_in": false,
       "needs": [
-        "coupang-register"
+        "reg-momo-0131"
       ],
       "periods": [
         {
-          "start": "2026-12-01",
-          "end": "2026-12-31",
-          "cap": "reward-1100-當月（每正卡戶擇優一次）",
+          "start": "2027-01-01",
+          "end": "2027-01-31",
+          "cap": null,
           "ok": true
         }
       ],
-      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城及其他國家/地區平台不適用；須分期，CUBE 僅回饋一般消費 0.3%，不可併玩數位指定回饋。",
-      "note": "登錄後單筆分期滿 20,000 元贈 1,100 點；因須分期，CUBE 權益回饋僅 0.3%；12/23 16:00 起至 12/31 暫停登錄。",
-      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
-      "min_spend": 20000,
+      "exclusions": "商務卡、簽帳金融卡、LINE Pay、街口支付、悠遊付等支付工具不適用；momo 摩天商城除外。",
+      "note": "momo 單筆滿 5,000 元贈 100 點；同月活動每戶擇優一次；刷 CUBE 一次付清可併玩數位回饋。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_1",
+      "min_spend": 5000,
       "reward": {
         "type": "fixed",
-        "value": 1100
+        "value": 100
       },
       "grade": "A",
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "活動期間2026/12/1至2026/12/31,於Coupang酷澎(台灣)刷國泰世華信用卡達以下門檻並完成登錄,享專屬回饋:",
-        "■單筆消費且須分期付款滿NT$20,000(含)以上,贈1,100點小樹點(信用卡)。",
-        "※上述兩門檻每一正卡戶當月限擇優回饋乙次,最高回饋1,100點小樹點(信用卡)",
-        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
-        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。"
+        "單筆消費(含一次付清及分期付款)滿 NT$5,000 (含)以上,贈 100 點小樹點(信用卡)",
+        "活動期間 2027/01/01 ~ 2027/01/31",
+        "本活動僅限國泰世華信用卡交易,本行簽帳金融卡與商務卡、LINE Pay Money/Line Pay、街口支付、悠遊付等支付工具不適用。momo購物網不包含摩天商城"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_1",
+          "for": [
+            "通路",
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_1",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_1",
+          "for": [
+            "付款方式"
+          ]
+        }
       ],
       "pay": {
         "ok": [
@@ -818,103 +1001,351 @@
         ],
         "rest": "unknown"
       },
-      "pay_text": "分期付款（第三方支付不適用）"
+      "pay_text": "直接刷卡"
     },
     {
-      "id": "promo-a489e5-3",
+      "id": "promo-momo-0127",
       "kind": "promo",
       "plan": "",
       "channels": [
-        "coupang"
+        "momo"
       ],
       "exclude_channels": [],
       "lock_in": false,
-      "needs": [],
+      "needs": [
+        "reg-momo-0127"
+      ],
       "periods": [
         {
-          "start": "2026-12-27",
-          "end": "2026-12-31",
+          "start": "2027-01-19",
+          "end": "2027-01-27",
           "cap": null,
           "ok": true
         }
       ],
-      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城及其他國家/地區平台不適用；行動及第三方支付不適用，不可併用酷澎幣；須分期，CUBE 僅回饋 0.3%，不可併玩數位指定回饋。",
-      "note": "12/27 起限火箭速配商品，單筆分期滿 8,000 元現折 888 元，限量（每日 32 名），不可與其他現折併用；CUBE 權益回饋僅 0.3%。",
-      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
-      "min_spend": 8000,
-      "reward": {
-        "type": "fixed",
-        "value": 888
-      },
-      "grade": "A",
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "本現折活動限Coupang酷澎(台灣)會員於結帳時直接輸入國泰世華信用卡卡號並選擇分期付款(不含簽帳金融卡)",
-        "■2026/12/27至2026/12/31,單筆消費且分期付款前金額滿NT$8,000現折NT$888(活動總限量160名,每日限量32名)。",
-        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
-        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。",
-        "每位Coupang酷澎(台灣)會員各限享乙次;每筆訂單限享乙次現折優惠,各項現折優惠不得併用"
-      ],
-      "pay": {
-        "ok": [
-          "card"
-        ],
-        "no": [
-          "class:nfc",
-          "class:third"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "結帳直接輸入卡號並選分期"
-    },
-    {
-      "id": "promo-a489e5-4",
-      "kind": "promo",
-      "plan": "",
-      "channels": [
-        "coupang"
-      ],
-      "exclude_channels": [],
-      "lock_in": false,
-      "needs": [],
-      "periods": [
-        {
-          "start": "2026-12-27",
-          "end": "2026-12-31",
-          "cap": null,
-          "ok": true
-        }
-      ],
-      "exclusions": "限酷澎（台灣）火箭速配商品，火箭跨境、酷澎商城及其他國家/地區平台不適用；行動及第三方支付不適用，不可併用酷澎幣；須分期，CUBE 僅回饋 0.3%，不可併玩數位指定回饋。",
-      "note": "12/27 起限火箭速配商品，單筆分期滿 30,000 元現折 3,000 元，限量（每日 14 名），不可與其他現折併用；CUBE 權益回饋僅 0.3%。",
-      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202612/Coupang_12",
+      "exclusions": "商務卡、簽帳金融卡、LINE Pay、街口支付、悠遊付等支付工具不適用；momo 摩天商城除外。",
+      "note": "momo 單筆滿 30,000 元贈 2,400 點；同月活動每戶擇優一次；刷 CUBE 一次付清可併玩數位回饋。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_2",
       "min_spend": 30000,
       "reward": {
         "type": "fixed",
-        "value": 3000
+        "value": 2400
       },
       "grade": "A",
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "本現折活動限Coupang酷澎(台灣)會員於結帳時直接輸入國泰世華信用卡卡號並選擇分期付款(不含簽帳金融卡)",
-        "■2026/12/27至2026/12/31,單筆消費且分期付款前金額滿NT$30,000現折NT$3,000(活動總限量70名,每日限量14名)。",
-        "本活動之消費僅限於Coupang酷澎(台灣)之火箭速配商品;火箭跨境、酷澎商城及其他國家/地區之Coupang平台交易均不適用。",
-        "特約商店分期付款消費將不適用CUBE信用卡權益方案之「指定消費」回饋(含提前結清),僅適用一般消費0.3%回饋。",
-        "每位Coupang酷澎(台灣)會員各限享乙次;每筆訂單限享乙次現折優惠,各項現折優惠不得併用"
+        "單筆消費(含一次付清及分期付款)滿 NT$30,000 (含)以上,贈 2,400 點小樹點(信用卡)",
+        "活動期間 2027/01/19 ~ 2027/01/27",
+        "本活動僅限國泰世華信用卡交易,本行簽帳金融卡與商務卡、LINE Pay Money/Line Pay、街口支付、悠遊付等支付工具不適用。momo購物網不包含摩天商城"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_2",
+          "for": [
+            "通路",
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_2",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/momo202701_2",
+          "for": [
+            "付款方式"
+          ]
+        }
       ],
       "pay": {
         "ok": [
           "card"
         ],
         "no": [
-          "class:nfc",
           "class:third"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡"
+    },
+    {
+      "id": "promo-pchome-0131",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "pchome"
+      ],
+      "exclude_channels": [],
+      "lock_in": false,
+      "needs": [
+        "reg-pchome-0131"
+      ],
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-01-31",
+          "cap": null,
+          "ok": true
+        }
+      ],
+      "exclusions": "商務卡、簽帳金融卡、LINE Pay、街口支付、悠遊付等支付工具不適用；海外代購、PChome 旅遊與商店街除外。",
+      "note": "PChome 單筆滿 5,000 元贈 100 點；同月活動每戶擇優一次；刷 CUBE 一次付清可併玩數位回饋。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_1",
+      "min_spend": 5000,
+      "reward": {
+        "type": "fixed",
+        "value": 100
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "單筆消費(含一次付清及分期付款)滿 NT$5,000 (含)以上,贈 100 點小樹點(信用卡)",
+        "活動期間 2027/01/01 ~ 2027/01/31",
+        "本活動僅限國泰世華信用卡交易,本行簽帳金融卡與商務卡、LINE Pay Money/Line Pay、街口支付、悠遊付等支付工具不適用。不包含海外代購、PChome旅遊及PChome商店街"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_1",
+          "for": [
+            "通路",
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_1",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_1",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡"
+    },
+    {
+      "id": "promo-pchome-0128",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "pchome"
+      ],
+      "exclude_channels": [],
+      "lock_in": false,
+      "needs": [
+        "reg-pchome-0128"
+      ],
+      "periods": [
+        {
+          "start": "2027-01-20",
+          "end": "2027-01-28",
+          "cap": null,
+          "ok": true
+        }
+      ],
+      "exclusions": "商務卡、簽帳金融卡、LINE Pay、街口支付、悠遊付等支付工具不適用；海外代購、PChome 旅遊與商店街除外。",
+      "note": "PChome 單筆滿 30,000 元贈 2,400 點；同月活動每戶擇優一次；刷 CUBE 一次付清可併玩數位回饋。",
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_2",
+      "min_spend": 30000,
+      "reward": {
+        "type": "fixed",
+        "value": 2400
+      },
+      "grade": "A",
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "單筆消費(含一次付清及分期付款)滿 NT$30,000 (含)以上,贈 2,400 點小樹點(信用卡)",
+        "活動期間 2027/01/20 ~ 2027/01/28",
+        "本活動僅限國泰世華信用卡交易,本行簽帳金融卡與商務卡、LINE Pay Money/Line Pay、街口支付、悠遊付等支付工具不適用。不包含海外代購、PChome旅遊及PChome商店街"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_2",
+          "for": [
+            "通路",
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_2",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/online-shopping/202701/pchomeonline202701_2",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ],
+      "pay": {
+        "ok": [
+          "card"
+        ],
+        "no": [
+          "class:third"
+        ],
+        "rest": "unknown"
+      },
+      "pay_text": "直接刷卡"
+    },
+    {
+      "id": "promo-open-seven",
+      "kind": "promo",
+      "plan": "",
+      "channels": [
+        "seven"
+      ],
+      "exclude_channels": [],
+      "lock_in": false,
+      "needs": [],
+      "weak_channels": [],
+      "why": [],
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+      "pay": {
+        "ok": [
+          "openwallet"
+        ],
+        "no": [
+          "card"
         ],
         "rest": "no"
       },
-      "pay_text": "結帳直接輸入卡號並選分期"
+      "pay_text": "OPEN 錢包綁定本卡，在門市付款",
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-03-31",
+          "cap": "reward-80-每月（每會員）",
+          "ok": true
+        }
+      ],
+      "exclusions": "菸酒、隨取卡、代收代售、儲值、網購取貨不適用；服務區、醫院、辦公大樓內的部分門市不適用。",
+      "note": "單筆滿 300 元回饋 10% OPENPOINT，免登錄；每月全部限量 16.5 萬點，額滿為止。",
+      "min_spend": 300,
+      "reward": {
+        "type": "rate",
+        "value": 0.1
+      },
+      "grade": "A",
+      "evidence": [
+        "OPEN錢包綁定國泰世華卡,至「7-ELEVEN實體門市」及OPEN錢包指定通路消費,單筆刷卡滿NT$300,享10% OPENPOINT回饋。",
+        "活動期間 2027/01/01 ~ 2027/03/31",
+        "每一uniopen會員,每月回饋上限80 點OPENPOINT。每月限量16.5萬點。"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+          "for": [
+            "通路",
+            "回饋率",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+          "for": [
+            "上限與門檻"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "台塑家-open-seven",
+      "kind": "main",
+      "plan": "台塑家",
+      "channels": [
+        "seven"
+      ],
+      "exclude_channels": [],
+      "lock_in": false,
+      "needs": [],
+      "weak_channels": [],
+      "why": [],
+      "source_url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+      "pay": {
+        "ok": [
+          "openwallet"
+        ],
+        "no": [
+          "card"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "OPEN 錢包綁定本卡，在門市付款",
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-02-28",
+          "cap": "credit_limit_plus-500000-每月",
+          "ok": true
+        },
+        {
+          "start": "2027-03-01",
+          "end": "2027-03-31",
+          "cap": "credit_limit_plus-200000-每月",
+          "ok": true
+        }
+      ],
+      "exclusions": "菸酒、隨取卡、代收代售不適用。",
+      "note": "限實體門市；消費當日須切換為台塑家。",
+      "rates": {
+        "L1": 0.02,
+        "L2": 0.02,
+        "L3": 0.02
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A",
+        "L3": "A"
+      },
+      "evidence": [
+        "於CUBE App 切換「台塑家」權益方案,刷國泰世華CUBE信用卡於「7-ELEVEN實體門市」(含OPEN錢包於店內支付、行動隨時取) 享2%小樹點(信用卡)回饋。",
+        "活動期間 2027/01/01 ~ 2027/03/31"
+      ],
+      "refs": [
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+          "for": [
+            "通路",
+            "回饋率",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/event/overview/credit-card/shopping/202701/OPENPOINT_2027Q1",
+          "for": [
+            "期間"
+          ]
+        }
+      ]
     }
   ],
   "unconfirmed": [
@@ -922,7 +1353,7 @@
     "固定回饋方案是否受每月指定消費金額上限限制，頁面未明確說明，此處暫按受限處理。",
     "固定回饋的一般消費用 LINE Pay、街口等第三方支付是否享 1.2%，頁面未明寫。",
     "固定回饋在 2026 年底前切入後能否換回，須視是否已用掉適用期間內的一次切換權利，跨 2027 年的處理頁面未明寫。",
-    "酷澎 12 月贈點活動登錄自 12/23 16:00 起暫停，預計 2027/1/6 公告調整後的登錄開放時間。",
+    "酷澎 2027 年 1 月的刷卡活動，2027-01-01 在官方活動總覽沒有看到；12 月那檔的登錄預計 1/6 公告開放時間。",
     "酷澎消費若屬跨境交易須收國外交易服務費，是否跨境以結帳頁顯示為準。"
   ]
 }

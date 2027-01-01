@@ -39,7 +39,7 @@ def card(id, name, bank, base, offers, **kw):
 
 CARDS = [
     card("cube", "甲卡", "國泰", 0.01, [offer("a1", ["shop1"], 0.02), offer("a2", ["foreign:store"], 0.03), offer("a3", ["foreign:store"], 0.06, needs=["jp"])],
-         conditions=[{"id": "jp", "text": "在日本消費", "regions": ["JP"], "ref": [{"url": "https://bank.example/jp"}]}]),
+         conditions=[{"id": "jp", "text": "在日本消費", "regions": ["JP"], "ref": [{"url": "https://bank.example/jp"}], "register": "https://bank.example/join"}]),
     card("bt21", "乙卡", "兆豐", 0.005, [offer("b1", ["*"], 0.04, ["applepay"]), offer("b2", ["domestic"], 0.03, ["linepay"])]),
     card("richart", "丙卡", "台新", 0.003, [offer("c1", ["shop1"], 0.015, plan="常用"), offer("c2", ["shop1"], 0.05, plan="別的")], default_plan="常用"),
 ]
@@ -223,6 +223,7 @@ def test_country_is_asked_only_abroad_and_not_remembered(open_page):
     assert rows(m)[0] == ("乙卡", "2.5%")
     m.locator("#result>.card>summary", has_text="4.5%").click()
     assert m.get_by_role("link", name="條件出處").get_attribute("href") == "https://bank.example/jp"
+    assert m.get_by_role("link", name="登錄頁").first.get_attribute("href") == "https://bank.example/join"
     m.get_by_role("button", name="這筆在日本").click()
     assert m.locator("#region").input_value() == "JP" and rows(m)[0] == ("甲卡", "4.5%")
     m.select_option("#region", "other")

@@ -7,6 +7,7 @@
 3. 改完必跑 `python -m pytest -q && node --test tests/calc.test.js`，確認通過才推送。任何測試失敗時網站不會更新。
 4. 不要自行執行 `scripts/collect.py` 或「查證權益」workflow，會花使用者的 API 費用；`fetch.py`、`build.py` 免費。
 5. 模型草稿格式是 `validate.py` 的 `DRAFT`；定稿格式由 `finalize` 產生。`data/defaults/` 與 `ipasstitanium.json` 是手寫的定稿，格式變動時要一起改。
+   登錄網址：條件的 `register`（選填），由官方活動頁的「登錄」連結自動帶入；同頁有好幾個就留空，由人補。先消費後登錄的條件加 `once`，不出現在設定。活動只收一次付清就能拿的，分期門檻的不收。
    出處：條件、上限、等級、手續費存 `ref`（網址＋引文）；權益的 `refs` 與 `evidence` 逐項對應（網址＋證明什麼）。只供對照，不影響評級；2027-01-01 以前存的資料沒有，讀取時要容許缺少。
 6. 最終評級＝存檔評級，再由 `calc.js` 依 `weak_channels`、`periods[].ok`、逾期、付款方式未寫明降級，兩邊都要看。改評級或提示詞不影響已存檔的卡，重新查證才生效。
 7. `calc.js` 由網頁、測試與 `diff.js` 共用，不放畫面邏輯。

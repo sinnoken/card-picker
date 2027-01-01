@@ -249,6 +249,12 @@ def finalize(d, meta, cfg, channels, today):
     # ref：這個事實出自哪一頁的哪句話。只供人工對照，不影響評級與排名
     ref = lambda evs: [{"url": urls[page_of[e]], "quote": quotes[e]} for e in dict.fromkeys(evs)]
     alias = {c["id"]: c["aliases"] for c in channels["channels"]} | channels["wildcards"]
+    signup = {m["n"]: m.get("register") for m in meta}
+
+    def register(c):
+        """需要登錄的條件，附上出處那一頁的登錄網址。"""
+        url = next((signup[page_of[e]] for e in c["ev"] if signup.get(page_of[e])), "") if "登錄" in c["text"] else ""
+        return {"register": url} if url else {}
     level_ok = {l["id"] for l in d["levels"] if l["ev"]}
 
     def grade_rate(r, more=()):
@@ -351,7 +357,7 @@ def finalize(d, meta, cfg, channels, today):
         "schema": 3, "card_id": cfg["id"], "name": cfg["name"], "last_verified": today, "last_changed": today,
         "checked_channels": [c["id"] for c in channels["channels"]],
         "levels": [{**{k: l[k] for k in ("id", "label", "how")}, "ref": ref(l["ev"])} for l in d["levels"]],
-        "conditions": [{"id": c["id"], "text": c["text"], "ref": ref(c["ev"])} for c in d["conditions"]],
+        "conditions": [{"id": c["id"], "text": c["text"], "ref": ref(c["ev"]), **register(c)} for c in d["conditions"]],
         "caps": {k: {x: v[x] for x in ("type", "value", "period", "ref")} for k, v in caps.items()},
         "base": {"rates": {r["level"]: r["rate"] or 0 for r in b["rates"]}, "grades": base_grades, "excludes": b["excludes"],
                  "pay": {"ok": ["card"], "no": b.get("pay_no", []), "rest": "unknown"},
@@ -374,6 +380,7 @@ def validate_card(card, cfg, channels):
     cats = {"cat:" + c["id"] for c in channels["categories"]}
     levels = {l["id"] for l in card["levels"]}
     conds = {c["id"] for c in card["conditions"]}
+    errors += [f"條件 {c['id']}：登錄網址須為 https" for c in card["conditions"] if not c.get("register", "https://").startswith("https://")]
     seen = set()
 
     def source(where, x):
