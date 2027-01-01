@@ -395,14 +395,15 @@
       "pay": {
         "ok": [
           "linepay",
-          "jkopay"
+          "jkopay",
+          "pi"
         ],
         "no": [
           "card"
         ],
         "rest": "no"
       },
-      "pay_text": "以本卡透過 LINE Pay／街口支付付款"
+      "pay_text": "以本卡透過 LINE Pay／街口支付／Pi 拍錢包付款"
     },
     {
       "id": "promo-ba02a1",
