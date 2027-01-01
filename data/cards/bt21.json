@@ -73,7 +73,7 @@
   "conditions": [
     {
       "id": "register-freechoice",
-      "text": "優惠自由選：每月登錄並擇一指定通路（限正卡人登錄，每通路每月限2,500名）",
+      "text": "優惠自由選：每月登錄並擇一指定通路（1/5、2/2、3/2 10:00 開放，限正卡人，每通路每月 2,500 名）",
       "ref": [
         {
           "url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
@@ -94,11 +94,11 @@
     },
     {
       "id": "register-twpay",
-      "text": "台灣Pay掃碼加碼：每月登錄（限8,000名）",
+      "text": "台灣Pay掃碼加碼：每月登錄（每月第一個銀行營業日 11:00 開放，限 8,000 名）",
       "ref": [
         {
-          "url": "https://www.megabank.com.tw/personal/credit-card/event/twponepointfive",
-          "quote": "每月開放登錄名額上限為8,000名"
+          "url": "https://www.megabank.com.tw/personal/credit-card/event/overview/twponepointfive",
+          "quote": "每月限量登錄8,000名,將於每月第一個銀行營業日上午11點開放登錄。"
         },
         {
           "url": "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
