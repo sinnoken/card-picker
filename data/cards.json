@@ -216,7 +216,8 @@
         {
           "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565709749406",
           "type": "benefits",
-          "must": "精選通路"
+          "must": "精選通路",
+          "optional": true
         },
         {
           "url": "https://card.firstbank.com.tw/sites/Satellite?c=CreditCard&cid=1565705350045&d=Touch&pagename=FirstBankCard%2FCreditCard%2Fzh%2FCardActivityDetailView",
