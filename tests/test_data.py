@@ -403,6 +403,25 @@ def test_summary_tells_when_old_data_has_run_out(monkeypatch, tmp_path):
     assert "優先處理" in row("2027-01-01") and "1 筆中 1 筆仍有效" in row("2026-12-23")
 
 
+def test_every_kind_of_change_is_listed_for_review():
+    """警告只報權益變少；上限變大、活動變高、排除不見、多出權益也要看得到。"""
+    old = json.loads((ROOT / "data/cards/bt21.json").read_text("utf-8"))
+    day, copy_ = old["last_verified"], lambda: json.loads(json.dumps(old))
+    assert C.changes(old, copy_(), day) == []
+    caps, promo, rules, more = copy_(), copy_(), copy_(), copy_()
+    for c in caps["caps"].values():
+        c["value"] *= 10
+    for o in promo["offers"]:
+        if o["kind"] == "promo":
+            o["reward"]["value"] *= 5
+    for o in rules["offers"]:
+        o["exclude_channels"] = []
+    more["offers"].append({**more["offers"][0], "id": "x", "channels": ["seven"], "plan": "新方案"})
+    text = lambda new: "\n".join(C.changes(old, new, day))
+    assert "上限 reward 200 → reward 2000" in text(caps) and "回饋 1% → 5%" in text(promo)
+    assert "排除通路 cat:cvs → 無" in text(rules) and "「新方案」seven：新增" in text(more)
+
+
 def test_wildcard_regrouping_is_not_a_loss():
     """* 改寫成國內＋海外（或反過來）不算消失；少一種支付、少掉整個方案仍要警告。"""
     a = final(paid(["linepay", "applepay"], channels=["domestic"]))

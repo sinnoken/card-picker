@@ -212,6 +212,50 @@ def warnings(old, new, today):
     return out
 
 
+def merged(places):
+    """四家超商逐一列名與 cat:cvs 是同一件事，統一寫法再比較。"""
+    s = {x for e in places for x in (CVS if e == "cat:cvs" else [e])}
+    return sorted((s - set(CVS)) | {"cat:cvs"} if s >= set(CVS) else s)
+
+
+def facts(card, rows):
+    """一個通路目前的回饋、上限等事實，供新舊逐項比較。"""
+    pct = lambda v: "未知" if v is None else f"{v * 100:g}%"
+    cap = lambda p: card["caps"].get(p["cap"]) if p["cap"] else None
+    show = {
+        "回饋": lambda o, p: "／".join(pct(v) for v in o["rates"].values()) if "rates" in o else (pct(o["reward"]["value"]) if o["reward"]["type"] == "rate" else f"{o['reward']['value']:g} 元"),
+        "上限": lambda o, p: f"{cap(p)['type']} {cap(p)['value']:g}" if cap(p) else "無",
+        "門檻": lambda o, p: f"{o.get('min_spend') or 0:g}",
+        "條件": lambda o, p: "、".join(sorted(o["needs"])) or "無",
+        "排除通路": lambda o, p: "、".join(merged(o["exclude_channels"])) or "無",
+        "支付": lambda o, p: f"{'、'.join(sorted(o['pay']['ok']))}（其他 {o['pay']['rest']}）",
+        "期間": lambda o, p: f"{p['start']}～{p['end']}",
+    }
+    return {k: "；".join(sorted({f(o, p) for o, p in rows})) for k, f in show.items()}
+
+
+def changes(old, new, today):
+    """新舊逐項對照，不分好壞全部列出，給核對 PR 的 AI 看。相同的改動合成一行。"""
+    if not old or old.get("schema") != 3:
+        return []
+    a, b, out = coverage(old, min(today, old["last_verified"])), coverage(new, today), {}
+    for key in dict.fromkeys([*a, *b]):
+        was, now = a.get(key) or regrouped(a, key), b.get(key) or regrouped(b, key)
+        x, y = facts(old, was) if was else None, facts(new, now) if now else None
+        if x and y:
+            diff = [f"{k} {x[k]} → {y[k]}" for k in x if x[k] != y[k]]
+        else:
+            diff = [("新增" if y else "消失") + "：" + "，".join(f"{k} {v}" for k, v in (y or x).items() if v not in ("無", "0"))]
+        for text in diff:
+            out.setdefault((text, key[1] or ("活動" if key[0] == "promo" else "不需切換")), []).append(key[2])
+    lines = [f"「{plan}」{'、'.join(c)}：{text}" for (text, plan), c in out.items()]
+    for name, f in (("一般回饋", lambda c: c["base"]["rates"]), ("一般不回饋通路", lambda c: merged(c["base"]["excludes"])), ("一般不回饋支付", lambda c: sorted(c["base"]["pay"]["no"])),
+                    ("一般最低消費", lambda c: c["base"]["min_spend"]), ("一般條款到期日", lambda c: c["base"]["valid_until"]), ("海外手續費", lambda c: c["foreign_fee"]["rate"])):
+        if f(old) != f(new):
+            lines.append(f"{name}：{f(old)} → {f(new)}")
+    return lines
+
+
 def page_changes(meta, before):
     """讀得到、但內容比上次少很多，或被導到別的網址：可能只剩導覽列或分頁沒載入。"""
     out = []
@@ -293,6 +337,8 @@ def run_card(client, cfg, channels, today):
     lines += [f"- 待確認：{o['plan'] or '權益'}（{'、'.join(o['channels'])}）：{'；'.join(o['why'] + (['通路無引文：' + '、'.join(o['weak_channels'])] if o['weak_channels'] else []))}"
               for o in new["offers"] if o["why"] or o["weak_channels"]]
     lines += clues(cfg, meta, old, finished(gone(old, new, today), new, meta))
+    if diff := changes(old, new, today):
+        lines += ["", f"<details><summary>全部改動（{len(diff)} 項，給 AI 核對）</summary>", "", *(f"- {x}" for x in diff), "", "</details>"]
     lines += ["", "<details><summary>複查修正與未能確認</summary>", ""]
     lines += [f"- 複查：{i['problem']}" for i in issues] + [f"- 未能確認：{x}" for x in new["unconfirmed"]]
     lines += ["", "用量：" + "、".join(f"{k} {v:,}" for k, v in usage.items()), "", "</details>"]
