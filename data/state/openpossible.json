@@ -1,6 +1,5 @@
 {
  "links": [
-  "https://cardpromote.taipeifubon.com.tw/promotion/Detail?sn=C000279",
   "https://cardpromote.taipeifubon.com.tw/promotion/Type?category=A",
   "https://www.fubon.com/banking/ESG/FinancialGiveback.html",
   "https://www.fubon.com/banking/document/news/TW/icash卡公告內容.pdf",
@@ -12,5 +11,17 @@
   "https://www.fubon.com/banking/personal/fund_trust/Straight_bond_news/Straight_bond_event.htm",
   "https://www.fubon.com/banking/personal/fund_trust/structured_product_news/structured_product_SN_event.htm",
   "https://www.fubon.com/banking/public_info/index.htm?default=本行計息標準"
- ]
+ ],
+ "pages": {
+  "https://www.fubon.com/banking/Personal/credit_card/all_card/OpenPossible/OpenPossible.htm": {
+   "chars": 19317,
+   "sha": "d6893a22b8d4cfa4",
+   "title": "信用卡-台灣大哥大Open Possible聯名卡－台北富邦銀行"
+  },
+  "https://www.fubon.com/banking/document/personal/credit_card/TW/card_rights_02.pdf": {
+   "chars": 22274,
+   "sha": "daa592259cc20f7b",
+   "title": "PDF"
+  }
+ }
 }
