@@ -353,6 +353,11 @@ def test_wall_page_is_named_and_not_asked_again(monkeypatch, tmp_path):
     assert len(asked) == 1 and "不要繞過" in text and "可能的新網址" not in text
 
 
+def test_links_opened_by_script_are_found():
+    html = '<a href="#" openurl="/sites/card/zh_TW/2">2027精選通路加碼3%</a><a href="#">回頂端</a>'
+    assert F.to_text(html, "https://www.bank.example/sites/card/zh_TW/1")[2] == {"https://www.bank.example/sites/card/zh_TW/2": "2027精選通路加碼3%"}
+
+
 def test_long_page_mentioning_verification_is_normal(monkeypatch):
     fake_get(monkeypatch, "網路刷卡安全驗證說明 不回饋 " + "內容" * 2000)
     assert F.fetch_page({"url": "https://www.bank.example/card/a", "must": "不回饋"}, ["bank.example"])[0]["ok"]

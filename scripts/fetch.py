@@ -107,8 +107,11 @@ def to_text(html, url):
     links = {}
     for a in soup.find_all("a", href=True):
         label = " ".join(a.get_text(" ", strip=True).split())[:60]
-        if label and not a["href"].strip().lower().startswith(("javascript:", "mailto:", "tel:", "#")):
-            links[urljoin(url, a["href"]).split("#")[0]] = label
+        href = a["href"].strip()
+        if href == "#" and a.get("openurl"):  # 一銀把活動網址放在 openurl，由程式開新視窗
+            href = a["openurl"].strip()
+        if label and not href.lower().startswith(("javascript:", "mailto:", "tel:", "#")):
+            links[urljoin(url, href).split("#")[0]] = label
     for table in reversed(soup.find_all("table")):
         rows = ["｜".join(dict.fromkeys(r)) if len(set(r)) == 1 else "｜".join(r) for r in table_rows(table)]
         table.replace_with("\n" + "\n".join(rows) + "\n")

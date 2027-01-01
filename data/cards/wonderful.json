@@ -3,7 +3,7 @@
   "card_id": "wonderful",
   "name": "第一銀行 Wonderful 星璨卡",
   "last_verified": "2026-12-23",
-  "last_changed": "2026-12-23",
+  "last_changed": "2027-01-01",
   "checked_channels": [
     "seven",
     "family",
@@ -167,15 +167,15 @@
       ],
       "periods": [
         {
-          "start": "2026-07-01",
-          "end": "2026-12-31",
+          "start": "2027-01-01",
+          "end": "2027-06-30",
           "cap": "reward-300-每月（每戶）",
           "ok": true
         }
       ],
-      "exclusions": "行動支付、國外網站、儲值、預借現金及英國、歐盟多國等部分歐洲實體商店不適用。",
-      "note": "國內指定百貨公司購物也適用同一加碼（排除分期、第三方支付、美食街餐飲等）；加碼需申請電子帳單或帳戶扣繳並登錄。",
-      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565709749406",
+      "exclusions": "網路交易、條碼支付、第三方支付、儲值、預借現金，以及英國、歐盟多國、冰島、挪威等部分歐洲國家的實體商店不適用。",
+      "note": "要先登錄才算，不回溯；須申請電子帳單或帳戶扣繳。國內指定百貨（購物及餐飲）也適用同一加碼，排除分期、第三方支付、精品與 3C 等店中櫃。",
+      "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565714441715",
       "rates": {
         "L1": 0.005,
         "L2": 0.035
@@ -187,24 +187,53 @@
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "精選通路包含\n全台百貨公司購物\n或\n海外實體店家消費(限當地幣別)",
-        "一般消費 0.5%現金回饋\n回饋無上限",
-        "完成申請電子帳單或帳戶扣繳信用卡款,星璨卡於精選通路刷卡一般消費且\n登錄\n活動最高享3.5%現金回饋(含原卡片權益0.5%)。加碼3%,每戶每月回饋上限300元。",
-        "活動期間\n2026.7.1~2026.12.31"
+        "精選通路包含全台百貨公司(購物及餐飲)或海外實體商店消費(限當地幣別)。",
+        "完成申請電子帳單或帳戶扣繳信用卡款,星璨卡於精選通路刷卡一般消費且登錄活動最高享3.5%現金回饋(含原卡片權益0.5%)。加碼3%,每戶每月回饋上限300元。活動登錄名額限量2萬名。",
+        "活動期間 2027.1.1~2027.6.30",
+        "須為面對面交易(包括以實體卡、Apple Pay、Google Pay、Samsung Pay於實體商店支付)。"
       ],
       "pay": {
         "ok": [
-          "card"
+          "card",
+          "applepay",
+          "googlepay",
+          "samsungpay"
         ],
         "no": [
-          "class:nfc",
           "class:third",
           "class:qr",
           "class:app"
         ],
         "rest": "no"
       },
-      "pay_text": "實體信用卡刷卡（當地幣別）"
+      "pay_text": "實體卡，或 Apple Pay／Google Pay／Samsung Pay 於店面感應（當地幣別）",
+      "refs": [
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565714441715",
+          "for": [
+            "通路"
+          ]
+        },
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565714441715",
+          "for": [
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565714441715",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565714441715",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ]
     },
     {
       "id": "main-4416e7",
