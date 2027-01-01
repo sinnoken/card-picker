@@ -2,13 +2,32 @@
  "links": [
   "https://www.megabank.com.tw/about/announcement/info/public?category=PersonalTrust",
   "https://www.megabank.com.tw/personal/credit-card/card/cash-rebate",
-  "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard",
   "https://www.megabank.com.tw/personal/credit-card/card/rewards-points",
-  "https://www.megabank.com.tw/personal/credit-card/event/overview/travelmix",
-  "https://www.megabank.com.tw/personal/credit-card/event/overview/twphce",
   "https://www.megabank.com.tw/personal/credit-card/rights/general-consumption",
   "https://www.megabank.com.tw/personal/credit-card/rights/guide-book",
   "https://www.megabank.com.tw/personal/credit-card/rights/overview",
   "https://www.megabank.com.tw/personal/credit-card/service/announcement"
- ]
+ ],
+ "pages": {
+  "https://www.megabank.com.tw/personal/credit-card/card/overview/bt21creditcard": {
+   "chars": 8209,
+   "sha": "f6da2a2660259fce",
+   "title": "宇宙明星BT21信用卡"
+  },
+  "https://www.megabank.com.tw/personal/credit-card/event/overview/115q4ftc": {
+   "chars": 6270,
+   "sha": "5ce7782122e7b9a4",
+   "title": "優惠自由選加碼１％"
+  },
+  "https://www.megabank.com.tw/personal/credit-card/event/twponepointfive": {
+   "chars": 6262,
+   "sha": "ea597f3f1d8d5aea",
+   "title": "台灣Pay綁兆豐卡 掃碼購物享1.5%"
+  },
+  "https://www.megabank.com.tw/personal/credit-card/rights/general-consumption": {
+   "chars": 2960,
+   "sha": "8868d09656f12fb4",
+   "title": "一般消費定義"
+  }
+ }
 }

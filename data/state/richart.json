@@ -1,20 +1,16 @@
 {
  "links": [
-  "https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260708095300794/index.html",
   "https://mkp.taishinbank.com.tw/s/2025/TSRoseApolloCard2503/index.html",
   "https://tsbk.tw/5m9hwt/",
-  "https://tsbk.tw/9as7qa/",
-  "https://tsbk.tw/9tvrb8/",
+  "https://tsbk.tw/a3dlt3/",
   "https://www.dgpa.gov.tw/information?uid=41&pid=12572",
   "https://www.dgpa.gov.tw/information?uid=41&pid=12573",
   "https://www.taishinbank.com.tw/TSB/export/sites/TSB/files/creditcard/Richart_2026Q4.pdf",
   "https://www.taishinbank.com.tw/TSB/personal/credit/important-notice/TSBankImportantNotice-000314/",
   "https://www.taishinbank.com.tw/TSB/personal/credit/important-notice/TSBankImportantNotice-000387/",
   "https://www.taishinbank.com.tw/TSB/personal/credit/important-notice/TSBankImportantNotice-000566/",
-  "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
   "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/36a217bc-825c-11f0-b432-0050568c09e3",
   "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/7a258914-bc7d-11f1-b50f-0050568c09e3",
-  "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
   "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/",
   "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/insurance/right0201/",
   "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/insurance/right0202/",
@@ -22,5 +18,42 @@
   "https://www.taishinbank.com.tw/TSB/personal/investment/fund/found-news/",
   "https://www.taishinbank.com.tw/TSB/personal/investment/trust-planning/charitable-trust/",
   "https://www.taishinbank.com.tw/TSB/personal/investment/trust-planning/trust-of-money/"
- ]
+ ],
+ "pages": {
+  "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/": {
+   "chars": 35398,
+   "sha": "7412d1281acb148f",
+   "title": "台新Richart卡 - 台新銀行"
+  },
+  "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/": {
+   "chars": 4731,
+   "sha": "bac7b4b2f4fa3984",
+   "title": "權益不回饋項目 - 台新銀行"
+  },
+  "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3": {
+   "chars": 17089,
+   "sha": "0e9b91530b724eb6",
+   "title": "台新Richart卡 7+1大刷最高10% / Chill刷2.0 新上市！ - 台新銀行"
+  },
+  "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ea39016a-2cd0-11f1-b50f-0050568c09e3": {
+   "chars": 3838,
+   "sha": "685d5fc9fbb8151b",
+   "title": "【海外刷卡全攻略】出國旅遊前必做的6項信用卡設定 - 台新銀行"
+  },
+  "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3": {
+   "chars": 5525,
+   "sha": "2392757027b2f62b",
+   "title": "Richart卡領券加碼最高8% - 台新銀行"
+  },
+  "https://www.taishinbank.com.tw/TSB/about-taishin/taishin-article/TSBankGridPage-000422/": {
+   "chars": 6757,
+   "sha": "953ac11fbb5c793f",
+   "title": "台新Point怎麼用？台新點數折抵、兌換方式與使用攻略一次看懂 - 台新銀行"
+  },
+  "https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260708095300794/index.html": {
+   "chars": 26321,
+   "sha": "93e8b8fa8f3ce93c",
+   "title": "台新Richart卡"
+  }
+ }
 }

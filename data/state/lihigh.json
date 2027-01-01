@@ -15,5 +15,17 @@
   "https://www.tcb-bank.com.tw/personal-banking/investment/gold/fee",
   "https://www.tcb-bank.com.tw/personal-banking/wealth/family-wealth/currency",
   "https://www.tcb-bank.com.tw/personal-banking/wealth/family-wealth/intro"
- ]
+ ],
+ "pages": {
+  "https://www.tcb-bank.com.tw/personal-banking/credit-card/intro/overview/ipass-intro": {
+   "chars": 3986,
+   "sha": "04a80b8333fb4eff",
+   "title": "合庫利high卡 | 合作金庫商業銀行官方網站"
+  },
+  "https://www.tcb-bank.com.tw/personal-banking/credit-card/interests/cashback": {
+   "chars": 3797,
+   "sha": "450a1758be9e7cbf",
+   "title": "現金回饋 | 合作金庫商業銀行官方網站"
+  }
+ }
 }

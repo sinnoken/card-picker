@@ -2,8 +2,8 @@
   "schema": 3,
   "card_id": "richart",
   "name": "台新 Richart 卡",
-  "last_verified": "2026-12-23",
-  "last_changed": "2026-12-23",
+  "last_verified": "2027-01-01",
+  "last_changed": "2027-01-01",
   "checked_channels": [
     "seven",
     "family",
@@ -39,43 +39,84 @@
     {
       "id": "L1",
       "label": "LEVEL 1",
-      "how": "核卡消費即享（未設定台新帳戶扣繳卡款）"
+      "how": "核卡消費即享",
+      "ref": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "quote": "LEVEL 1 「切換刷平台方案」卡友 核卡消費即享|LEVEL 2 有設定台新帳戶扣繳 台新信用卡帳款 次期帳單結帳後消費享"
+        }
+      ]
     },
     {
       "id": "L2",
       "label": "LEVEL 2",
-      "how": "以台新帳戶自動扣繳台新信用卡帳款，次期帳單結帳後適用"
+      "how": "設定台新帳戶自動扣繳台新信用卡帳款，次期帳單結帳後生效",
+      "ref": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "quote": "LEVEL 1 「切換刷平台方案」卡友 核卡消費即享|LEVEL 2 有設定台新帳戶扣繳 台新信用卡帳款 次期帳單結帳後消費享"
+        }
+      ]
     }
   ],
   "conditions": [
     {
       "id": "holiday",
-      "text": "消費日為行政院人事行政總處公告的國定例假日（不含天災假）"
+      "text": "消費日為行政院人事行政總處公告的國定例假日（不含天災假）",
+      "ref": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "quote": "國內節假日的定義,依行政院人事行政總處公告之國定例假日為準(不含天災假)。"
+        }
+      ]
     },
     {
       "id": "japan-korea",
-      "text": "在日本或韓國支援台新Pay+的店家消費"
+      "text": "在日本或韓國支援台新Pay+的店家消費",
+      "ref": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "quote": "台新Pay+| 日韓交易再享免1.5%國外交易手續費"
+        }
+      ]
     },
     {
       "id": "linepay-coupon",
-      "text": "須在 Richart Life APP 限量領取 LINE Pay 券、設定台新帳戶扣繳卡款，並綁定台新銀行 LINE 官方帳號個人化服務"
+      "text": "須在 Richart Life APP 限量領取 LINE Pay 券、設定台新帳戶扣繳卡款，並綁定台新銀行 LINE 官方帳號個人化服務",
+      "ref": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+          "quote": "LINE Pay券需完成台新銀行LINE官方帳號個人化服務綁定,且於回饋當下未取消/封鎖,始符合加碼回饋資格"
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+          "quote": "※本活動須完成領券及帳戶扣繳卡款設定:"
+        }
+      ]
     }
   ],
   "caps": {
     "credit_limit_plus-300000-每期帳單": {
       "type": "credit_limit_plus",
       "value": 300000,
-      "period": "每期帳單"
+      "period": "每期帳單",
+      "ref": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "quote": "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+        }
+      ]
     },
-    "reward-300-每月（每戶）": {
+    "reward-300-每月": {
       "type": "reward",
       "value": 300,
-      "period": "每月（每戶）"
-    },
-    "default-reward-500-每月": {
-      "type": "reward",
-      "value": 500,
-      "period": "每月"
+      "period": "每月",
+      "ref": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+          "quote": "活動期間:2027/1/1 ~ 3/31 LINE Pay 綁定台新Richart卡消費,不限金額享 0.7 %台新Point(信用卡)加碼回饋,每戶每月上限300點"
+        }
+      ]
     }
   },
   "base": {
@@ -98,34 +139,43 @@
       "googleone",
       "gemini"
     ],
-    "min_spend": 0,
-    "valid_until": "2027-12-31",
-    "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
-    "evidence": [
-      "(1) 一般消費享0.3% 台新Point(信用卡),回饋無上限。",
-      "指定量販店、超商消費|大全聯 、全聯福利中心及便利商店(7-11/全家/萊爾富/OK超商等) 消費",
-      "媒體服務|YouTube、Spotify、TikTok 抖音、Apple媒體服務",
-      "Google產品或服務(即消費明細含「Google」者,例如:Google Play、Google Drive..等)"
-    ],
     "pay": {
       "ok": [
         "card"
       ],
       "no": [],
       "rest": "unknown"
-    }
+    },
+    "min_spend": 0,
+    "valid_until": "2027-12-31",
+    "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+    "evidence": [
+      "一般消費享 0.3% 台新Piont(信用卡)回饋無上限",
+      "指定量販店、超商消費|大全聯 、全聯福利中心及便利商店(7-11/全家/萊爾富/OK超商等) 消費,包含線上購物和各種支付方式。",
+      "媒體服務|YouTube、Spotify、TikTok 抖音、Apple媒體服務(即消費明細含「APPLE.COM/BILL或APPLE COM BILL」者,例如:iTunes、iCloud、App Store..等)、Google產品或服務(即消費明細含「Google」者,例如:Google Play、Google Drive..等)。"
+    ]
   },
   "foreign_fee": {
     "rate": 0.015,
     "grade": "A",
-    "note": "國外交易手續費 1.5%，海外交易選擇以新臺幣結帳（DCC）仍會收取；台新Pay+ 日韓交易免收。",
-    "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ea39016a-2cd0-11f1-b50f-0050568c09e3"
+    "note": "國外交易手續費1.5%，海外以新臺幣結帳（DCC）也會收；日韓以台新Pay+付款免收。",
+    "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ea39016a-2cd0-11f1-b50f-0050568c09e3",
+    "ref": [
+      {
+        "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ea39016a-2cd0-11f1-b50f-0050568c09e3",
+        "quote": "仍會收取海外交易手續費\n1.5\n%"
+      },
+      {
+        "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+        "quote": "台新Pay+| 日韓交易再享免1.5%國外交易手續費"
+      }
+    ]
   },
   "points": {
-    "name": "台新Point（信用卡）",
+    "name": "台新Point(信用卡)",
     "grade": "A",
-    "note": "可折抵消費或兌換，效期兩年，不可折現。",
-    "source_url": "https://www.taishinbank.com.tw/TSB/about-taishin/taishin-article/TSBankGridPage-000422/"
+    "note": "可折抵信用卡消費或台新Pay消費，效期兩年。",
+    "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/"
   },
   "offers": [
     {
@@ -137,15 +187,29 @@
         "disney"
       ],
       "exclude_channels": [],
+      "pay": {
+        "ok": [
+          "card",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "linepay"
+        ],
+        "no": [
+          "pluspay",
+          "jkopay",
+          "taiwanpay",
+          "famipay",
+          "pxpayplus",
+          "openwallet"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "刷實體卡或輸入卡號，或用台新Pay、Apple Pay、Google 錢包、Samsung Pay、LINE Pay。",
       "lock_in": false,
       "needs": [],
       "periods": [
-        {
-          "start": "2026-07-08",
-          "end": "2026-12-31",
-          "cap": "credit_limit_plus-300000-每期帳單",
-          "ok": true
-        },
         {
           "start": "2027-01-01",
           "end": "2027-03-31",
@@ -153,9 +217,9 @@
           "ok": true
         }
       ],
-      "exclusions": "透過其他百貨、外送平台、網購平台、商場或飯店產生的消費不加碼。",
-      "note": "付款當日須切換為 Chill刷。",
-      "source_url": "https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260708095300794/index.html",
+      "exclusions": "透過百貨、外送平台、momo 等網購平台、商場或飯店產生的消費不加碼。",
+      "note": "消費當日須切換為 Chill刷。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "rates": {
         "L1": 0.013,
         "L2": 0.05
@@ -167,30 +231,45 @@
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "【熬夜追更】\n5\n%\n巴哈姆特 / BOOK WALKER / Animate / 樂天KOBO / Readmoo讀墨 / Netflix /\nDisney+ / 愛爾達",
-        "熬夜追更 | 最高 5 % 巴哈姆特 BOOK WALKER Animate 樂天KOBO Readmoo讀墨 Netflix Disney+",
+        "熬夜追更 | 最高 5 % 巴哈姆特 BOOK WALKER Animate 樂天KOBO Readmoo讀墨 Netflix Disney+ 愛爾達",
         "Chill刷|1.3 %|3.3 % - 10 %",
-        "2026/7/8 - 2026/12/31 快樂上市",
-        "活動期間:2027/1/1 -2027/3/31,可到 Richart Life App 切換",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+        "*活動期間:2027/1/1 -2027/3/31,可到 Richart Life App 切換",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限",
+        "限使用實體信用卡(含線上輸入卡號)、台新Pay、Apple Pay、Google 錢包或Samsung Pay綁定消費;LINE Pay綁定消費限Chill刷、Pay著刷及假日刷;全盈+Pay綁定消費限Pay著刷及假日刷,享加碼回饋資格。除前述交易方式外,其他型態支付工具,如街口支付、台灣pay、My FamiPay、全支付、OPEN錢包、中油Pay等不適用本加碼方案。"
       ],
-      "pay": {
-        "ok": [
-          "card",
-          "linepay",
-          "taishinpay",
-          "applepay",
-          "googlepay",
-          "samsungpay"
-        ],
-        "no": [
-          "jkopay",
-          "pxpayplus",
-          "pluspay"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "實體卡／線上刷卡、LINE Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ]
     },
     {
       "id": "Chill刷-103365",
@@ -201,15 +280,29 @@
         "coupang"
       ],
       "exclude_channels": [],
+      "pay": {
+        "ok": [
+          "card",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay",
+          "linepay"
+        ],
+        "no": [
+          "pluspay",
+          "jkopay",
+          "taiwanpay",
+          "famipay",
+          "pxpayplus",
+          "openwallet"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "刷實體卡或輸入卡號，或用台新Pay、Apple Pay、Google 錢包、Samsung Pay、LINE Pay。",
       "lock_in": false,
       "needs": [],
       "periods": [
-        {
-          "start": "2026-07-08",
-          "end": "2026-12-31",
-          "cap": "credit_limit_plus-300000-每期帳單",
-          "ok": true
-        },
         {
           "start": "2027-01-01",
           "end": "2027-03-31",
@@ -217,9 +310,9 @@
           "ok": true
         }
       ],
-      "exclusions": "街口、全支付、全盈+Pay 等支付工具不適用。",
-      "note": "付款當日須切換為 Chill刷。",
-      "source_url": "https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260708095300794/index.html",
+      "exclusions": "分期0利率交易不回饋。",
+      "note": "消費當日須切換為 Chill刷。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "rates": {
         "L1": 0.013,
         "L2": 0.033
@@ -231,189 +324,48 @@
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "【數位外掛】\n3.3\n%\nApple 直營(含官網) / Studio A(含Straight A) / DJI / Insta360 / GoPro / 蝦皮 / 淘寶 / 酷澎 / Uber Eats",
         "數位外掛 | 最高 3.3 % DJI Insta360 蝦皮 酷澎 Uber Eats",
         "Chill刷|1.3 %|3.3 % - 10 %",
-        "2026/7/8 - 2026/12/31 快樂上市",
-        "活動期間:2027/1/1 -2027/3/31,可到 Richart Life App 切換",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+        "*活動期間:2027/1/1 -2027/3/31,可到 Richart Life App 切換",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限",
+        "限使用實體信用卡(含線上輸入卡號)、台新Pay、Apple Pay、Google 錢包或Samsung Pay綁定消費;LINE Pay綁定消費限Chill刷、Pay著刷及假日刷;全盈+Pay綁定消費限Pay著刷及假日刷,享加碼回饋資格。除前述交易方式外,其他型態支付工具,如街口支付、台灣pay、My FamiPay、全支付、OPEN錢包、中油Pay等不適用本加碼方案。"
       ],
-      "pay": {
-        "ok": [
-          "card",
-          "linepay",
-          "taishinpay",
-          "applepay",
-          "googlepay",
-          "samsungpay"
-        ],
-        "no": [
-          "jkopay",
-          "pxpayplus",
-          "pluspay"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "實體卡／線上刷卡、LINE Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
-    },
-    {
-      "id": "Pay著刷-87d423",
-      "kind": "main",
-      "plan": "Pay著刷",
-      "channels": [
-        "seven",
-        "family"
-      ],
-      "exclude_channels": [],
-      "lock_in": false,
-      "needs": [],
-      "periods": [
+      "refs": [
         {
-          "start": "2026-07-01",
-          "end": "2027-12-31",
-          "cap": "credit_limit_plus-300000-每期帳單",
-          "ok": true
-        }
-      ],
-      "exclusions": "代收代售（水電瓦斯、稅費等）、禮物卡、儲值不回饋；實體卡、LINE Pay 在超商無回饋。",
-      "note": "超商單筆限額 3,000 元；台新Pay 限正卡人透過 Richart Life APP 使用。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
-      "max_spend": 3000,
-      "rates": {
-        "L1": 0.013,
-        "L2": 0.038
-      },
-      "grades": {
-        "L1": "A",
-        "L2": "A"
-      },
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "Pay著刷|3.8%|台新Pay 及 台新Pay+ 綁定支付 享 3.8% * 台新Pay|全家、7-11、新光三越",
-        "Pay著刷|1.3 %|3.8% 或 2.3%",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
-        "超商使用台新Pay綁定支付,單筆限額最高 NT3,000元。",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ],
-      "pay": {
-        "ok": [
-          "taishinpay"
-        ],
-        "no": [
-          "card",
-          "linepay",
-          "openwallet",
-          "pluspay",
-          "famipay"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "台新Pay"
-    },
-    {
-      "id": "Pay著刷-61e226",
-      "kind": "main",
-      "plan": "Pay著刷",
-      "channels": [
-        "domestic"
-      ],
-      "exclude_channels": [],
-      "lock_in": false,
-      "needs": [],
-      "periods": [
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "回饋率"
+          ]
+        },
         {
-          "start": "2026-07-01",
-          "end": "2027-12-31",
-          "cap": "credit_limit_plus-300000-每期帳單",
-          "ok": true
-        }
-      ],
-      "exclusions": "用其他台灣Pay App 綁卡付款不適用；大全聯、全聯不回饋。",
-      "note": "須用台新Pay 付款，帳單摘要含【T-】才符合。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
-      "rates": {
-        "L1": 0.013,
-        "L2": 0.038
-      },
-      "grades": {
-        "L1": "A",
-        "L2": "A"
-      },
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "台新Pay 及 台新Pay+ 綁定支付 享 3.8% * 台新Pay|全家、7-11、新光三越、Richart Mart、康是美、IKEA、NET 等,詳見 台新Pay官網 * 台新Pay(TWQR、台灣Pay)|神腦、燦坤、全國電子、麥當勞、美廉社、大樹藥局等",
-        "Pay著刷|1.3 %|3.8% 或 2.3%",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ],
-      "pay": {
-        "ok": [
-          "taiwanpay",
-          "taishinpay"
-        ],
-        "no": [
-          "card"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "台新Pay（切換 TWQR／台灣Pay）"
-    },
-    {
-      "id": "Pay著刷-22df6f",
-      "kind": "main",
-      "plan": "Pay著刷",
-      "channels": [
-        "foreign:store"
-      ],
-      "exclude_channels": [],
-      "lock_in": false,
-      "needs": [
-        "japan-korea"
-      ],
-      "periods": [
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
         {
-          "start": "2026-07-01",
-          "end": "2027-12-31",
-          "cap": "credit_limit_plus-300000-每期帳單",
-          "ok": true
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "付款方式"
+          ]
         }
-      ],
-      "exclusions": "須先透過 Richart Life 註冊台新Pay+；帳單摘要含【台新電子支付】才符合。",
-      "note": "限日韓台新Pay+ 合作店家，免 1.5% 國外交易手續費。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
-      "rates": {
-        "L1": 0.013,
-        "L2": 0.038
-      },
-      "grades": {
-        "L1": "A",
-        "L2": "A"
-      },
-      "weak_channels": [],
-      "why": [],
-      "evidence": [
-        "* 台新Pay+| 日韓交易再享免1.5%國外交易手續費,含日本LAWSON、BicCamera;韓國GS25、DAISO等",
-        "Pay著刷|1.3 %|3.8% 或 2.3%",
-        "台新Pay 及 台新Pay+ 綁定支付 享 3.8% * 台新Pay|全家、7-11、新光三越、Richart Mart、康是美、IKEA、NET 等,詳見 台新Pay官網 * 台新Pay(TWQR、台灣Pay)|神腦、燦坤、全國電子、麥當勞、美廉社、大樹藥局等",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
-      ],
-      "pay": {
-        "ok": [
-          "taishinpayplus"
-        ],
-        "no": [
-          "card"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "台新Pay+",
-      "fee": 0
+      ]
     },
     {
-      "id": "Pay著刷-06f1b7",
+      "id": "Pay著刷-a430f4",
       "kind": "main",
       "plan": "Pay著刷",
       "channels": [
@@ -430,6 +382,17 @@
         "googleone",
         "gemini"
       ],
+      "pay": {
+        "ok": [
+          "taishinpay",
+          "taiwanpay"
+        ],
+        "no": [
+          "linepay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "用 Richart Life APP 內的台新Pay 付款，包含在台新Pay 內切換 TWQR（台灣Pay）掃碼。",
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -440,12 +403,101 @@
           "ok": true
         }
       ],
-      "exclusions": "限臺灣、新臺幣交易；四大超商、繳稅費、媒體與 Google 服務等不回饋。",
-      "note": "付款當日須切換為 Pay著刷。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "exclusions": "大全聯、全聯（含線上購物）不回饋；LINE Pay 不適用 3.8%。",
+      "note": "消費當日須切換為 Pay著刷；限台新Pay合作場域，正卡人才能註冊。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "rates": {
         "L1": 0.013,
-        "L2": 0.023
+        "L2": 0.038
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [
+        "domestic"
+      ],
+      "why": [],
+      "evidence": [
+        "Pay著刷|3.8%|台新Pay 及 台新Pay+ 綁定支付 享 3.8%",
+        "Pay著刷|1.3 %|3.8% 或 2.3%",
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限",
+        "-切換選擇【TWQR】(台灣Pay),並於帳單摘要顯示消費明細包含【T-】,方符合回饋資格"
+      ],
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "回饋率",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Pay著刷-49780c",
+      "kind": "main",
+      "plan": "Pay著刷",
+      "channels": [
+        "seven",
+        "family"
+      ],
+      "exclude_channels": [],
+      "pay": {
+        "ok": [
+          "taishinpay"
+        ],
+        "no": [
+          "card",
+          "linepay",
+          "pluspay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "限用台新Pay付款，刷卡、LINE Pay、全盈+Pay 都沒有回饋。",
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2027-12-31",
+          "cap": "credit_limit_plus-300000-每期帳單",
+          "ok": true
+        }
+      ],
+      "exclusions": "超商代收代售、禮物卡、儲值交易不回饋。",
+      "note": "消費當日須切換為 Pay著刷；單筆限額 3,000 元。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "max_spend": 3000,
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.038
       },
       "grades": {
         "L1": "A",
@@ -454,10 +506,162 @@
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "Pay著刷|2.3%|LINE Pay 及 全盈+Pay 綁定支付 享2.3%",
+        "* 台新Pay|全家、7-11、新光三越、Richart Mart、康是美、IKEA、NET 等",
         "Pay著刷|1.3 %|3.8% 或 2.3%",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "Pay著刷|3.8%|台新Pay 及 台新Pay+ 綁定支付 享 3.8%",
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "超商使用台新Pay綁定支付,單筆限額最高 NT3,000元。",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限",
+        "指定量販店、超商消費|大全聯 、全聯福利中心及便利商店(7-11/全家/萊爾富/OK超商等) 消費,包含線上購物和各種支付方式。"
+      ],
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Pay著刷-81c82a",
+      "kind": "main",
+      "plan": "Pay著刷",
+      "channels": [
+        "foreign:store"
+      ],
+      "exclude_channels": [],
+      "pay": {
+        "ok": [
+          "taishinpayplus"
+        ],
+        "no": [],
+        "rest": "no"
+      },
+      "pay_text": "在日韓支援的店家用台新Pay+付款。",
+      "lock_in": false,
+      "needs": [
+        "japan-korea"
+      ],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2027-12-31",
+          "cap": "credit_limit_plus-300000-每期帳單",
+          "ok": true
+        }
+      ],
+      "exclusions": "分期0利率交易不回饋。",
+      "note": "消費當日須切換為 Pay著刷；日韓交易免國外交易手續費。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "fee": 0,
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.038
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "台新Pay+| 日韓交易再享免1.5%國外交易手續費",
+        "Pay著刷|1.3 %|3.8% 或 2.3%",
+        "Pay著刷|3.8%|台新Pay 及 台新Pay+ 綁定支付 享 3.8%",
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+      ],
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "付款方式",
+            "手續費"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Pay著刷-fd5b48",
+      "kind": "main",
+      "plan": "Pay著刷",
+      "channels": [
+        "domestic"
+      ],
+      "exclude_channels": [
+        "seven",
+        "family",
+        "hilife",
+        "okmart",
+        "youtube",
+        "spotify",
+        "apple",
+        "googleone",
+        "gemini"
       ],
       "pay": {
         "ok": [
@@ -469,17 +673,7 @@
         ],
         "rest": "no"
       },
-      "pay_text": "LINE Pay 或全盈+Pay 綁定付款"
-    },
-    {
-      "id": "天天刷-3dfe39",
-      "kind": "main",
-      "plan": "天天刷",
-      "channels": [
-        "seven",
-        "family"
-      ],
-      "exclude_channels": [],
+      "pay_text": "用 LINE Pay 或全盈+Pay 綁定本卡付款。",
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -490,9 +684,95 @@
           "ok": true
         }
       ],
-      "exclusions": "代收代售、禮物卡、儲值、菸品不回饋；實體卡、OPEN錢包、全盈支付、FamiPay 不回饋。",
-      "note": "超商單筆限額 3,000 元。",
-      "source_url": "https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260708095300794/index.html",
+      "exclusions": "超商、繳稅費等不回饋項目沒有回饋；限臺灣且新臺幣交易。",
+      "note": "消費當日須切換為 Pay著刷。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+      "rates": {
+        "L1": 0.013,
+        "L2": 0.023
+      },
+      "grades": {
+        "L1": "A",
+        "L2": "A"
+      },
+      "weak_channels": [],
+      "why": [],
+      "evidence": [
+        "限交易地為臺灣且交易幣別為新臺幣之交易享加碼回饋,適用通路依LINE Pay及全盈+Pay公告為準。",
+        "Pay著刷|1.3 %|3.8% 或 2.3%",
+        "Pay著刷|2.3%|LINE Pay 及 全盈+Pay 綁定支付 享2.3%",
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+      ],
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "天天刷-8fb3b5",
+      "kind": "main",
+      "plan": "天天刷",
+      "channels": [
+        "seven",
+        "family"
+      ],
+      "exclude_channels": [],
+      "pay": {
+        "ok": [
+          "taishinpay"
+        ],
+        "no": [
+          "card",
+          "openwallet",
+          "pluspay",
+          "famipay"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "限用台新Pay付款。",
+      "lock_in": false,
+      "needs": [],
+      "periods": [
+        {
+          "start": "2026-07-01",
+          "end": "2027-12-31",
+          "cap": "credit_limit_plus-300000-每期帳單",
+          "ok": true
+        }
+      ],
+      "exclusions": "超商代收代售、禮物卡、儲值、菸品不回饋。",
+      "note": "消費當日須切換為天天刷；單筆限額 3,000 元。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "max_spend": 3000,
       "rates": {
         "L1": 0.013,
@@ -505,27 +785,52 @@
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "全家及7-11\n(兩大超商限台新Pay)",
+        "天天刷|7-11/ 全家|1. 限使用台新Pay綁定支付享回饋,使用實體卡、OPEN錢包、全盈支付、Famipay等行動支付不予回饋。",
         "天天刷/大筆刷/好饗刷 數趣刷/玩旅刷|1.3 %|3.3 %",
         "天天刷|3.3%|日常採買| 全 家及7-11(兩大超商限台新Pay)",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
         "超商使用台新Pay綁定支付,單筆限額最高 NT3,000元。",
         "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
       ],
-      "pay": {
-        "ok": [
-          "taishinpay"
-        ],
-        "no": [
-          "card",
-          "linepay",
-          "openwallet",
-          "pluspay",
-          "famipay"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "台新Pay"
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        }
+      ]
     },
     {
       "id": "數趣刷-73a90d",
@@ -536,8 +841,8 @@
         "momo",
         "coupang",
         "pchome",
-        "amazonjp",
         "books",
+        "amazonjp",
         "steam",
         "netflix",
         "disney",
@@ -546,6 +851,26 @@
         "claude"
       ],
       "exclude_channels": [],
+      "pay": {
+        "ok": [
+          "card",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "linepay",
+          "pluspay",
+          "jkopay",
+          "taiwanpay",
+          "famipay",
+          "pxpayplus",
+          "openwallet"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "線上輸入卡號，或用 Apple Pay、Google 錢包、Samsung Pay、台新Pay。",
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -556,9 +881,9 @@
           "ok": true
         }
       ],
-      "exclusions": "LINE Pay、街口等支付不加碼；遊戲點數、票券、代扣繳費不回饋；蝦皮限臺灣新臺幣交易。",
-      "note": "PChome 購物車若含儲值或電子票券，整筆訂單僅 0.3%。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "exclusions": "黃金、遊戲點數、票券、代扣繳費、購買廣告不加碼；LINE Pay 不適用；PChome 訂單含儲值或電子票券時整筆僅 0.3%。",
+      "note": "消費當日須切換為數趣刷；蝦皮限臺灣且新臺幣交易。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "rates": {
         "L1": 0.013,
         "L2": 0.033
@@ -572,24 +897,43 @@
       "evidence": [
         "數趣刷|3.3%|網購平台| 蝦皮、momo、酷澎(Coupang)、PChome、淘寶、Amazon、東森、博客來、Richart Mart、PayEasy、iHerb、SHEIN、Farfetch、Olive Young; 線上課程| 知識衛星、Amazing Talker、Tutor ABC、Hahow、PressPlay; 遊戲影音| MyCard、遊戲橘子、Steam、PlayStation、Nintendo、Netflix、Disney+; AI服務| ChatGPT 、 Notion、Canva、Perplexity、Claude",
         "天天刷/大筆刷/好饗刷 數趣刷/玩旅刷|1.3 %|3.3 %",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限",
+        "限使用實體信用卡(含線上輸入卡號)、台新Pay、Apple Pay、Google 錢包或Samsung Pay綁定消費;LINE Pay綁定消費限Chill刷、Pay著刷及假日刷;全盈+Pay綁定消費限Pay著刷及假日刷,享加碼回饋資格。除前述交易方式外,其他型態支付工具,如街口支付、台灣pay、My FamiPay、全支付、OPEN錢包、中油Pay等不適用本加碼方案。"
       ],
-      "pay": {
-        "ok": [
-          "card",
-          "taishinpay",
-          "applepay",
-          "googlepay",
-          "samsungpay"
-        ],
-        "no": [
-          "linepay",
-          "jkopay"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "實體卡／線上刷卡、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ]
     },
     {
       "id": "玩旅刷-d21505",
@@ -606,6 +950,26 @@
         "googleone",
         "gemini"
       ],
+      "pay": {
+        "ok": [
+          "card",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "linepay",
+          "pluspay",
+          "jkopay",
+          "taiwanpay",
+          "famipay",
+          "pxpayplus",
+          "openwallet"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "刷實體卡或輸入卡號，或用 Apple Pay、Google 錢包、Samsung Pay、台新Pay。",
       "lock_in": false,
       "needs": [],
       "periods": [
@@ -616,9 +980,9 @@
           "ok": true
         }
       ],
-      "exclusions": "LINE Pay 等支付不加碼；YouTube、Spotify、Apple 媒體服務與 Google 服務不回饋；新臺幣結帳且商家國別為臺灣者視為國內消費。",
-      "note": "另收 1.5% 國外交易手續費。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "exclusions": "LINE Pay 不適用；YouTube、Spotify、Apple 媒體服務、Google 服務及分期0利率交易不回饋。",
+      "note": "消費當日須切換為玩旅刷；以外幣或非臺灣交易國別認定海外消費。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "rates": {
         "L1": 0.013,
         "L2": 0.033
@@ -632,27 +996,46 @@
       "evidence": [
         "玩旅刷|3.3%|海外消費(含實體及線上、歐洲國家交易)",
         "天天刷/大筆刷/好饗刷 數趣刷/玩旅刷|1.3 %|3.3 %",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限",
+        "限使用實體信用卡(含線上輸入卡號)、台新Pay、Apple Pay、Google 錢包或Samsung Pay綁定消費;LINE Pay綁定消費限Chill刷、Pay著刷及假日刷;全盈+Pay綁定消費限Pay著刷及假日刷,享加碼回饋資格。除前述交易方式外,其他型態支付工具,如街口支付、台灣pay、My FamiPay、全支付、OPEN錢包、中油Pay等不適用本加碼方案。"
       ],
-      "pay": {
-        "ok": [
-          "card",
-          "taishinpay",
-          "applepay",
-          "googlepay",
-          "samsungpay"
-        ],
-        "no": [
-          "linepay",
-          "jkopay"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "實體卡／線上刷卡、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ]
     },
     {
-      "id": "假日刷-82f71b",
+      "id": "假日刷-2fbab3",
       "kind": "main",
       "plan": "假日刷",
       "channels": [
@@ -669,6 +1052,26 @@
         "googleone",
         "gemini"
       ],
+      "pay": {
+        "ok": [
+          "card",
+          "linepay",
+          "pluspay",
+          "taishinpay",
+          "applepay",
+          "googlepay",
+          "samsungpay"
+        ],
+        "no": [
+          "jkopay",
+          "taiwanpay",
+          "famipay",
+          "pxpayplus",
+          "openwallet"
+        ],
+        "rest": "no"
+      },
+      "pay_text": "刷實體卡或輸入卡號，或用 LINE Pay、全盈+Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay。",
       "lock_in": false,
       "needs": [
         "holiday"
@@ -681,9 +1084,9 @@
           "ok": true
         }
       ],
-      "exclusions": "超商、繳稅費等不回饋項目除外；北捷感應支付僅 0.3%。",
-      "note": "限國定例假日消費。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+      "exclusions": "超商、繳稅費等不回饋項目沒有回饋；臺北捷運感應支付僅 0.3%。",
+      "note": "消費當日須切換為假日刷。",
+      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
       "rates": {
         "L1": 0.013,
         "L2": 0.02
@@ -697,26 +1100,46 @@
       "evidence": [
         "假日刷|2%|節假日 不限通路(含保費)消費享2% (含LINE Pay及全盈+Pay綁定)",
         "假日刷|1.3 %|2 %",
-        "一、 活動期間:\n2026/7/1 – 2027/12/31之消費適用本活動辦法。",
-        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限"
+        "2026/7/1 – 2027/12/31之消費適用本活動辦法。",
+        "各權益方案每期帳單適用加碼回饋之消費金額,以持卡人之永久信用額度加計NT$30萬為限",
+        "限使用實體信用卡(含線上輸入卡號)、台新Pay、Apple Pay、Google 錢包或Samsung Pay綁定消費;LINE Pay綁定消費限Chill刷、Pay著刷及假日刷;全盈+Pay綁定消費限Pay著刷及假日刷,享加碼回饋資格。除前述交易方式外,其他型態支付工具,如街口支付、台灣pay、My FamiPay、全支付、OPEN錢包、中油Pay等不適用本加碼方案。"
       ],
-      "pay": {
-        "ok": [
-          "card",
-          "linepay",
-          "pluspay",
-          "taishinpay",
-          "applepay",
-          "googlepay",
-          "samsungpay"
-        ],
-        "no": [],
-        "rest": "unknown"
-      },
-      "pay_text": "實體卡／線上刷卡、LINE Pay、全盈+Pay、台新Pay、Apple Pay、Google 錢包、Samsung Pay"
+      "refs": [
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "通路",
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "回饋率"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "期間"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "for": [
+            "付款方式"
+          ]
+        }
+      ]
     },
     {
-      "id": "promo-f5e277",
+      "id": "promo-7d9778",
       "kind": "promo",
       "plan": "",
       "channels": [
@@ -733,6 +1156,14 @@
         "googleone",
         "gemini"
       ],
+      "pay": {
+        "ok": [
+          "linepay"
+        ],
+        "no": [],
+        "rest": "no"
+      },
+      "pay_text": "用 LINE Pay 綁定本卡付款。",
       "lock_in": false,
       "needs": [
         "linepay-coupon"
@@ -741,12 +1172,12 @@
         {
           "start": "2027-01-01",
           "end": "2027-03-31",
-          "cap": "reward-300-每月（每戶）",
+          "cap": "reward-300-每月",
           "ok": true
         }
       ],
-      "exclusions": "限臺灣、新臺幣交易；分期不適用。",
-      "note": "限量領券並設定台新帳戶扣繳，LINE Pay 加碼 0.7%，每戶每月上限 300 點。",
+      "exclusions": "限臺灣且新臺幣交易；特約商店分期及分期0利率不列入。",
+      "note": "不限金額加碼 0.7%，須先限量領券並完成帳戶扣繳與 LINE 個人化服務綁定，每戶每月上限 300 點。",
       "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
       "reward": {
         "type": "rate",
@@ -756,68 +1187,39 @@
       "weak_channels": [],
       "why": [],
       "evidence": [
-        "活動期間:2027/1/1 ~ 3/31 LINE Pay 綁定台新Richart卡消費,不限金額享 0.7 %台新Point(信用卡)加碼回饋,每戶每月上限300點"
+        "本活動限以LINE Pay綁定台新Richart卡消費,且交易地為「臺灣」、交易幣別為「新臺幣」之交易始享0.7%加碼回饋。",
+        "活動期間:2027/1/1 ~ 3/31 LINE Pay 綁定台新Richart卡消費,不限金額享 0.7 %台新Point(信用卡)加碼回饋,每戶每月上限300點",
+        "一月:2027/1/1-2027/1/31且2027/2/15(含)前入帳 二月:2027/2/1-2027/2/28且2027/3/15(含)前入帳 三月:2027/3/1-2027/3/31 且2027/4/15(含)前入帳"
       ],
-      "pay": {
-        "ok": [
-          "linepay",
-          "pluspay"
-        ],
-        "no": [
-          "card"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "LINE Pay"
-    },
-    {
-      "exclude_channels": [],
-      "lock_in": false,
-      "needs": [
-        "linepay-coupon"
-      ],
-      "weak_channels": [],
-      "evidence": [],
-      "kind": "promo",
-      "plan": "",
-      "channels": [
-        "domestic"
-      ],
-      "reward": {
-        "type": "rate",
-        "value": 0.015
-      },
-      "periods": [
+      "refs": [
         {
-          "start": "2026-10-01",
-          "end": "2026-12-31",
-          "cap": "default-reward-500-每月"
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+          "for": [
+            "通路",
+            "付款方式"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+          "for": [
+            "回饋率",
+            "期間",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
+          "for": [
+            "期間"
+          ]
         }
-      ],
-      "exclusions": "",
-      "note": "領券後加碼 1.5%，每月上限 500 點。",
-      "source_url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/77509a62-84c5-11f0-b432-0050568c09e3",
-      "id": "default-promo-linepay",
-      "why": [
-        "資料來自 2026-12 的工作報告；官方頁目前讀不到這一期條款"
-      ],
-      "grade": "B",
-      "pay": {
-        "ok": [
-          "linepay"
-        ],
-        "no": [
-          "card"
-        ],
-        "rest": "no"
-      },
-      "pay_text": "LINE Pay 綁定本卡"
+      ]
     }
   ],
   "unconfirmed": [
-    "2026/10/1–12/31 的 LINE Pay 領券活動只看到「最高3.8%」標題，沒有現行加碼率、上限與條款。",
-    "Chill刷只公告到 2027/3/31，之後的指定通路與回饋率未公布。",
-    "假日刷的「國定例假日」是否包含一般週末，頁面未明寫。",
-    "Gemini 等經 Google 扣款的 AI 服務是否回饋不明：不回饋清單排除 Google 服務，數趣刷說明又提到透過 Google 服務消費的回饋。"
+    "Chill刷「放肆開吃」通路的回饋率，官網不同區塊分別寫最高10%與5%。",
+    "不回饋清單含 Google 服務，但數趣刷又寫透過 Google 服務消費按季回饋，哪些 Google 扣款的訂閱有回饋未寫清楚。",
+    "LINE Pay 券 0.7% 加碼是否適用超商等不回饋項目，活動頁未明寫。",
+    "台新Pay+ 在日韓以外國家的消費是否享 Pay著刷 3.8%，頁面未明寫。"
   ]
 }
