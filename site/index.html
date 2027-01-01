@@ -258,9 +258,13 @@ function basis(x){
   return el("p",{className:"soft"},...known.flatMap(([p,e])=>[e.source_url?link(e.source_url,`${chan().name}可用 ${p.name}`):`${chan().name}可用 ${p.name}`,`${{media:"（媒體整理，非官方）",self:"（親自確認）"}[e.source]||""}${e.note?`，${e.note}`:""}。`]),
     pay?"":el("button",{type:"button",className:"link",textContent:"我不能用",onclick:()=>accept(x,x.use,false)}));
 }
+// 出處連結：同一頁只列一次；沒有記錄出處的舊資料就不顯示
+const urls=(list)=>[...new Set((list||[]).map(r=>r.url))];
+const cites=(list,label)=>urls(list).map((u,i,all)=>link(u,label+(all.length>1?` ${i+1}`:"")));
+const condRefs=(x)=>x.offer.needs.flatMap(n=>(x.card.conditions.find(c=>c.id===n)||{}).ref||[]);
 function source(x){
   const u=x.offer?x.offer.source_url:x.card.base.source_url,f=x.card.foreign_fee;
-  return el("p",{className:"soft"},x.offer?`${x.period.start.replaceAll("-","/")}～${x.period.end.replaceAll("-","/")}　`:"一般消費　",u?link(u,"官方頁"):"",foreign?`　手續費 ${pct(x.feeRate)}${f.grade==="A"||x.feeRate!==f.rate?"":"（假設值）"}`:"");
+  return el("p",{className:"soft"},x.offer?`${x.period.start.replaceAll("-","/")}～${x.period.end.replaceAll("-","/")}　`:"一般消費　",...(x.offer&&x.offer.refs&&x.offer.refs.length?cites(x.offer.refs,"官方頁").flatMap(a=>[a," "]):[u?link(u,"官方頁"):""]),foreign?`　手續費 ${pct(x.feeRate)}${f.grade==="A"||x.feeRate!==f.rate?"":"（假設值）"}`:"");
 }
 // 每一張卡都用同一種樣式：標題列是卡片顏色，展開後欄位順序固定
 // 展開狀態記到換通路為止；沒動過的話只展開第一張
@@ -268,15 +272,15 @@ const opened=new Map();
 function item(x,{tags=[planTag(x),badge(x)],text=how(x),net=x.net,need,actions=[],warn=[]}={}){
   const a=query().amount,fee=x.feeRate,cap=x.cap&&x.cap.type!=="credit_limit_plus"?x.cap:null,o=x.offer;
   const key=[x.card.card_id,o?o.id:"",net===x.net].join("|"),first=!$("result").querySelector(".card");
-  const row=(t)=>t?el("p",{textContent:t}):null,soft=(t)=>t?el("p",{className:"soft",textContent:t}):null;
+  const soft=(t)=>t?el("p",{className:"soft",textContent:t}):null;
   const d=el("details",{className:"card",open:opened.has(key)?opened.get(key):first},
     el("summary",{},el("span",{className:"nm",textContent:x.card.name+unsure(x)}),el("span",{className:"rate",textContent:pct(net/a)}),
       el("span",{className:"sub"+(foreign?"":" wide")},...tags,text),foreign?el("span",{className:"calc",textContent:`${pct(net/a+fee)} − ${pct(fee)}`}):null),
     el("div",{},
       el("p",{className:"sum"},el("span",{textContent:`回饋 ${num(net+a*fee)} 元`+(foreign?` − 手續費 ${num(a*fee)} 元`:"")}),el("b",{textContent:(net<0?"倒貼 ":"實拿 ")+money(Math.abs(net))})),
-      row(need),actions.length?el("div",{className:"act"},...actions):null,askPay(x),
+      need?el("p",{},need,...(o&&o.needs.length?cites(condRefs(x),"條件出處").flatMap(a=>["　",a]):[])):null,actions.length?el("div",{className:"act"},...actions):null,askPay(x),
       ...warn.map(t=>el("p",{className:"warn",textContent:t})),doubt(x),
-      cap?el("div",{className:"soft"},`加碼還能刷 ${money(x.room)}`,el("button",{type:"button",className:"link",textContent:"更新已用",onclick:()=>openSettings(x.card.card_id,"cap-"+x.card.card_id+"-"+x.period.cap)})):null,
+      cap?el("div",{className:"soft"},`加碼還能刷 ${money(x.room)}`,el("button",{type:"button",className:"link",textContent:"更新已用",onclick:()=>openSettings(x.card.card_id,"cap-"+x.card.card_id+"-"+x.period.cap)}),...cites(x.cap.ref,"上限出處").flatMap(a=>["　",a])):null,
       basis(x),soft(o&&o.exclusions?"不適用："+o.exclusions:""),soft(o&&o.note),source(x)));
   d.firstChild.style.background=COLORS[x.card.card_id]||"#33443e";
   d.firstChild.addEventListener("click",()=>opened.set(key,!d.open));

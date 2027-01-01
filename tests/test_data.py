@@ -361,3 +361,24 @@ def test_shrunken_or_redirected_pages_are_reported():
     assert "1,000 → 400" in C.page_changes([page], before)[0]
     assert C.page_changes([{**page, "chars": 600}], before) == C.page_changes([page], {}) == []
     assert "導到別處" in C.page_changes([{**page, "final_url": "https://a.example/list"}], {})[0]
+
+
+def test_facts_keep_their_page_and_quote():
+    """條件、上限、等級、手續費與權益都要能對回官方網址與原文。"""
+    c = final(draft())
+    url = c["offers"][0]["source_url"]
+    assert c["conditions"][0]["ref"] == [{"url": url, "quote": "需登錄"}]
+    assert next(iter(c["caps"].values()))["ref"][0] == {"url": url, "quote": "每月上限 300 點"}
+    assert c["levels"][0]["ref"][0]["quote"] == "自動扣繳升級" and c["foreign_fee"]["ref"][0]["url"] == url
+    o = c["offers"][0]
+    assert len(o["refs"]) == len(o["evidence"]) and o["refs"][0] == {"url": url, "for": ["通路", "回饋率"]}
+    assert o["refs"][o["evidence"].index("活動期間:115/7/1~12/31")]["for"] == ["期間"]
+
+
+def test_committed_refs_are_official():
+    from validate import official
+    for cfg in CFG["cards"]:
+        card = json.loads((ROOT / f"data/cards/{cfg['id']}.json").read_text("utf-8"))
+        facts = [*card["levels"], *card["conditions"], *card["caps"].values(), card["foreign_fee"]]
+        for url in [r["url"] for f in facts for r in f.get("ref", [])] + [r["url"] for o in card["offers"] for r in o.get("refs", [])]:
+            assert official(url, cfg["domains"]), (cfg["id"], url)

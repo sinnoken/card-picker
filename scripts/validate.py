@@ -246,6 +246,8 @@ def finalize(d, meta, cfg, channels, today):
     page_of = {q["id"]: q["page"] for q in d["quotes"]}
     join = lambda evs: "\n".join(quotes[e] for e in evs)
     link = lambda evs: urls[page_of[evs[0]]] if evs else ""
+    # ref：這個事實出自哪一頁的哪句話。只供人工對照，不影響評級與排名
+    ref = lambda evs: [{"url": urls[page_of[e]], "quote": quotes[e]} for e in dict.fromkeys(evs)]
     alias = {c["id"]: c["aliases"] for c in channels["channels"]} | channels["wildcards"]
     level_ok = {l["id"] for l in d["levels"] if l["ev"]}
 
@@ -269,7 +271,7 @@ def finalize(d, meta, cfg, channels, today):
         while cid in caps:
             cid, n = f"{base}-{n}", n + 1
         cap_ids[c["id"]] = cid
-        caps[cid] = {"type": c["type"], "value": c["value"], "period": c["period"], "ok": has_amount(join(c["ev"]), c["value"])}
+        caps[cid] = {"type": c["type"], "value": c["value"], "period": c["period"], "ok": has_amount(join(c["ev"]), c["value"]), "ref": ref(c["ev"])}
     cond_ok = {c["id"]: bool(c["ev"]) for c in d["conditions"]}
 
     offers, used = [], {}
@@ -326,7 +328,13 @@ def finalize(d, meta, cfg, channels, today):
                 why.append("回饋金額沒有引文佐證")
             out["grade"] = "B" if why or weak or undated else "A"
         out["weak_channels"], out["why"] = weak, list(dict.fromkeys(why + undated))
-        out["evidence"] = list(dict.fromkeys(quotes[e] for e in own + o["periods_ev"] + o["limits_ev"] + o["pay_ev"] + (o["fee"]["ev"] if "fee" in o else [])))
+        parts = {"通路": o["channels_ev"], "回饋率": [e for r in o["rates"] for e in r["ev"]] + (o["reward"]["ev"] if "reward" in o else []),
+                 "期間": o["periods_ev"], "上限與門檻": o["limits_ev"], "付款方式": o["pay_ev"], "手續費": o["fee"]["ev"] if "fee" in o else []}
+        out["evidence"], out["refs"] = [], []  # 兩者逐項對應：第 n 句引文出自哪一頁、證明什麼
+        for e in dict.fromkeys(x for evs in parts.values() for x in evs):
+            if quotes[e] not in out["evidence"]:
+                out["evidence"].append(quotes[e])
+                out["refs"].append({"url": urls[page_of[e]], "for": [k for k, evs in parts.items() if e in evs]})
         key = hashlib.sha1(json.dumps([o["kind"], o["plan"], sorted(o["channels"])] + ([] if "card" in pay["ok"] else [sorted(pay["ok"])]), ensure_ascii=False).encode()).hexdigest()[:6]
         used[key] = used.get(key, 0) + 1
         out["id"] = f"{o['plan'] or o['kind']}-{key}" + (f"-{used[key]}" if used[key] > 1 else "")
@@ -342,15 +350,15 @@ def finalize(d, meta, cfg, channels, today):
     return {
         "schema": 3, "card_id": cfg["id"], "name": cfg["name"], "last_verified": today, "last_changed": today,
         "checked_channels": [c["id"] for c in channels["channels"]],
-        "levels": [{k: l[k] for k in ("id", "label", "how")} for l in d["levels"]],
-        "conditions": [{"id": c["id"], "text": c["text"]} for c in d["conditions"]],
-        "caps": {k: {x: v[x] for x in ("type", "value", "period")} for k, v in caps.items()},
+        "levels": [{**{k: l[k] for k in ("id", "label", "how")}, "ref": ref(l["ev"])} for l in d["levels"]],
+        "conditions": [{"id": c["id"], "text": c["text"], "ref": ref(c["ev"])} for c in d["conditions"]],
+        "caps": {k: {x: v[x] for x in ("type", "value", "period", "ref")} for k, v in caps.items()},
         "base": {"rates": {r["level"]: r["rate"] or 0 for r in b["rates"]}, "grades": base_grades, "excludes": b["excludes"],
                  "pay": {"ok": ["card"], "no": b.get("pay_no", []), "rest": "unknown"},
                  "min_spend": b.get("min_spend", 0), "valid_until": b["valid_until"], "source_url": link([e for r in b["rates"] for e in r["ev"]]),
                  "evidence": [quotes[e] for e in dict.fromkeys([e for r in b["rates"] for e in r["ev"]] + b["excludes_ev"])]},
         "foreign_fee": {"rate": fee["rate"] if fee_ok else max(fee["rate"] or 0, 0.015), "grade": "A" if fee_ok else "C",
-                        "note": fee["note"] if fee_ok else "假設值", "source_url": link(fee["ev"]) or cfg["pages"][0]["url"]},
+                        "note": fee["note"] if fee_ok else "假設值", "source_url": link(fee["ev"]) or cfg["pages"][0]["url"], "ref": ref(fee["ev"])},
         "points": {"name": pts["name"], "grade": "A" if pts["ntd_per_point"] == 1 and pts["ev"] else "B", "note": pts["note"], "source_url": link(pts["ev"])},
         "offers": offers, "unconfirmed": d["unconfirmed"],
     }

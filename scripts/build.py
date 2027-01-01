@@ -25,6 +25,8 @@ def main():
         if lost := apply_facts(card, c):
             print(f"{c['name']}：條件 {'、'.join(lost)} 不在資料中，網站改由使用者勾選")
         card["bank"] = c["bank"]
+        for x in [*card["levels"], *card["conditions"], *card["caps"].values(), card["foreign_fee"]]:
+            x["ref"] = [{"url": r["url"]} for r in x.get("ref", [])]  # 網頁只放網址，引文留在資料檔
         card["default_plan"] = c.get("default_plan", "")
         cards.append(card)
     # 新通路要過半的卡查證過才顯示，避免只有一兩張卡時看起來像首選
