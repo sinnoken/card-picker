@@ -2,8 +2,8 @@
   "schema": 3,
   "card_id": "ipasstitanium",
   "name": "臺灣銀行 一卡通鈦金商旅卡",
-  "last_verified": "2026-12-23",
-  "last_changed": "2026-12-23",
+  "last_verified": "2027-01-01",
+  "last_changed": "2027-01-01",
   "checked_channels": [
     "seven",
     "family",
@@ -44,7 +44,13 @@
     {
       "id": "L2",
       "label": "自動扣繳＋電子帳單",
-      "how": "以臺銀帳戶自動扣繳並使用電子帳單"
+      "how": "以臺銀帳戶自動扣繳並使用電子帳單",
+      "ref": [
+        {
+          "url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+          "quote": "本行帳戶自動授扣+電子帳單+0.2%"
+        }
+      ]
     }
   ],
   "conditions": [],
@@ -55,14 +61,18 @@
       "L2": 0.012
     },
     "grades": {
-      "L1": "B",
-      "L2": "B"
+      "L1": "A",
+      "L2": "A"
     },
     "excludes": [],
     "min_spend": 500,
     "valid_until": "2026-12-31",
-    "source_url": "https://ecard.bot.com.tw/Pages/Service/P1.html",
-    "evidence": [],
+    "source_url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+    "evidence": [
+      "現金紅利回饋適用期間115年1月1日至115年12月31日止。",
+      "一卡通鈦金商旅卡 國內 第1~100,000元 基本回饋1% 本行帳戶自動授扣+電子帳單+0.2% 第100,001元以上 1.2%",
+      "※單筆500元以下不列入回饋,非「一般消費」亦不列入回饋。"
+    ],
     "pay": {
       "ok": [
         "card"
@@ -73,15 +83,21 @@
   },
   "foreign_fee": {
     "rate": 0.015,
-    "grade": "B",
+    "grade": "A",
     "note": "銀行 0.5%，國際組織 1%。",
-    "source_url": "https://www.bot.com.tw/Images/File/GetFileId/9b62ad8e-5162-434c-b2ba-45c326bec7c9"
+    "source_url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-usage-notice/list-of-credit-card-charges",
+    "ref": [
+      {
+        "url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-usage-notice/list-of-credit-card-charges",
+        "quote": "並加收每筆交易金額1.5%國外交易服務費(含本行以交易金額0.5%計算之國外交易服務費及各信用卡國際組織收取之費用【目前為交易金額1%】)"
+      }
+    ]
   },
   "points": {
     "name": "現金回饋",
-    "grade": "B",
+    "grade": "A",
     "note": "當期帳單直接折抵。",
-    "source_url": "https://ecard.bot.com.tw/Pages/Service/P1.html"
+    "source_url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus"
   },
   "offers": [
     {
@@ -100,24 +116,26 @@
         {
           "start": "2026-01-01",
           "end": "2026-12-31",
-          "cap": null
+          "cap": null,
+          "ok": true
         }
       ],
-      "exclusions": "單筆未滿 500 元、非一般消費。",
+      "exclusions": "單筆未滿 500 元、分期（以每期金額計）未達門檻，以及繳費稅、醫療、學雜費、票證自動加值、小額支付特約商店（停車場、部分餐飲店）等非一般消費。",
       "note": "",
-      "source_url": "https://ecard.bot.com.tw/Pages/Service/P1.html",
+      "source_url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
       "weak_channels": [],
-      "why": [
-        "臺銀網站不允許程式讀取，資料由搜尋結果整理"
+      "why": [],
+      "evidence": [
+        "一卡通鈦金商旅卡 海外 不分級距 2.2% ※單筆500元以下不列入回饋,非「一般消費」亦不列入回饋。",
+        "現金紅利回饋適用期間115年1月1日至115年12月31日止。"
       ],
-      "evidence": [],
       "rates": {
         "L1": 0.022,
         "L2": 0.022
       },
       "grades": {
-        "L1": "B",
-        "L2": "B"
+        "L1": "A",
+        "L2": "A"
       },
       "pay": {
         "ok": [
@@ -126,11 +144,27 @@
         "no": [],
         "rest": "unknown"
       },
-      "pay_text": "直接刷卡"
+      "pay_text": "直接刷卡",
+      "refs": [
+        {
+          "url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+          "for": [
+            "通路",
+            "回饋率",
+            "上限與門檻"
+          ]
+        },
+        {
+          "url": "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus",
+          "for": [
+            "期間"
+          ]
+        }
+      ]
     }
   ],
   "unconfirmed": [
-    "官方頁無法由程式讀取，回饋率、期間與不回饋項目需人工對照",
-    "超商、電子支付是否屬於一般消費"
+    "2027 年的回饋尚未公布：2027-01-01 查看時，臺銀官網的適用期間仍是 2026 年。",
+    "超商、電子支付是否屬於一般消費，官方頁沒有明寫。"
   ]
 }

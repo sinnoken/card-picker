@@ -276,9 +276,9 @@
         "bot.com.tw"
       ],
       "pages": [],
-      "manual": "臺灣銀行網站不允許程式讀取，需人工對照官方頁更新 data/cards/ipasstitanium.json",
+      "manual": "人工維護：對照臺銀官網「現金紅利回饋」頁更新 data/cards/ipasstitanium.json（信用卡網站 ecard.bot.com.tw 不允許程式讀取，www.bot.com.tw 可以）",
       "links": [
-        "https://ecard.bot.com.tw/Pages/Service/P1.html"
+        "https://www.bot.com.tw/tw/personal-banking/credit-card/card-friends-benefits/cash-bonus"
       ]
     }
   ]
