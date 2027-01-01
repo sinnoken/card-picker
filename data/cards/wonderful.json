@@ -125,11 +125,11 @@
       "cat:cvs"
     ],
     "min_spend": 0,
-    "valid_until": null,
-    "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690686302",
+    "valid_until": "2027-12-31",
+    "source_url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565691532762",
     "evidence": [
-      "一般消費 0.5%現金回饋\n回饋無上限",
-      "活動期間指定通路消費除本卡原有一般消費回饋之0.5%外,再加碼1%現金回饋,合計最高1.5%回饋,每戶(含正附卡)每期帳單加碼回饋上限500元。",
+      "活動期間 2027.1.1~2027.12.31",
+      "不限通路刷卡一般消費一律0.5%現金回饋,回饋無上限!",
       "(5)超商消費、生活繳費、全盈支付(全盈+PAY)之超商消費、icash Pay之超商消費。"
     ],
     "pay": {

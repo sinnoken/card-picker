@@ -220,6 +220,12 @@
           "optional": true
         },
         {
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565691532762",
+          "type": "exclusions",
+          "must": "一般消費",
+          "optional": true
+        },
+        {
           "url": "https://card.firstbank.com.tw/sites/Satellite?c=CreditCard&cid=1565705350045&d=Touch&pagename=FirstBankCard%2FCreditCard%2Fzh%2FCardActivityDetailView",
           "type": "benefits",
           "must": "指定通路"
